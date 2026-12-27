@@ -141,8 +141,8 @@ export function HavenShell({
     return () => window.removeEventListener(HOME_EVENT, home);
   }, [tab, view, goTo]);
 
-  /* Back after 20 minutes or more away counts as opening Arun again,
-     which an installed app on a phone mostly never is: it just returns
+  /* Back after two minutes or more away (AWAY_MS in lib/intro.ts) counts
+     as opening Arun again, which an installed app on a phone mostly never is: it just returns
      from the background. */
   const replayRef = useRef(onReplayIntro);
   useEffect(() => {
@@ -202,8 +202,9 @@ export function HavenShell({
             <span aria-hidden="true">←</span> {back.label}
           </button>
         )}
-        {/* Ooh speaks at the top of each room; on Here, just under the sky,
-            which HereTab places itself. */}
+        {/* Ooh speaks at the top of each room; on Home, HereTab places it:
+            under the sky while it is asking, after the tiles once it has
+            been answered. */}
         {tab !== "here" && <OohGuide scene={scene} dock="tabbar" onGo={goTo} />}
         {tab === "here" && (
           <HereTab

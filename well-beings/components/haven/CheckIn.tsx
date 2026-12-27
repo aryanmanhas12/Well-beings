@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CareLevel, Safety, Score } from "@/lib/care";
 import { shouldAskSafety } from "@/lib/care";
-import { HOME_STRINGS, type HomeStrings } from "@/lib/homeWords";
+import type { HomeStrings } from "@/lib/homeWords";
+import { BloomSun } from "./BloomSun";
+import { Horizon } from "./DawnSky";
 
 /**
  * "How are you arriving?"
@@ -18,49 +20,79 @@ import { HOME_STRINGS, type HomeStrings } from "@/lib/homeWords";
  * Mood and hope are asked separately because they come apart: someone can
  * feel "okay" today and see no way forward at all, and it is the second of
  * those that the app most needs to hear.
+ *
+ * WHERE IT IS (December 2026). It lives in the sky, not in a card under
+ * it, because on ordinary phones the card was off the bottom of the screen
+ * (see DawnSky.tsx). The five answers to the first question are five suns
+ * over the hills: a closed bud still half behind the ridge for "Really
+ * heavy", a full bloom high up for "Good". The picture is the scale, so
+ * someone who does not feel like reading can still answer; the words under
+ * it are the same words as before, because lib/care.ts and the words'
+ * translations are written round them.
+ *
+ * The next two questions are rows, not suns. "I can't see a way forward"
+ * is a sentence and has to be read; and nothing about the direct question
+ * should be a picture.
  */
-type Step = "mood" | "hope" | "safety";
+export type CheckInStep = "mood" | "hope" | "safety";
 
 const SCORES: Score[] = [1, 2, 3, 4, 5];
 
+/* How far each sun has opened, and its colours: night violet to a full
+   bloom. Sizes and heights are in the CSS (.sun-pick), where a wide screen
+   can change them. */
+const SUNS: Record<Score, { open: number; sun: string; core: string; a: string; b: string }> = {
+  1: { open: 0.24, sun: "#B09AE6", core: "#C9B8F0", a: "#937AD0", b: "#8169BF" },
+  2: { open: 0.44, sun: "#C49AE2", core: "#D8B8EF", a: "#976FCB", b: "#815FB8" },
+  3: { open: 0.64, sun: "#F59DBE", core: "#FBC0D6", a: "#C878B4", b: "#A874CF" },
+  4: { open: 0.84, sun: "#FFB26B", core: "#FFD0A0", a: "#FF8FAE", b: "#B68CF2" },
+  5: { open: 1, sun: "#FFC857", core: "#FFE3A1", a: "#FF7AB0", b: "#B794FF" },
+};
+
 export function CheckIn({
+  step,
+  onStep,
   onSubmit,
-  onSkip,
-  greeting,
-  words: w = HOME_STRINGS.en,
+  returning,
+  opened,
+  foot,
+  words: w,
 }: {
+  step: CheckInStep;
+  onStep: (s: CheckInStep) => void;
   onSubmit: (mood: Score, hope: Score, safety?: Safety) => CareLevel;
-  onSkip?: () => void;
-  greeting?: string;
-  /** English or Hinglish (lib/homeWords.ts). The three answers to the
-      direct question mean the same in both. */
-  words?: HomeStrings;
+  /** Back after a hard stretch: greeted first, then asked how it is now. */
+  returning: boolean;
+  /** Opened by a tap ("Check in again"), so the question takes the focus. */
+  opened: boolean;
+  /** What stands on the ground under the suns: "Not right now". */
+  foot: ReactNode;
+  words: HomeStrings;
 }) {
-  const [step, setStep] = useState<Step>("mood");
   const [mood, setMood] = useState<Score | null>(null);
   const [hope, setHope] = useState<Score | null>(null);
-  const headingRef = useRef<HTMLLegendElement | null>(null);
+  const questionRef = useRef<HTMLHeadingElement | null>(null);
 
   /* Move focus to each new question so a screen-reader user hears it, and a
      keyboard user is not left on a button that no longer exists. Skipped on
-     the first step so arriving on the page does not jump the scroll. */
-  const first = useRef(true);
+     the first step of a page load, so arriving does not move anything. */
+  const first = useRef(!opened);
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
-    headingRef.current?.focus();
+    questionRef.current?.focus({ preventScroll: true });
   }, [step]);
 
   function pickMood(v: Score) {
     setMood(v);
-    setStep("hope");
+    onStep("hope");
   }
 
   function pickHope(v: Score) {
     setHope(v);
-    if (mood !== null && shouldAskSafety(mood, v)) setStep("safety");
+    if (mood !== null && shouldAskSafety(mood, v)) onStep("safety");
     else if (mood !== null) onSubmit(mood, v);
   }
 
@@ -68,64 +100,70 @@ export function CheckIn({
     if (mood !== null && hope !== null) onSubmit(mood, hope, v);
   }
 
-  return (
-    <div className="panel" aria-live="polite">
-      {step === "mood" && (
-        <fieldset className="choices checkin-step" key="mood">
-          <legend className="checkin-q" ref={headingRef} tabIndex={-1}>
-            {greeting ?? w.arriving}
-          </legend>
-          {SCORES.map((v) => (
-            <button key={v} type="button" className="choice" aria-pressed={mood === v} onClick={() => pickMood(v)}>
-              <span className="choice-dot" data-v={v} aria-hidden="true" />
-              {w.mood[v]}
-            </button>
-          ))}
-          {onSkip && (
-            <button type="button" className="btn btn-quiet" onClick={onSkip} style={{ justifySelf: "start" }}>
-              {w.notNow}
-            </button>
-          )}
-        </fieldset>
-      )}
+  if (step === "mood")
+    return (
+      <div className="checkin-step" key="mood" role="group" aria-labelledby={returning ? "ask-q ask-sub" : "ask-q"} aria-describedby={returning ? undefined : "ask-sub"}>
+        <h1 id="ask-q" className="sky-title checkin-q" ref={questionRef} tabIndex={-1}>
+          {returning ? w.backTitle : w.arriving}
+        </h1>
+        <p id="ask-sub" className="sky-sub">
+          {returning ? w.backSub : w.askSub}
+        </p>
+        <Horizon foot={foot}>
+          <div className="sun-row">
+            {SCORES.map((v) => (
+              <button key={v} type="button" className="sun-pick" data-v={v} data-answer="select" aria-pressed={mood === v} onClick={() => pickMood(v)}>
+                <span
+                  className="sun-up"
+                  aria-hidden="true"
+                  style={{ "--bloom-sun": SUNS[v].sun, "--bloom-core": SUNS[v].core, "--bloom-a": SUNS[v].a, "--bloom-b": SUNS[v].b } as CSSProperties}
+                >
+                  <BloomSun open={SUNS[v].open} />
+                </span>
+                <span className="sun-word">{w.mood[v]}</span>
+              </button>
+            ))}
+          </div>
+        </Horizon>
+      </div>
+    );
 
-      {step === "hope" && (
-        <fieldset className="choices checkin-step" key="hope">
-          <legend className="checkin-q" ref={headingRef} tabIndex={-1}>
-            {w.days}
-          </legend>
+  if (step === "hope")
+    return (
+      <div className="checkin-step" key="hope" role="group" aria-labelledby="ask-q">
+        <h1 id="ask-q" className="sky-q checkin-q" ref={questionRef} tabIndex={-1}>
+          {w.days}
+        </h1>
+        <div className="choices">
           {SCORES.map((v) => (
             <button key={v} type="button" className="choice" aria-pressed={hope === v} onClick={() => pickHope(v)}>
               <span className="choice-dot" data-v={v} aria-hidden="true" />
               {w.hope[v]}
             </button>
           ))}
-          <button type="button" className="btn btn-quiet" onClick={() => setStep("mood")} style={{ justifySelf: "start" }}>
-            {w.back}
-          </button>
-        </fieldset>
-      )}
+        </div>
+      </div>
+    );
 
-      {step === "safety" && (
-        <fieldset className="choices checkin-step" key="safety">
-          <legend className="checkin-q" ref={headingRef} tabIndex={-1}>
-            {w.safetyQ}
-          </legend>
-          <button type="button" className="choice" onClick={() => pickSafety("no")}>
-            {w.safetyNo}
-          </button>
-          <button type="button" className="choice" onClick={() => pickSafety("thoughts")}>
-            {w.safetyThoughts}
-          </button>
-          <button type="button" className="choice" onClick={() => pickSafety("unsafe")}>
-            {w.safetyUnsafe}
-          </button>
-          <p className="reassure">{w.safetyNote}</p>
-          <button type="button" className="btn btn-quiet" onClick={() => setStep("hope")} style={{ justifySelf: "start" }}>
-            {w.back}
-          </button>
-        </fieldset>
-      )}
+  return (
+    <div className="checkin-step" key="safety" role="group" aria-labelledby="ask-q" aria-describedby="ask-note">
+      <h1 id="ask-q" className="sky-q sky-q-long checkin-q" ref={questionRef} tabIndex={-1}>
+        {w.safetyQ}
+      </h1>
+      <div className="choices">
+        <button type="button" className="choice" onClick={() => pickSafety("no")}>
+          {w.safetyNo}
+        </button>
+        <button type="button" className="choice" onClick={() => pickSafety("thoughts")}>
+          {w.safetyThoughts}
+        </button>
+        <button type="button" className="choice" onClick={() => pickSafety("unsafe")}>
+          {w.safetyUnsafe}
+        </button>
+      </div>
+      <p id="ask-note" className="sky-note">
+        {w.safetyNote}
+      </p>
     </div>
   );
 }

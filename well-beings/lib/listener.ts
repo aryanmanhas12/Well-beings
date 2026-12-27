@@ -1,4 +1,4 @@
-import { mentionsCrisis } from "./journal";
+import { mentionsCrisis } from "./crisis.ts";
 
 /**
  * The listener: somewhere to say the heavy thing, and to get something kind

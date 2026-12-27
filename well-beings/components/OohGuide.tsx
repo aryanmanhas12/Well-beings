@@ -29,11 +29,16 @@ import { sfx } from "@/lib/sfx";
  * pageHeadingLine).
  *
  * The bar stays out of the way where it matters: it is never on screen at
- * the same time as the greeting, it hides while someone is typing (the
- * keyboard is up), it can be put away with × for the rest of the page (Ooh
- * waits in the corner; tap to bring the bar back), Settings can turn Ooh
- * off, and on a heavy day there is no bar at all: Ooh waits quietly in the
- * corner so the plan and the numbers come first.
+ * the same time as the greeting; at the top of a page it waits for the
+ * first scroll even if the greeting is further down (on Home the greeting
+ * stands under the question, then under the tension tiles, and a bar that
+ * came up by itself covered the answers and then the tiles); it is held
+ * back while the check-in is on its second or third question; it hides
+ * while someone is typing (the keyboard is up); it can be put away with ×
+ * for the rest of the page (Ooh waits in the corner; tap to bring the bar
+ * back); Settings can turn Ooh off; and on a heavy day there is no bar at
+ * all: Ooh waits quietly in the corner so the plan and the numbers come
+ * first. In the corner, Ooh steps aside for anything a person can ring.
  *
  * A screen reader hears each new line once, through a polite live region;
  * every control is a real button or link.
@@ -79,7 +84,11 @@ if (typeof window !== "undefined") {
   for (const t of ["pointerup", "pointercancel"]) window.addEventListener(t, () => setTimeout(() => (pressing = false), 60), true);
 }
 const SCROLL_CLOSE_PX = 260;
+/* This far down the page, the person is reading on. */
+const TOP_PX = 60;
 const MEASURE_EVERY_MS = 90;
+/* What the corner Ooh must never sit on. */
+const CALLS = "main a[href^='tel:'], main a[href^='sms:'], main a[href*='wa.me'], main .helpline-contact, main .btn-sun";
 let lastChimeAt = 0;
 
 /* Ooh's voice: the typing blip at a pitch for each mood (Ronak's values). */
@@ -188,6 +197,8 @@ function OohRun({
   const [index, setIndex] = useState(0);
   const [take, setTake] = useState(0);
   const [stripInView, setStripInView] = useState(true);
+  /* Nothing has been scrolled past yet. */
+  const [atTop, setAtTop] = useState(true);
   const [current, setCurrent] = useState<Current | null>(null);
   const [dockAway, setDockAway] = useState(false);
   const [ask, setAsk] = useState(false);
@@ -217,7 +228,13 @@ function OohRun({
   useEffect(() => {
     const el = stripRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setStripInView(e.isIntersecting), { threshold: 0 });
+    /* Behind the tab bar is not on screen. */
+    const bar = document.querySelector(".tabbar")?.getBoundingClientRect();
+    const hidden = bar && bar.top > window.innerHeight / 2 ? Math.round(window.innerHeight - bar.top) : 0;
+    const io = new IntersectionObserver(
+      ([e]) => setStripInView(e.isIntersecting),
+      { threshold: 0, rootMargin: `0px 0px -${hidden}px 0px` },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, [stripOpen]);
@@ -327,6 +344,9 @@ function OohRun({
          kept the bar from ever offering the next room on a tall iPad. */
       const edge = parts.find((p) => p.edge);
       if (edge && edge.shown && edge.top - y < vh - 24 && (!best || edge.bottom - y <= vh + 48)) best = edge;
+      /* The second and third questions of the check-in fill a small
+         phone, and the last answers are where the bar would be. */
+      if (document.querySelector('.sky[data-stage="choose"]')) best = null;
       const next: Current | null = best ? { key: best.key, line: best.line, go: best.go, edge: best.edge } : null;
       /* Already on its way to this part: let it land rather than starting
          the quarter-second over (repeated measures kept pushing it back). */
@@ -357,6 +377,7 @@ function OohRun({
     const frame = () => {
       raf = 0;
       const y = window.scrollY;
+      setAtTop(y <= TOP_PX);
       const now = performance.now();
       if (now - lastMeasure >= MEASURE_EVERY_MS) measure();
       if (trailing) clearTimeout(trailing);
@@ -393,7 +414,7 @@ function OohRun({
         onScroll();
       }, 200);
     });
-    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-reveal", "open"] });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-reveal", "data-stage", "open"] });
     /* The page changing height without new elements (a picture arriving,
        text wrapping differently): the positions are read again. */
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -448,14 +469,67 @@ function OohRun({
     setAsk(false);
     sfx("close");
   }, []);
-  const past = !stripOpen || !stripInView;
+  const past = !stripOpen || (!atTop && !stripInView);
   /* The way onward is offered at the bottom even if the greeting is still
      on screen. On a tall iPad a short room (Hope) fits whole, the
      greeting never scrolls away, and the bar, with its link to the next
      room, used never to appear at all. */
   const onward = !!current?.edge && !!current.go;
-  const narrating = (past || onward) && !typing && !script.quiet && !dockAway && !!current;
+  /* Put the greeting away and Ooh goes to its corner; the bar waits for
+     the page to be read on. Coming up at once, it said again what had
+     just been closed, now that the question it describes is at the top. */
+  const narrating = ((past && !atTop) || onward) && !typing && !script.quiet && !dockAway && !!current;
   const cornered = past && !typing && !narrating;
+
+  /* A number under the corner. On a 390px phone, the day someone reports
+     thoughts of suicide, Ooh was sitting on the last digits of the
+     Vandrevala line. So the corner's own box is watched, and while a number
+     or a main button is under it, Ooh leans out past the edge of the
+     screen. The browser does the watching: nothing is measured in a
+     scroll. */
+  const cornerRef = useRef<HTMLDivElement | null>(null);
+  const [aside, setAside] = useState(false);
+  useEffect(() => {
+    const me = cornerRef.current;
+    if (!cornered || !me || typeof IntersectionObserver === "undefined") return;
+    const under = new Set<Element>();
+    let io: IntersectionObserver | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const watch = () => {
+      timer = null;
+      io?.disconnect();
+      under.clear();
+      const b = me.getBoundingClientRect();
+      const w = document.documentElement.clientWidth;
+      const h = window.innerHeight;
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) under.add(e.target);
+            else under.delete(e.target);
+          }
+          setAside(under.size > 0);
+        },
+        { rootMargin: `${-Math.floor(b.top)}px ${-Math.floor(w - b.right)}px ${-Math.floor(h - b.bottom)}px ${-Math.floor(b.left)}px` },
+      );
+      document.querySelectorAll(CALLS).forEach((el) => io!.observe(el));
+    };
+    const again = () => {
+      if (!timer) timer = setTimeout(watch, 200);
+    };
+    watch();
+    const mo = new MutationObserver(again);
+    const main = document.querySelector("main");
+    if (main) mo.observe(main, { childList: true, subtree: true });
+    window.addEventListener("resize", again);
+    return () => {
+      io?.disconnect();
+      mo.disconnect();
+      window.removeEventListener("resize", again);
+      if (timer) clearTimeout(timer);
+      setAside(false);
+    };
+  }, [cornered, ask]);
 
   return (
     <>
@@ -529,7 +603,7 @@ function OohRun({
 
       {cornered &&
         createPortal(
-          <div className={`ooh-guide ooh-dock-${dock}`} data-open={ask}>
+          <div className={`ooh-guide ooh-dock-${dock}`} data-open={ask} data-aside={aside && !ask} ref={cornerRef}>
             {ask && <Bubble key="ask" line={script.short} last linger={LINGER_MS} talk={cornerTalk} onAdvance={closeAsk} onClose={closeAsk} />}
             <button
               type="button"

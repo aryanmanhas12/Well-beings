@@ -43,8 +43,8 @@ console.log("1. first visit: narration in the page, then tucked");
   ok(await strip(p).count() === 1, "Ooh speaks in the page on Here");
   ok(/Ooh, hello!/.test(await strip(p).textContent()), "first line is the hello");
   const boxStrip = await strip(p).boundingBox();
-  const boxCheck = await p.locator("text=How are you arriving?").boundingBox();
-  ok(boxStrip.y + boxStrip.height <= boxCheck.y, "sits above the check-in, covering nothing");
+  const boxSky = await p.locator(".sky").boundingBox();
+  ok(boxStrip.y >= boxSky.y + boxSky.height, "stands under the question, covering nothing");
   await finishTyping(p);
   await p.addScriptTag({ content: AXE });
   const v = await p.evaluate(async () => (await axe.run(document.querySelector(".ooh-strip"))).violations.map((x) => x.id));
@@ -89,6 +89,25 @@ for (const [level, arr] of [["thoughts", [{ at: now(), mood: 1, hope: 1, safety:
     const s = await p.locator("#stay-safe").boundingBox();
     ok(s && s.y < 844, `thoughts: the safety panel starts on the first screen (y=${Math.round(s?.y)})`);
   }
+  /* All the way down the page, Ooh is never on top of a number. */
+  const covered = [];
+  let steps = 0;
+  for (let y = 0; y < 2600; y += 60) {
+    const end = await p.evaluate((y) => { window.scrollTo(0, y); return window.scrollY < y; }, y);
+    await p.waitForTimeout(60);
+    const hit = await p.evaluate(() => {
+      const o = document.querySelector(".ooh-guide");
+      if (o.dataset.aside === "true") return null;
+      const a = document.querySelector(".ooh-me").getBoundingClientRect();
+      const on = [...document.querySelectorAll("main a[href^='tel:'], main .helpline-contact, main .btn-sun")].find((el) => { const b = el.getBoundingClientRect(); return b.width && b.left < a.right - 2 && b.right > a.left + 2 && b.top < a.bottom - 2 && b.bottom > a.top + 2; });
+      return on ? on.textContent : null;
+    });
+    if (hit) covered.push(`${hit} at ${y}`);
+    steps++;
+    if (end) break;
+  }
+  ok(covered.length === 0, `${level}: at ${steps} places down the page, Ooh is on top of no number and no main button${covered.length ? ": " + covered.join(", ") : ""}`);
+  await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(350);
   await corner(p).click();
   ok(/plan|number|line|telling someone/i.test(await p.locator(".ooh-guide .ooh-bubble").textContent()), `${level}: tapped, Ooh points at people and the plan`);
   await ctx.close();
@@ -175,6 +194,13 @@ async function scrollTo(p, sel, at = 0.4) {
      reads whichever is at reading height, and at the bottom offers Me. */
   const { ctx, p, errs } = await open();
   ok(await p.locator(".ooh-dock").count() === 0, "no bar while the greeting is on screen");
+  /* The greeting stands under the question now, next to today's five, so
+     it is on screen while that is read, and the bar keeps away. */
+  await scrollTo(p, "#reel-title", 0.5);
+  ok(await p.locator(".ooh-dock").count() === 0, "nor further down, while the greeting still is");
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.locator(".ooh-strip .ooh-x").click(); await p.waitForTimeout(700);
+  ok(await p.locator(".ooh-dock").count() === 0 && (await corner(p).count()) === 1, "put away at the top, Ooh waits in its corner");
   /* Just above the reading line (55% down), so the doors under it are
      still below it. */
   await scrollTo(p, "#reel-title", 0.5);

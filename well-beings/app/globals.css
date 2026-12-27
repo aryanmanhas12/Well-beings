@@ -1059,6 +1059,21 @@ a,
   }
 }
 
+/* "Help now" stays on one line at every width. At 360px, the most common
+   Android width, the row was about ten pixels too long and the words
+   broke in two; the gaps and the little shield give way instead. */
+.nav .btn-sun {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .nav {
+    gap: 6px !important;
+  }
+  .nav-shield {
+    display: none !important;
+  }
+}
+
 /* Full-bleed safe areas. Without these the tab strip and content can sit
    under a notch or the home indicator on iOS. */
 .nav {
@@ -1680,24 +1695,27 @@ header.nav,
 
 /* ── the sky ─────────────────────────────────────────────────────────── */
 /* The sky is two zones. Text lives in the top one. The sun, its glow and
-   the bright end of the gradient live in the bottom one, --band tall, and
-   the text's bottom padding is the same --band, so the two can never meet
-   however many lines the reply runs to.
+   the bright end of the gradient live in the bottom one, --band tall, so
+   the two can never meet however many lines the words run to.
 
    This was learned the hard way. The first version placed the stops in
    percentages and let the sun rise freely; at a full sunrise on a phone the
    petals and the yellow glow came up behind the last line of text, and a
    pixel-level measurement put cream on that at 1.26:1. Stops are now tied
    to the bottom edge in pixels, and the whole text zone sits above the
-   plum stop. Re-measured the same way, at 360, 390 and 1280px wide, night
-   and full sunrise: the worst pixel behind any line of sky text is now
-   6.80:1. */
+   plum stop. What has to stand lower than that stands on the ground
+   (.land), which is dark at any hour.
+
+   Four stages (DawnSky.tsx): ask, choose, reply, still. Each sets the band
+   and its own sun; the rest is shared. */
 .sky {
-  --band: 150px;
+  --pad: 22px;
+  --band: 60px;
+  --rise: 0px;
+  --night: color-mix(in oklab, #0F0A1F, #3A1B4F calc(var(--dawn) * 100%));
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  min-height: 280px;
   border-radius: var(--radius-xl);
   color: #FBF1E6;
   transition: --dawn 1.6s cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -1709,11 +1727,13 @@ header.nav,
     color-mix(in oklab, #3D2163, #FFB26B calc(var(--dawn) * 100%)) 100%
   );
 }
+/* Stars keep to the band, over the horizon, where there are never words.
+   They used to fill the sky behind a mask that spared the left; words now
+   run the full width, and a star after "little" read as a comma. */
 .sky-stars {
   position: absolute;
-  inset: 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0 58%, #000 88%);
-  mask-image: linear-gradient(90deg, transparent 0 58%, #000 88%);
+  inset: auto 0 0;
+  height: var(--band);
 }
 .sky-stars span {
   position: absolute;
@@ -1747,15 +1767,15 @@ header.nav,
   50% { transform: scale(1.08); }
 }
 .sky-sun {
-  --sun: 128px;
+  --sun: 96px;
   position: absolute;
   left: 50%;
   bottom: 0;
   margin-left: calc(var(--sun) / -2);
-  /* At night the sun waits mostly below the hills, never fully gone:
-     the point of the picture is that it is on its way. At a full sunrise
-     its top petal reaches 138px up, just under the 150px band line. */
-  transform: translateY(calc(52px - var(--dawn) * 62px));
+  /* At night the sun waits mostly below the hills, never fully gone: the
+     point of the picture is that it is on its way. Its top petal never
+     passes the band line, in any stage. */
+  transform: translateY(calc(48px - var(--dawn) * 10px));
   transition: transform 1.6s cubic-bezier(0.22, 0.61, 0.36, 1);
   z-index: 1;
 }
@@ -1774,70 +1794,134 @@ header.nav,
   right: 0;
   bottom: 0;
   width: 100%;
-  height: 64px;
+  height: 44px;
   z-index: 2;
 }
 .hill-back {
   fill: color-mix(in oklab, #1A0F33, #5B2A6E calc(var(--dawn) * 100%));
 }
 .hill-front {
-  fill: color-mix(in oklab, #0F0A1F, #3A1B4F calc(var(--dawn) * 100%));
+  fill: var(--night, #0F0A1F);
 }
 .sky-content {
   position: relative;
   z-index: 3;
-  padding: 22px 22px var(--band);
+  padding: 10px var(--pad) var(--band);
 }
-@media (min-width: 720px) {
-  .sky {
-    --band: 190px;
-    min-height: 340px;
-  }
-  .sky-sun {
-    --sun: 176px;
-    /* Top petal at 180px at full sunrise, under the 190px band line. */
-    transform: translateY(calc(80px - var(--dawn) * 84px));
-  }
-  .sky-glow {
-    width: 520px;
-    margin-left: -260px;
-  }
-  .sky-content {
-    padding: 34px 36px var(--band);
-  }
+.sky-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  margin-bottom: 6px;
 }
 .sky-kicker {
-  font-size: 12.5px;
-  letter-spacing: 0.02em;
+  font-size: 13px;
+  letter-spacing: 0.01em;
   color: #F1E4F4;
-  margin: 0 0 6px;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .sky-title {
   font-family: var(--font-display);
-  font-size: clamp(28px, 8vw, 40px);
-  line-height: 1.06;
+  /* "How are you arriving?" on one line down to 320px. */
+  font-size: clamp(23.5px, 7.3vw, 40px);
+  line-height: 1.08;
   letter-spacing: -0.01em;
   font-weight: 600;
   margin: 0;
   color: #FFF8F1;
   text-wrap: balance;
 }
+.sky-title:focus-visible,
+.checkin-q:focus-visible {
+  outline: none;
+}
 .sky-sub {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   font-size: 14.5px;
+  line-height: 1.45;
   color: #F1E4F4;
-  max-width: 34ch;
-  text-wrap: pretty;
+  max-width: 38ch;
+  text-wrap: balance;
+}
+/* A word you can press on the sky or the ground: "Not right now", "Back". */
+.sky-link {
+  min-height: 44px;
+  padding: 0;
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  color: #FFF4E8;
+  font: 600 14.5px/1 var(--font-body);
+  cursor: pointer;
+}
+.sky-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ── the ground ──────────────────────────────────────────────────────── */
+/* Runs to the card's edges. --rise is the light above it, where the suns
+   are; everything under that is dark land, however tall it needs to be.
+   Measured by e2e/sky.e2e.mjs: the words under the suns are 18.4:1 at
+   night and 16.3:1 in the most light they are ever given, and the day's
+   small count, in a quieter cream, is 11.8:1 at a full sunrise. */
+.horizon {
+  position: relative;
+  margin: 10px calc(var(--pad) * -1) calc(var(--band) * -1);
+  padding-top: var(--rise);
+}
+.land {
+  position: absolute;
+  z-index: 2;
+  inset: var(--rise) 0 0;
+  background: var(--night);
+  pointer-events: none;
+}
+.land-hills {
+  position: absolute;
+  left: 0;
+  /* One pixel into the land, so no seam of sky shows between them. */
+  bottom: calc(100% - 1px);
+  display: block;
+  width: 100%;
+  height: 42px;
+}
+.sky-foot {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  /* On a 320px screen the safety plan's button cannot sit beside "Not
+     right now", and it goes above it, not below. */
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-height: 56px;
+  padding: 4px var(--pad) 8px;
+}
+.sky-foot .btn {
+  white-space: nowrap;
+}
+/* The meter gives way to the play button, never the other way round. */
+.sky-foot .dawn-meter {
+  flex: 1;
+  min-width: 0;
 }
 .dawn-meter {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.3;
   color: #F1E4F4;
+  text-wrap: balance;
 }
 .dawn-dots {
+  flex: none;
   display: flex;
   gap: 4px;
 }
@@ -1850,6 +1934,306 @@ header.nav,
 }
 .dawn-dots i[data-on="true"] {
   background: #FFC857;
+}
+
+/* ── ask: five suns ──────────────────────────────────────────────────── */
+/* The answers to the first question, rising left to right: a bud half
+   behind the ridge, then a little more open and a little higher each time.
+   Each button is its sun and its words together, as tall as both, so the
+   target is never smaller than about 60 by 160. */
+.sky[data-stage="ask"] {
+  --rise: 116px;
+  --band: 210px;
+}
+.sky[data-stage="ask"] .horizon {
+  padding-top: 0;
+}
+/* The light comes from the right, where the full sun is, and the stars
+   are out on the left, where it is still night. */
+.sky[data-stage="ask"] .sky-glow {
+  left: 84%;
+}
+.sky[data-stage="ask"] .sky-stars {
+  transform: scaleX(-1);
+}
+.sky[data-stage="ask"] .sky-sun {
+  transform: translateY(100%);
+}
+.sun-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0 6px;
+}
+.sun-pick {
+  --s: 40px;
+  --up: 31px;
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--rise) auto;
+  justify-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #FFF8F1;
+  cursor: pointer;
+}
+.sun-pick[data-v="2"] { --s: 45px; --up: 42px; }
+.sun-pick[data-v="3"] { --s: 50px; --up: 55px; }
+.sun-pick[data-v="4"] { --s: 56px; --up: 69px; }
+.sun-pick[data-v="5"] { --s: 62px; --up: 85px; }
+.sun-up {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  width: var(--s);
+  height: var(--s);
+  /* --up is the height of the sun's middle over the land. */
+  margin-bottom: calc(var(--up) - var(--s) / 2);
+}
+.sun-up svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* An ink line round each petal, the way Ooh and the tension tiles are
+   drawn. Invisible against the night; on a bright morning horizon, orange
+   behind yellow, it is what keeps the last two suns in sight. */
+.sun-up .bloom-petal {
+  stroke: #2A1636;
+  stroke-width: 1.6;
+}
+.sun-word {
+  position: relative;
+  z-index: 3;
+  padding: 7px 2px 0;
+  font: 700 13px/1.2 var(--font-body);
+  text-align: center;
+  text-wrap: balance;
+}
+/* The ring goes round the sun and its words, over the ground. */
+.sun-pick:focus-visible {
+  outline: none;
+}
+.sun-pick:focus-visible::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: calc(var(--rise) - var(--up) - var(--s) / 2 - 6px) 0 -5px;
+  border: 2px solid #FFE3A1;
+  border-radius: 18px;
+}
+/* The one picked, when someone has come back a step. */
+.sun-pick[aria-pressed="true"] .sun-word {
+  text-decoration: underline;
+  text-decoration-color: #FFC857;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.sun-pick:active .sun-up svg {
+  transform: scale(0.9);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sun-pick:hover .sun-up svg {
+    transform: translateY(-5px);
+  }
+}
+
+/* ── choose: the next question or two ────────────────────────────────── */
+.sky-q {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(22px, 6.2vw, 28px);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+  color: #FFF8F1;
+  text-wrap: balance;
+}
+/* The direct question is read slowly, so it is set in the reading face. */
+.sky-q-long {
+  font-family: var(--font-body);
+  font-size: 18.5px;
+  line-height: 1.34;
+  letter-spacing: 0;
+  max-width: 34em;
+  text-wrap: pretty;
+}
+.sky-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #F1E4F4;
+  max-width: 34em;
+  text-wrap: pretty;
+}
+.sky .choices {
+  gap: 7px;
+  max-width: 560px;
+}
+/* The rows stand on the night whatever the theme is: cream on this at its
+   lightest (a full sunrise behind it) is 13.5:1, measured. */
+.sky .choice {
+  min-height: 46px;
+  padding: 8px 14px;
+  color: #FFF8F1;
+  background: rgba(11, 6, 23, 0.5);
+  border-color: rgba(255, 244, 232, 0.28);
+}
+.sky .choice:hover {
+  border-color: rgba(255, 200, 87, 0.75);
+}
+.sky .choice[aria-pressed="true"] {
+  border-color: #FFC857;
+  background: rgba(11, 6, 23, 0.66);
+}
+
+/* ── reply, and still ────────────────────────────────────────────────── */
+/* Shorter than the question was, because the next question has to fit on
+   the same screen. */
+.sky[data-stage="reply"] {
+  --rise: 66px;
+  --band: 126px;
+}
+.sky[data-stage="reply"] .sky-title,
+.sky[data-stage="still"] .sky-title {
+  font-size: clamp(22px, 6.7vw, 36px);
+}
+.sky[data-stage="reply"] .sky-sun {
+  --sun: 108px;
+  bottom: 56px;
+  /* From a cap of petals over the ridge to 66px clear of the ground. */
+  transform: translateY(calc(68px - var(--dawn) * 28px));
+}
+.sky[data-stage="reply"] .sky-hills {
+  bottom: 56px;
+}
+/* All five small things: the sun comes clear of the hills. The sky is
+   taller for it, in one step and not as it rises, so nothing on the page
+   slides while someone is reading. */
+.sky[data-stage="reply"][data-full="true"] {
+  --rise: 98px;
+  --band: 158px;
+}
+.sky[data-stage="reply"][data-full="true"] .sky-sun {
+  transform: translateY(10px);
+}
+
+@media (min-width: 720px) {
+  .sky {
+    --pad: 36px;
+    --band: 76px;
+  }
+  .sky-content {
+    padding-top: 18px;
+  }
+  .sky-hills {
+    height: 58px;
+  }
+  .sky-glow {
+    width: 520px;
+    margin-left: -260px;
+  }
+  .sky-sun {
+    --sun: 120px;
+    transform: translateY(calc(60px - var(--dawn) * 12px));
+  }
+  .land-hills {
+    height: 64px;
+  }
+  .sky[data-stage="ask"] {
+    --rise: 164px;
+    --band: 256px;
+  }
+  .sun-row {
+    padding: 0 18px;
+  }
+  .sun-pick {
+    --s: 56px;
+    --up: 46px;
+  }
+  .sun-pick[data-v="2"] { --s: 63px; --up: 60px; }
+  .sun-pick[data-v="3"] { --s: 70px; --up: 76px; }
+  .sun-pick[data-v="4"] { --s: 78px; --up: 99px; }
+  .sun-pick[data-v="5"] { --s: 86px; --up: 120px; }
+  .sun-word {
+    padding-top: 10px;
+    font-size: 15px;
+  }
+  .sky-foot {
+    min-height: 60px;
+  }
+  .sky-q-long {
+    font-size: 20px;
+  }
+  .sky[data-stage="reply"] {
+    --rise: 104px;
+    --band: 168px;
+  }
+  .sky[data-stage="reply"] .sky-sun {
+    --sun: 156px;
+    bottom: 60px;
+    transform: translateY(calc(96px - var(--dawn) * 44px));
+  }
+  .sky[data-stage="reply"] .sky-hills {
+    bottom: 60px;
+  }
+  .sky[data-stage="reply"][data-full="true"] {
+    --rise: 144px;
+    --band: 208px;
+  }
+  .sky[data-stage="reply"][data-full="true"] .sky-sun {
+    transform: translateY(12px);
+  }
+}
+
+/* The suns come up from behind the hills once, when the page is first
+   seen, left to right. Transform only, on five small wrappers; the buttons
+   and their words are in place from the start. Behind the opening sunrise
+   they wait below the ridge, and rise as it lifts. */
+@media (prefers-reduced-motion: no-preference) {
+  .sun-up {
+    animation: sunUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .sun-pick[data-v="2"] .sun-up { animation-delay: 0.06s; }
+  .sun-pick[data-v="3"] .sun-up { animation-delay: 0.12s; }
+  .sun-pick[data-v="4"] .sun-up { animation-delay: 0.18s; }
+  .sun-pick[data-v="5"] .sun-up { animation-delay: 0.24s; }
+  :root[data-intro="pending"] .sun-up {
+    animation: none;
+    transform: translateY(calc(var(--up) + var(--s) / 2));
+  }
+  /* A new question, or the reply, steps up into place. No fading: the
+     words are at full contrast from the first frame. */
+  .checkin-step,
+  .sky-reply {
+    animation: stepUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+@keyframes sunUp {
+  from { transform: translateY(calc(var(--up) + var(--s) / 2)); }
+}
+@keyframes stepUp {
+  from { transform: translateY(10px); }
+}
+
+/* Someone who answered in the last three hours is not asked again. The
+   static page does not know that, and app/page.tsx does, before the first
+   paint: until the app is ready the sky keeps the question to itself, and
+   what stands under it waits too, because the answer decides that as well.
+   Four seconds at most. If the app never starts, the page shows what it
+   has. (Marked important to outrank the reduced-motion rule, which would
+   cut the wait to nothing; nothing here moves.) */
+:root[data-home="answered"] .sky[data-stage="ask"] .sky-content,
+:root[data-home="answered"] .sky[data-stage="ask"] ~ * {
+  animation: holdBack 4s step-end 1 !important;
+}
+@keyframes holdBack {
+  from { visibility: hidden; }
+  to { visibility: visible; }
 }
 
 /* ── surfaces ────────────────────────────────────────────────────────── */
@@ -1873,6 +2257,9 @@ header.nav,
   font-size: 19px;
   letter-spacing: -0.01em;
   margin: 0 0 6px;
+}
+.panel h2 + .btn-row {
+  margin-top: 12px;
 }
 .panel-lede {
   color: var(--color-neutral-500);
@@ -1988,15 +2375,6 @@ header.nav,
 .choice-dot[data-v="3"] { background: #D9709F; }
 .choice-dot[data-v="4"] { background: #FF9F80; }
 .choice-dot[data-v="5"] { background: #FFC857; }
-.checkin-step {
-  animation: fadeUp 0.36s var(--ease-out) backwards;
-}
-.checkin-q {
-  font-size: 19px;
-  font-weight: 600;
-  margin: 0 0 12px;
-  text-wrap: balance;
-}
 .reassure {
   font-size: 12.5px;
   color: var(--color-neutral-600);
@@ -2326,8 +2704,10 @@ header.nav,
 /* ── words in the light ──────────────────────────────────────────────── */
 /* The second half of a headline, set in the sunrise gradient. Used on the
    dark sky only, where every stop of it clears 7:1 against the night. */
+/* The lit half of the sky's heading. Its pink is lighter than the app's
+   (#FF7AB0): over the brightest sky that one was 4.15:1, this is 5.0:1. */
 .glow-text {
-  background: linear-gradient(100deg, #FFD36E, #FF9F80 55%, #FF7AB0);
+  background: linear-gradient(100deg, #FFD36E, #FF9F80 55%, #FF9AC4);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -2693,18 +3073,22 @@ header.nav,
   .breath-sun svg {
     transition: none;
   }
-  .checkin-step {
-    animation: none;
-  }
 }
 
 /* High contrast keeps the sky (it carries meaning) but gives its text a
    solid backing, and turns decorative gradients flat. */
 :root[data-contrast="high"] .sky-content {
   background: rgba(10, 6, 20, 0.82);
-  border-radius: var(--radius-lg);
-  margin: 10px;
-  padding-bottom: 22px;
+}
+:root[data-contrast="high"] .sky .choice,
+:root[data-contrast="high"] .sky .lang-flip {
+  border: 2px solid #FFF4E8;
+  background: #0B0617;
+}
+:root[data-contrast="high"] .sky-link,
+:root[data-contrast="high"] .sun-word {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 :root[data-contrast="high"] .btn-sun {
   background: #FFC857;
@@ -2818,14 +3202,19 @@ header.nav,
   margin: 6px 0 0;
 }
 
-/* "Watch the opening", on the sky. */
+/* "Watch the opening", at the foot of the sky. On a phone only its picture
+   shows, beside today's small things; the words stay for a screen reader
+   and come back where there is room. */
 .opening-pill {
+  position: relative;
+  flex: none;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  margin-top: 14px;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0 16px 0 8px;
+  padding: 0 8px;
   border-radius: 999px;
   border: 1px solid rgba(255, 244, 232, 0.24);
   background: rgba(11, 6, 23, 0.42);
@@ -2837,6 +3226,21 @@ header.nav,
 }
 .opening-pill:hover {
   background: rgba(11, 6, 23, 0.6);
+}
+@media (max-width: 719px) {
+  .opening-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 720px) {
+  .opening-pill {
+    padding-right: 16px;
+  }
 }
 .play-dot {
   display: inline-grid;
@@ -3820,6 +4224,12 @@ a.btn-quiet:hover {
 /* Tucked in the corner, Ooh is only the figure. */
 .ooh-guide[data-open="false"] {
   gap: 0;
+}
+/* Something to ring is under the corner: Ooh leans out past the edge, and
+   a sliver of it stays, to tap. The button moves, not the corner, because
+   the corner's own box is what is being watched. */
+.ooh-guide[data-aside="true"] .ooh-me {
+  transform: translateX(46px) rotate(9deg);
 }
 
 /* Ooh's way onward: a button under the bubble, in the same comic ink.
@@ -5870,12 +6280,6 @@ html.game-open {
   flex-direction: column;
   gap: 8px;
 }
-.tension-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
 .tension-ask h2,
 .minute-pick .stage-title {
   font-family: var(--font-display);
@@ -5891,27 +6295,43 @@ html.game-open {
   font-size: 14.5px;
   color: var(--color-neutral-500);
 }
+/* English or Hinglish. It stands on the sky, where stars pass behind it,
+   so its ground is nearly solid: cream on it is 16.8:1 or more at any
+   hour, and ink on the picked half's cream is 15.3:1. */
 .lang-flip {
   flex: none;
   display: inline-flex;
   padding: 3px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+  background: rgba(15, 8, 32, 0.78);
+  border: 1px solid rgba(255, 244, 232, 0.26);
 }
 .lang-flip button {
   min-height: 40px;
-  padding: 4px 12px;
+  min-width: 44px;
+  padding: 0 12px;
   border: none;
   border-radius: 999px;
   background: none;
-  color: var(--color-neutral-500);
+  color: #FFF4E8;
   font: 700 12.5px/1 var(--font-body);
   cursor: pointer;
 }
 .lang-flip button[aria-pressed="true"] {
-  background: var(--color-raised);
-  color: var(--color-text);
+  background: #FFF4E8;
+  color: #2A1636;
+}
+@media (max-width: 350px) {
+  .lang-flip button {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}
+/* From here up the header has a language menu of its own (.nav-lang). */
+@media (min-width: 521px) {
+  .lang-flip {
+    display: none;
+  }
 }
 .tension-grid {
   display: grid;

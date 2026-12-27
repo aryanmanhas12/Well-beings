@@ -228,6 +228,9 @@ console.log("2. feedback you can feel");
 console.log("3. feedback you can see");
 {
   const { ctx, p } = await open({ session: { "arun-intro-session": "e2e" } });
+  /* Talk, not Home: since December 2026 Home on a first visit is one
+     question and almost fits a screen, with nothing below the fold. */
+  await tabTo(p, "Talk"); await p.waitForTimeout(900);
   const lineScale = () => p.evaluate(() => { const m = getComputedStyle(document.querySelector(".scroll-dawn")).transform; return m === "none" ? 1 : new DOMMatrix(m).a; });
   ok(await lineScale() < 0.01, "the sunrise line is empty at the top");
   const below = await p.evaluate(() => [...document.querySelectorAll("[data-reveal='pending']")].length);

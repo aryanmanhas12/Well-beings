@@ -94,7 +94,7 @@ const SITE_BOTTOM = ".site-foot";
 
 /* Home, top to bottom (components/haven/HereTab.tsx). */
 const HERE_BEATS: OohBeat[] = [
-  b("checkin", ".checkin-q", "listen", "Two taps, that's all. Pick whatever's closest. There's no wrong answer."),
+  b("checkin", ".checkin-q", "listen", "Two taps, that's all. Pick the sun that's closest. There's no wrong answer."),
   b("keep", "#keep-title", "care", "You saved this for a day like today. Read it slowly."),
   b("follow", "#follow-title", "listen", "Did it happen? “Not yet” is a real answer here."),
   b("tension", "#tension-title", "think", "Pick what the tension is about. Three cards, one small move, no typing."),
@@ -132,7 +132,7 @@ function here(s: Extract<OohScene, { kind: "here" }>): OohScript {
         quiet: true,
         lines: [
           l("care", "That's a lot to carry. You don't have to carry it alone."),
-          l("listen", "Telling someone can help. The button just below makes it a little easier."),
+          l("listen", "Telling someone can help. There's a button on this page that makes it easier."),
         ],
         short: l("care", "Heavy days are real days. Telling someone can help."),
       };
@@ -142,7 +142,7 @@ function here(s: Extract<OohScene, { kind: "here" }>): OohScript {
         beats: HERE_BEATS,
         lines: [
           l("care", "Thanks for telling me. Low days count too."),
-          l("calm", "Pick what the tension is about, just below. One minute, and no typing."),
+          l("calm", "Pick what the tension is about. One minute, and no typing."),
         ],
         short: l("calm", "One tension, one minute. Or today's five, if that's easier."),
       };
@@ -151,7 +151,7 @@ function here(s: Extract<OohScene, { kind: "here" }>): OohScript {
         id: "here-steady",
         beats: HERE_BEATS,
         lines: [
-          l("happy", "Lovely. If something is still nagging, tap it below and give it one minute."),
+          l("happy", "Lovely. If something is still nagging, give it one minute."),
           l("ooh", "Ooh, and today's five are ready. Five cards, then they stop."),
         ],
         short: l("happy", "One tension, one minute. The sky lifts a little each time."),
@@ -162,8 +162,8 @@ function here(s: Extract<OohScene, { kind: "here" }>): OohScript {
         return {
           id: "here-back",
           beats: HERE_BEATS,
-          lines: [l("care", "You came back. I'm really glad."), l("hello", "How is it now? Tap how you're arriving.")],
-          short: l("hello", "Welcome back. Tap how you're arriving, whenever you're ready."),
+          lines: [l("care", "You came back. I'm really glad."), l("hello", "How is it now? Tap the sun that's closest.")],
+          short: l("hello", "Welcome back. Tap the sun that's closest, whenever you're ready."),
         };
       return {
         id: "here-new",
@@ -171,12 +171,12 @@ function here(s: Extract<OohScene, { kind: "here" }>): OohScript {
         lines: [
           l("hello", "Ooh, hello! I'm Ooh. I'll show you around this quiet place."),
           l("ooh", "Nothing here is a test. There are no wrong answers."),
-          l("happy", "Start with how you're arriving. Two taps, that's all."),
+          l("happy", "Start with the sun that's closest to how you feel. Two taps, that's all."),
           l("listen", "Soft piano plays while you're here, with birds by morning and waves by night. The speaker turns it off."),
         ],
         short: late
           ? l("sleepy", "It's late. Be gentle with yourself tonight.")
-          : l("hello", "Hello again. Tap how you're arriving, or just look around."),
+          : l("hello", "Hello again. Tap the sun that's closest, or just look around."),
       };
     }
   }

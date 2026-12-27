@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { coverRoom } from "../cover";
 
 export type StageEnergy = "bright" | "calm";
 
@@ -56,6 +57,7 @@ export function Stage({
        stays where it is. */
     document.documentElement.classList.add("game-open");
     root.current?.focus();
+    const uncover = coverRoom(root.current);
 
     const onKey = (e: KeyboardEvent) => {
       /* The urgent screen and the help dialog open over this and have
@@ -84,6 +86,7 @@ export function Stage({
       window.removeEventListener("resize", measure);
       document.removeEventListener("keydown", onKey);
       document.documentElement.classList.remove("game-open");
+      uncover();
       opener?.focus?.();
     };
   }, []);

@@ -193,32 +193,3 @@ export function countWords(text: string): number {
   const t = text.trim();
   return t ? t.split(/\s+/).length : 0;
 }
-
-/**
- * Words that, in a journal entry, are worth responding to rather than
- * silently storing. This is deliberately NOT a screener and not a risk
- * score: it's a small, transparent keyword check whose only job is to make
- * sure the crisis card is offered to someone who just wrote something
- * frightening. False positives are acceptable here; a missed one is not.
- */
-const CONCERN_PATTERNS = [
-  /\bkill(ing)? myself\b/i,
-  /\bend (my|it) (life|all)\b/i,
-  /\bsuicid/i,
-  /\bbetter off dead\b/i,
-  /\bwant to die\b/i,
-  /\bhurt(ing)? myself\b/i,
-  /\bself[- ]harm/i,
-  /\bno reason to (live|go on)\b/i,
-  /\b(point|reason) (in|of) (living|life|being alive)\b/i,
-  /\bdon'?t want to (live|be alive|be here anymore|wake up)\b/i,
-  /\b(overdose|take all (my|the) pills)\b/i,
-  /* Hindi and Hinglish, because Hindi is the app's second language and
-     people in distress write the way they talk. */
-  /\b(khudkushi|aatmahatya|marna chahta|marna chahti|mar jaana|jeena nahi|jeene ka mann nahi)\b/i,
-  /(आत्महत्या|खुदकुशी|मरना चाहता|मरना चाहती|जीना नहीं)/,
-];
-
-export function mentionsCrisis(text: string): boolean {
-  return CONCERN_PATTERNS.some((re) => re.test(text));
-}

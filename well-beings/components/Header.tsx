@@ -99,7 +99,9 @@ export function Header({
       {/* Help is the one control that is never more than one tap away, on
           every screen, so it gets the only filled button in the header. */}
       <button className="btn btn-sun" data-tour="help-now" onClick={onHelp} style={{ fontSize: 13, minHeight: 44, padding: "8px 12px" }}>
-        <ShieldIcon style={{ color: "currentColor", marginRight: 6, verticalAlign: -2 }} />
+        <span className="nav-shield" aria-hidden="true" style={{ display: "inline-flex", marginRight: 6 }}>
+          <ShieldIcon style={{ color: "currentColor" }} />
+        </span>
         <span className="nav-help-label">{s.helpNow}</span>
       </button>
     </header>

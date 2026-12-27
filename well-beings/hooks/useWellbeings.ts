@@ -10,7 +10,8 @@ import { crisisLines, DEFAULT_REGION, HELPLINES } from "@/lib/helplines";
 import { PERSONAS } from "@/lib/personas";
 import { buildProfile, dateKey } from "@/lib/scoring";
 import { applyDisplayPrefs, DEFAULT_SETTINGS, loadState, PersistedState, saveState, clearState, Settings, Theme } from "@/lib/storage";
-import { JournalEntry, countWords, mentionsCrisis } from "@/lib/journal";
+import { mentionsCrisis } from "@/lib/crisis";
+import { JournalEntry, countWords } from "@/lib/journal";
 import { Lang, t } from "@/lib/i18n";
 import { CheckinEntry, ChatMessage, FlowCtx, PlanIntensity, Profile, Question, RawAnswers } from "@/lib/types";
 
@@ -212,7 +213,12 @@ export function useWellbeings() {
       crisis: crisisRef.current,
     });
     push({ isUser: true, text: label });
-    answersRef.current[q.id] = value;
+    /* The one box you can type in here asks for a name, and a person in a
+       bad way types what is on their mind into whatever box is open. Then
+       the numbers come, and the words do not become what we call them. */
+    const worrying = q.type === "text" && mentionsCrisis(String(value));
+    answersRef.current[q.id] = worrying ? "" : value;
+    if (worrying) triggerCrisis();
     /* Written on every answer, not at the end. This is the whole fix for
        answers vanishing on a refresh, and it is cheap: one small JSON write
        per tap, to the same storage the rest of the app already uses. */

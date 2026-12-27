@@ -45,16 +45,6 @@ export function useNow(): Date | null {
   return now;
 }
 
-export function partOfDay(d: Date | null): string {
-  if (!d) return "Hello";
-  const h = d.getHours();
-  if (h < 5) return "Still up";
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  if (h < 22) return "Good evening";
-  return "Late night";
-}
-
 /**
  * The same pick all day, a different one tomorrow.
  *

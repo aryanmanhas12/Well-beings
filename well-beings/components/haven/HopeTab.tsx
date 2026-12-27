@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MAX_PHOTOS, type Haven } from "@/hooks/useHaven";
-import { mentionsCrisis } from "@/lib/journal";
+import { mentionsCrisis } from "@/lib/crisis";
 import { VoiceButton } from "../VoiceButton";
 import { localDateKey } from "@/lib/care";
 import { ArunMark } from "../ArunMark";

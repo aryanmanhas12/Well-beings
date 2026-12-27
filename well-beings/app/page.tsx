@@ -29,13 +29,23 @@ export const metadata: Metadata = metadataFor("/");
      come first, not an animation;
    - with music on ("arun-sound-v1" not "off"), it waits for a tap
      (data-intro-gate), because browsers will not play sound before one
-     and the music is meant to rise with the sun. */
+     and the music is meant to rise with the sun.
+
+   One more thing only this script can know in time: whether the check-in
+   was answered in the last three hours. The static page is built asking,
+   so without this a person who had just answered saw the question again
+   for as long as the app took to start, and on the days with no sunrise
+   that is someone who has just reported thoughts of suicide. data-home
+   keeps the question out of sight (globals.css) until HereTab is ready
+   and takes it off. 108e5 ms is RECHECK_MS there. */
 const INTRO_BOOTSTRAP = `(function(){try{
 var d=document.documentElement;
 try{localStorage.removeItem("arun-intro-v1");}catch(e){}
-if(sessionStorage.getItem("arun-intro-session")==="e2e")return;
 var s=JSON.parse(localStorage.getItem("wellbeings-safe-v1")||"null");
 var a=s&&Array.isArray(s.arrivals)?s.arrivals:[];
+var l=a[a.length-1];
+if(l&&Date.now()-Date.parse(l.at)<108e5)d.setAttribute("data-home","answered");
+if(sessionStorage.getItem("arun-intro-session")==="e2e")return;
 var cut=Date.now()-3*864e5;
 for(var i=a.length-1;i>=0;i--){var x=a[i]||{};if(Date.parse(x.at)<cut)break;if(x.safety==="thoughts"||x.safety==="unsafe")return;}
 d.setAttribute("data-intro","pending");

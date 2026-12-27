@@ -86,6 +86,7 @@ console.log("3. a whisper of grain on the night, behind everything");
 console.log("4. a spotlight follows a mouse around a card's edge (desktop only)");
 {
   const { ctx, p } = await open({ viewport: { width: 1280, height: 800 } });
+  await tab(p, "me"); await p.waitForTimeout(900);
   const card = p.locator(".panel").first();
   await card.scrollIntoViewIfNeeded(); await p.waitForTimeout(200);
   const box = await card.boundingBox();
@@ -100,6 +101,7 @@ console.log("4. a spotlight follows a mouse around a card's edge (desktop only)"
 }
 {
   const { ctx, p } = await open({ hasTouch: true, isMobile: true });
+  await tab(p, "me"); await p.waitForTimeout(900);
   const box = await p.locator(".panel").first().boundingBox();
   await p.touchscreen.tap(box.x + 30, box.y + 20); await p.waitForTimeout(100);
   ok(await p.locator(".fx-spot").count() === 0, "on a phone there is no spotlight (the tap ring answers instead)");

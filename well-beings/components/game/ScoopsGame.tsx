@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { coverRoom } from "../cover";
 import {
   ARMY_NAMES,
   CAST,
@@ -248,15 +249,19 @@ export function ScoopsGame({ onClose, openUrgent }: { onClose: () => void; openU
   /* Below the crisis strip, which stays on top of everything but the
      urgent screen. The page under the game does not scroll. */
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
     const measure = () => setTop(document.querySelector(".crisis-strip")?.getBoundingClientRect().bottom ?? 0);
     measure();
     window.addEventListener("resize", measure);
     document.documentElement.classList.add("game-open");
     root.current?.focus();
+    const uncover = coverRoom(root.current);
     return () => {
       window.removeEventListener("resize", measure);
       document.documentElement.classList.remove("game-open");
       setMusicMood(null);
+      uncover();
+      opener?.focus?.({ preventScroll: true });
     };
   }, []);
 

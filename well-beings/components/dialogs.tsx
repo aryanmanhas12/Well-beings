@@ -3,6 +3,7 @@ import { HelplineRegion } from "@/lib/types";
 import { GLOBAL_LINKS } from "@/lib/helplines";
 import { Lang, t } from "@/lib/i18n";
 import { HelplineList } from "./HelplineList";
+import { coverRoom } from "./cover";
 
 /**
  * Escape closes, focus moves into the dialog on open and returns to whatever
@@ -15,6 +16,7 @@ export function useDialogBehaviour(onClose: () => void) {
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     ref.current?.querySelector<HTMLElement>("button, [href]")?.focus();
+    const uncover = coverRoom(ref.current);
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -45,6 +47,7 @@ export function useDialogBehaviour(onClose: () => void) {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      uncover();
       opener?.focus?.();
     };
   }, [onClose]);
