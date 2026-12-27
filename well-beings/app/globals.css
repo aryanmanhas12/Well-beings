@@ -2964,6 +2964,17 @@ header.nav,
   from { transform: scale(0.2); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
+/* A line of the opening in all three languages: the page shows the one its
+   data-lang names, from the first paint, and English when nothing is
+   stored. (Say in components/haven/IntroDawn.tsx.) */
+.say {
+  display: none;
+}
+:root:not([data-lang="hinglish"]):not([data-lang="hi"]) .say-en,
+:root[data-lang="hinglish"] .say-hinglish,
+:root[data-lang="hi"] .say-hi {
+  display: inline;
+}
 .intro-line {
   position: relative;
   z-index: 1;

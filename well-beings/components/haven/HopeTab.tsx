@@ -6,12 +6,15 @@ import { mentionsCrisis } from "@/lib/crisis";
 import { VoiceButton } from "../VoiceButton";
 import { localDateKey } from "@/lib/care";
 import { ArunMark } from "../ArunMark";
-import { HOPE_KINDS, WHY } from "@/lib/havenContent";
 import type { HopeKind } from "@/lib/haven";
+import { HOPE } from "@/lib/words/hope";
+import { useWords } from "../lang";
 import { formatDay, GoTo, Why } from "./shared";
 import { BloomSun } from "./BloomSun";
 
 type View = "path" | "good" | "box" | "note";
+const VIEWS: View[] = ["path", "good", "box", "note"];
+const KINDS: HopeKind[] = ["people", "ahead", "moments", "through", "words", "sounds"];
 
 /**
  * The things worth holding onto, kept where a bad minute can reach them.
@@ -29,6 +32,7 @@ type View = "path" | "good" | "box" | "note";
 export function HopeTab({ haven, view, goTo, lang }: { haven: Haven; view?: string; goTo: GoTo; lang: string }) {
   const [tab, setTab] = useState<View>(view === "box" || view === "note" || view === "good" ? view : "path");
   const [flagged, setFlagged] = useState(false);
+  const w = useWords(HOPE);
 
   const check = (text: string) => {
     if (mentionsCrisis(text)) setFlagged(true);
@@ -37,37 +41,27 @@ export function HopeTab({ haven, view, goTo, lang }: { haven: Haven; view?: stri
   return (
     <div className="haven-stack">
       <HopeHero />
-      <div className="subnav" role="group" aria-label="Hope sections">
-        {(
-          [
-            ["path", "Hope path"],
-            ["good", "Good things"],
-            ["box", "Hope box"],
-            ["note", "A note for later"],
-          ] as [View, string][]
-        ).map(([id, label]) => (
+      <div className="subnav" id="hope-sections" role="group" aria-label={w.sections}>
+        {VIEWS.map((id) => (
           <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>
-            {label}
+            {w.tabs[id]}
           </button>
         ))}
       </div>
 
       {flagged && (
         <section className="panel panel-pink" role="status" aria-labelledby="flag-title">
-          <h2 id="flag-title">That sounded really hard</h2>
-          <p className="panel-lede">
-            It&apos;s saved, and only you can see it. If you&apos;re thinking about ending your life, you don&apos;t have
-            to hold that alone. Someone can talk with you right now.
-          </p>
+          <h2 id="flag-title">{w.flagged}</h2>
+          <p className="panel-lede">{w.flaggedBody}</p>
           <div className="btn-row">
             <button type="button" className="btn btn-sun" onClick={() => goTo("reach")}>
-              Talk to someone
+              {w.flaggedTalk}
             </button>
             <button type="button" className="btn btn-soft" onClick={() => goTo("plan", "use")}>
-              Open my safety plan
+              {w.flaggedPlan}
             </button>
             <button type="button" className="btn btn-quiet" onClick={() => setFlagged(false)}>
-              I&apos;m okay
+              {w.flaggedOk}
             </button>
           </div>
         </section>
@@ -84,6 +78,7 @@ export function HopeTab({ haven, view, goTo, lang }: { haven: Haven; view?: stri
 function GoodThings({ haven, check, lang }: { haven: Haven; check: (t: string) => void; lang: string }) {
   const [items, setItems] = useState(["", "", ""]);
   const [saved, setSaved] = useState(false);
+  const w = useWords(HOPE);
   const days = [...haven.state.goodThings].sort((a, b) => (a.date < b.date ? 1 : -1));
   const total = days.reduce((n, d) => n + d.items.length, 0);
   /* The logo's rays, from the Arun logo canvas: the middle one is always
@@ -99,15 +94,11 @@ function GoodThings({ haven, check, lang }: { haven: Haven; check: (t: string) =
         <div className="rays-week">
           <ArunMark width={96} lit={lit} />
           <p className="rays-note">
-            {lit >= RAYS - 1
-              ? "Every ray is lit this week."
-              : `${lit + 1} of ${RAYS} rays lit this week. Each good thing you keep lights one more.`}
+            {lit >= RAYS - 1 ? w.raysFull : w.rays(lit + 1, RAYS)}
           </p>
         </div>
-        <h2 id="three-title">Three good things</h2>
-        <p className="panel-lede">
-          Up to three things from today that went okay, however small. One is plenty on a hard day.
-        </p>
+        <h2 id="three-title">{w.good}</h2>
+        <p className="panel-lede">{w.goodLede}</p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -122,7 +113,7 @@ function GoodThings({ haven, check, lang }: { haven: Haven; check: (t: string) =
           {items.map((v, i) => (
             <div key={i} className="input-voice-row" style={{ marginBottom: 8 }}>
               <label htmlFor={`good-${i}`} className="sr-only">
-                Good thing {i + 1}
+                {w.goodLabel(i + 1)}
               </label>
               <input name="good-thing"
                 id={`good-${i}`}
@@ -130,7 +121,7 @@ function GoodThings({ haven, check, lang }: { haven: Haven; check: (t: string) =
                 value={v}
                 maxLength={200}
                 autoComplete="off"
-                placeholder={["Something that went okay…", "Someone who was kind…", "Something you noticed…"][i]}
+                placeholder={w.goodExamples[i]}
                 onChange={(e) => {
                   const next = [...items];
                   next[i] = e.target.value;
@@ -157,22 +148,20 @@ function GoodThings({ haven, check, lang }: { haven: Haven; check: (t: string) =
           ))}
           <div className="btn-row">
             <button type="submit" className="btn btn-sun">
-              Keep them
+              {w.goodKeep}
             </button>
             <span className="saved-note" role="status">
-              {saved ? "Kept. They'll come back to you on a harder day." : ""}
+              {saved ? w.goodKept : ""}
             </span>
           </div>
         </form>
-        <Why>{WHY.gratitude}</Why>
+        <Why part="gratitude" />
       </section>
 
       {days.length > 0 && (
         <section className="panel" aria-labelledby="jar-title">
-          <h2 id="jar-title">Your jar</h2>
-          <p className="panel-lede">
-            {total} good thing{total === 1 ? "" : "s"} kept, over {days.length} day{days.length === 1 ? "" : "s"}.
-          </p>
+          <h2 id="jar-title">{w.jar}</h2>
+          <p className="panel-lede">{w.jarCount(total, days.length)}</p>
           {days.slice(0, 14).map((d) => (
             <div key={d.date} style={{ marginBottom: 12 }}>
               <p className="eyebrow">{formatDay(d.date + "T12:00:00")}</p>
@@ -190,28 +179,27 @@ function GoodThings({ haven, check, lang }: { haven: Haven; check: (t: string) =
 }
 
 function HopeBox({ haven, check }: { haven: Haven; check: (t: string) => void }) {
+  const w = useWords(HOPE);
   return (
     <>
       <section className="panel panel-lilac" aria-labelledby="box-title">
-        <h2 id="box-title">Your hope box</h2>
-        <p className="panel-lede">
-          Reasons, people and memories to reach for when the future goes dark. Fill it on a steadier day; open it
-          on a heavy one.
-        </p>
-        <Why>{WHY.hopebox}</Why>
+        <h2 id="box-title">{w.box}</h2>
+        <p className="panel-lede">{w.boxLede}</p>
+        <Why part="hopebox" />
       </section>
 
       <Photos haven={haven} />
 
-      {HOPE_KINDS.map((k) => (
-        <HopeSection key={k.kind} kind={k.kind} haven={haven} check={check} />
+      {KINDS.map((k) => (
+        <HopeSection key={k} kind={k} haven={haven} check={check} />
       ))}
     </>
   );
 }
 
 function HopeSection({ kind, haven, check }: { kind: HopeKind; haven: Haven; check: (t: string) => void }) {
-  const meta = HOPE_KINDS.find((k) => k.kind === kind)!;
+  const w = useWords(HOPE);
+  const meta = w.kinds[kind];
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
   const items = haven.state.hope.filter((h) => h.kind === kind);
@@ -244,11 +232,11 @@ function HopeSection({ kind, haven, check }: { kind: HopeKind; haven: Haven; che
                 onClick={() => {
                   const index = haven.state.hope.findIndex((x) => x.id === h.id);
                   haven.removeHope(h.id);
-                  offer(h.text ? `“${h.text.length > 40 ? `${h.text.slice(0, 40)}…` : h.text}”` : "the link", () => haven.restoreHope(h, index));
+                  offer(h.text ? `“${h.text.length > 40 ? `${h.text.slice(0, 40)}…` : h.text}”` : w.theLink, () => haven.restoreHope(h, index));
                 }}
-                aria-label={`Remove: ${h.text}`}
+                aria-label={w.removeThis(h.text)}
               >
-                Remove
+                {w.remove}
               </button>
             </li>
           ))}
@@ -284,7 +272,7 @@ function HopeSection({ kind, haven, check }: { kind: HopeKind; haven: Haven; che
         {kind === "sounds" && (
           <>
             <label htmlFor={`${id}-url`} className="sr-only">
-              Link
+              {w.link}
             </label>
             <input name="hope-link"
               id={`${id}-url`}
@@ -296,13 +284,13 @@ function HopeSection({ kind, haven, check }: { kind: HopeKind; haven: Haven; che
               inputMode="url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="Paste a link (YouTube, Spotify…)"
+              placeholder={w.linkExample}
               autoComplete="off"
             />
           </>
         )}
         <button type="submit" className="btn btn-soft" style={{ justifySelf: "start" }}>
-          Add
+          {w.add}
         </button>
       </form>
     </section>
@@ -311,6 +299,7 @@ function HopeSection({ kind, haven, check }: { kind: HopeKind; haven: Haven; che
 
 function Photos({ haven }: { haven: Haven }) {
   const input = useRef<HTMLInputElement | null>(null);
+  const w = useWords(HOPE);
   const [caption, setCaption] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -318,17 +307,16 @@ function Photos({ haven }: { haven: Haven }) {
 
   return (
     <section className="panel" aria-labelledby="photos-title">
-      <h3 id="photos-title">Photos that help</h3>
+      <h3 id="photos-title">{w.photos}</h3>
       <p className="panel-lede" style={{ marginBottom: 10 }}>
-        Faces you love, a place you felt free, a pet. Photos are shrunk and kept on this phone only; nothing is
-        uploaded. Up to {MAX_PHOTOS}.
+        {w.photosLede(MAX_PHOTOS)}
       </p>
       {haven.photos.length > 0 && (
         <div className="photo-grid">
           {haven.photos.map((p) => (
             <figure key={p.id}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL; next/image cannot optimise it and would only add weight */}
-              <img src={p.src} alt={p.caption || "A photo from your hope box"} width={160} height={160} />
+              <img src={p.src} alt={p.caption || w.photoAlt} width={160} height={160} />
               <figcaption style={{ display: "flex", justifyContent: "space-between", gap: 6, alignItems: "center" }}>
                 <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{p.caption}</span>
                 <button
@@ -338,11 +326,11 @@ function Photos({ haven }: { haven: Haven }) {
                   onClick={() => {
                     const index = haven.photos.findIndex((x) => x.id === p.id);
                     haven.removePhoto(p.id);
-                    offer(p.caption ? `the photo “${p.caption}”` : "a photo", () => haven.restorePhoto(p, index));
+                    offer(w.aPhoto(p.caption), () => haven.restorePhoto(p, index));
                   }}
-                  aria-label={`Remove photo${p.caption ? `: ${p.caption}` : ""}`}
+                  aria-label={w.removePhoto(p.caption)}
                 >
-                  Remove
+                  {w.remove}
                 </button>
               </figcaption>
             </figure>
@@ -353,14 +341,14 @@ function Photos({ haven }: { haven: Haven }) {
       {haven.photos.length < MAX_PHOTOS && (
         <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
           <label htmlFor="photo-caption" className="sr-only">
-            Caption
+            {w.caption}
           </label>
           <input name="photo-caption"
             id="photo-caption"
             className="input"
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
-            placeholder="A caption, if you like…"
+            placeholder={w.captionExample}
             maxLength={80}
             autoComplete="off"
           />
@@ -370,7 +358,7 @@ function Photos({ haven }: { haven: Haven }) {
             accept="image/*"
             className="sr-only"
             id="photo-file"
-            aria-label="Choose a photo for your hope box"
+            aria-label={w.chooseLabel}
             tabIndex={-1}
             onChange={async (e) => {
               const f = e.target.files?.[0];
@@ -379,12 +367,12 @@ function Photos({ haven }: { haven: Haven }) {
               setBusy(true);
               const r = await haven.addPhoto(f, caption);
               setBusy(false);
-              setMsg(r.ok ? "Added." : r.reason);
+              setMsg(r.ok ? w.added : { full: w.photoFull(MAX_PHOTOS), unread: w.photoUnread, storage: w.photoStorage }[r.reason]);
               if (r.ok) setCaption("");
             }}
           />
           <button type="button" className="btn btn-soft" style={{ justifySelf: "start" }} onClick={() => input.current?.click()} disabled={busy}>
-            {busy ? "Adding…" : "Choose a photo"}
+            {busy ? w.adding : w.choose}
           </button>
           <span className="saved-note" role="status">
             {msg}
@@ -399,14 +387,12 @@ function Letter({ haven, check, lang }: { haven: Haven; check: (t: string) => vo
   const existing = haven.state.letter;
   const [editing, setEditing] = useState(!existing);
   const [text, setText] = useState(existing?.text ?? "");
+  const w = useWords(HOPE);
 
   return (
     <section className="panel panel-sun" aria-labelledby="letter-title">
-      <h2 id="letter-title">A note for a heavier day</h2>
-      <p className="panel-lede">
-        Write this when you&apos;re feeling steadier. On a low check-in, the app will show it to you. You know what
-        you&apos;ll need to hear better than anyone.
-      </p>
+      <h2 id="letter-title">{w.note}</h2>
+      <p className="panel-lede">{w.noteLede}</p>
       {editing ? (
         <form
           onSubmit={(e) => {
@@ -417,7 +403,7 @@ function Letter({ haven, check, lang }: { haven: Haven; check: (t: string) => vo
           }}
         >
           <label htmlFor="letter" className="sr-only">
-            Your note
+            {w.noteLabel}
           </label>
           <textarea autoComplete="off" name="letter"
             id="letter"
@@ -425,13 +411,13 @@ function Letter({ haven, check, lang }: { haven: Haven; check: (t: string) => vo
             style={{ minHeight: 160 }}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={"Hey. I know it feels endless right now. Remember…"}
+            placeholder={w.noteExample}
             maxLength={2000}
           />
           <div className="btn-row" style={{ marginTop: 8 }}>
             <VoiceButton appLang={lang} onText={(t) => setText((d) => (d.trim() ? `${d.trim()} ${t}` : t))} />
             <button type="submit" className="btn btn-sun">
-              Keep this note
+              {w.noteKeep}
             </button>
             {existing && (
               <button
@@ -442,7 +428,7 @@ function Letter({ haven, check, lang }: { haven: Haven; check: (t: string) => vo
                   setEditing(false);
                 }}
               >
-                Cancel
+                {w.cancel}
               </button>
             )}
           </div>
@@ -450,12 +436,12 @@ function Letter({ haven, check, lang }: { haven: Haven; check: (t: string) => vo
       ) : existing ? (
         <>
           <blockquote className="keepsake" style={{ whiteSpace: "pre-wrap" }}>
-            <small>Written {formatDay(existing.at)}</small>
+            <small>{w.noteWritten(formatDay(existing.at))}</small>
             {existing.text}
           </blockquote>
           <div className="btn-row" style={{ marginTop: 10 }}>
             <button type="button" className="btn btn-soft" onClick={() => setEditing(true)}>
-              Rewrite it
+              {w.noteRewrite}
             </button>
             <button
               type="button"
@@ -466,7 +452,7 @@ function Letter({ haven, check, lang }: { haven: Haven; check: (t: string) => vo
                 setEditing(true);
               }}
             >
-              Delete it
+              {w.noteDelete}
             </button>
           </div>
         </>
@@ -481,6 +467,7 @@ function Letter({ haven, check, lang }: { haven: Haven; check: (t: string) => vo
  * that grows from the ground up rather than arrives from the sky.
  */
 function HopeHero() {
+  const w = useWords(HOPE);
   return (
     <section className="hope-hero" aria-labelledby="hope-title">
       <svg className="hope-hero-art" viewBox="0 0 358 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
@@ -501,9 +488,9 @@ function HopeHero() {
       </div>
       <div className="hope-hero-text">
         <h1 id="hope-title" className="tab-title" style={{ margin: 0 }}>
-          Hope
+          {w.room}
         </h1>
-        <p>It grows from small things you can see.</p>
+        <p>{w.tagline}</p>
       </div>
     </section>
   );
@@ -515,47 +502,24 @@ function HopePathForm({ haven, check }: { haven: Haven; check: (t: string) => vo
   const [way, setWay] = useState(existing?.way ?? "");
   const [can, setCan] = useState(existing?.can ?? "");
   const [saved, setSaved] = useState("");
+  const w = useWords(HOPE);
 
-  const fields: { id: string; label: string; hint: string; value: string; set: (v: string) => void; placeholder: string; dot: string }[] = [
-    {
-      id: "path-want",
-      label: "Something I'd like this week",
-      hint: "Small enough to actually happen. Not \"be happy\"; more like \"call my cousin\".",
-      value: want,
-      set: setWant,
-      placeholder: "e.g. Go for one walk with Didi…",
-      dot: "var(--color-sun)",
-    },
-    {
-      id: "path-way",
-      label: "One way to get there",
-      hint: "The first step, and when.",
-      value: way,
-      set: setWay,
-      placeholder: "e.g. Message her on Saturday morning…",
-      dot: "var(--color-pink)",
-    },
-    {
-      id: "path-can",
-      label: "One reason I can",
-      hint: "Something you've done before, or someone who'd help.",
-      value: can,
-      set: setCan,
-      placeholder: "e.g. I did it last month, even on a bad week…",
-      dot: "var(--color-leaf)",
-    },
+  const fields: { id: string; value: string; set: (v: string) => void; dot: string }[] = [
+    { id: "path-want", value: want, set: setWant, dot: "var(--color-sun)" },
+    { id: "path-way", value: way, set: setWay, dot: "var(--color-pink)" },
+    { id: "path-can", value: can, set: setCan, dot: "var(--color-leaf)" },
   ];
 
   return (
     <section className="panel" aria-labelledby="path-title">
-      <h2 id="path-title">A small hope path</h2>
-      <p className="panel-lede">Three short lines. Small is the point. You&apos;ll see it on the home screen until you change it.</p>
+      <h2 id="path-title">{w.path}</h2>
+      <p className="panel-lede">{w.pathLede}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           [want, way, can].forEach(check);
           haven.setHopePath({ want, way, can });
-          setSaved(want.trim() || way.trim() || can.trim() ? "Kept. It's on your home screen now." : "Cleared.");
+          setSaved(want.trim() || way.trim() || can.trim() ? w.pathKept : w.pathCleared);
         }}
         style={{ display: "grid", gap: 4 }}
       >
@@ -565,10 +529,10 @@ function HopePathForm({ haven, check }: { haven: Haven; check: (t: string) => vo
               <span className="path-dot" style={{ background: f.dot }} aria-hidden="true">
                 {i + 1}
               </span>
-              {f.label}
+              {w.pathFields[i][0]}
             </label>
             <span className="field-hint" id={`${f.id}-hint`}>
-              {f.hint}
+              {w.pathFields[i][1]}
             </span>
             <input name="hope-path"
               id={f.id}
@@ -579,7 +543,7 @@ function HopePathForm({ haven, check }: { haven: Haven; check: (t: string) => vo
                 f.set(e.target.value);
                 setSaved("");
               }}
-              placeholder={f.placeholder}
+              placeholder={w.pathFields[i][2]}
               maxLength={160}
               autoComplete="off"
             />
@@ -587,15 +551,15 @@ function HopePathForm({ haven, check }: { haven: Haven; check: (t: string) => vo
         ))}
         <div className="btn-row" style={{ marginTop: 10 }}>
           <button type="submit" className="btn btn-sun">
-            Keep my path
+            {w.pathKeep}
           </button>
           <span className="saved-note" role="status">
             {saved}
           </span>
         </div>
       </form>
-      {existing && <p className="eyebrow" style={{ marginTop: 10 }}>Last set {formatDay(existing.at)}</p>}
-      <Why>{WHY.hopepath}</Why>
+      {existing && <p className="eyebrow" style={{ marginTop: 10 }}>{w.pathSet(formatDay(existing.at))}</p>}
+      <Why part="hopepath" />
     </section>
   );
 }
@@ -615,6 +579,7 @@ function mondayKey(d: Date): string {
  * action needs a confirmation or an undo window, never just gone).
  */
 function useUndo() {
+  const w = useWords(HOPE);
   const [undo, setUndo] = useState<{ what: string; restore: () => void; n: number } | null>(null);
   useEffect(() => {
     if (!undo) return;
@@ -626,7 +591,7 @@ function useUndo() {
     <p className="undo-bar" role="status" aria-live="polite">
       {undo && (
         <>
-          <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>Removed {undo.what}.</span>
+          <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{w.removed(undo.what)}</span>
           <button
             type="button"
             className="btn btn-soft"
@@ -635,7 +600,7 @@ function useUndo() {
               setUndo(null);
             }}
           >
-            Undo
+            {w.undo}
           </button>
         </>
       )}

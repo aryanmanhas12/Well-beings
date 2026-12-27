@@ -19,7 +19,8 @@ export interface HelplineEntry {
   /** Pre-filled SMS body, for lines that need a keyword ("HOME", "SHOUT"). */
   smsBody?: string;
   url?: string;
-  /** Set only when the line is NOT 24/7 — the UI prints it beside the number. */
+  /** When it answers, printed beside the number. India's lines all have it;
+      anywhere else a line without it is open day and night. */
   hours?: string;
   /** Who the line is for, when it's narrower than everyone. */
   who?: string;

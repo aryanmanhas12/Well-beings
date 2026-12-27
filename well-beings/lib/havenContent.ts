@@ -1,12 +1,12 @@
 /**
- * Everything the safe place says, shows and links to, in one place.
+ * The videos of the Watch room. (The rest of what this file used to hold,
+ * the words of each room, is in lib/words/ and lib/homeWords.ts, once per
+ * language.)
  *
- * Kept out of the components so it can be read and argued with as writing.
  * Three rules for anything added here:
  *
  *  1. No toxic positivity. "Everything happens for a reason" and "just think
- *     positive" tell someone in pain that the pain is their fault. The lines
- *     below say something true and small instead.
+ *     positive" tell someone in pain that the pain is their fault.
  *  2. Nothing about methods, ever, anywhere. Safe-messaging guidance for
  *     suicide is unambiguous on this (#chatsafe 2.0, Robinson et al. 2023,
  *     PLOS ONE, doi:10.1371/journal.pone.0289494).
@@ -15,138 +15,7 @@
  *     person taps it, because an embed is a Google request and this app
  *     otherwise makes none.
  */
-import type { CareLevel, Score } from "./care";
-import type { HopeKind } from "./haven";
-
-/* ── check-in wording ─────────────────────────────────────────── */
-
-export const MOOD_OPTIONS: { v: Score; label: string }[] = [
-  { v: 1, label: "Really heavy" },
-  { v: 2, label: "Low" },
-  { v: 3, label: "Getting through" },
-  { v: 4, label: "Okay" },
-  { v: 5, label: "Good" },
-];
-
-export const HOPE_OPTIONS: { v: Score; label: string }[] = [
-  { v: 1, label: "I can't see a way forward" },
-  { v: 2, label: "Hard to picture" },
-  { v: 3, label: "Not sure" },
-  { v: 4, label: "Some light" },
-  { v: 5, label: "Hopeful" },
-];
-
-/* ── what the app says back, by level ─────────────────────────── */
-
-export const RESPONSES: Record<CareLevel, { title: string; body: string }> = {
-  steady: {
-    title: "Good to have you here.",
-    body: "Days like this are worth keeping a little of. If something is still nagging, give it one minute.",
-  },
-  low: {
-    title: "Thank you for telling me.",
-    body: "Heavy days are real, and you don't have to fix this one. Let's just make the next ten minutes a little easier.",
-  },
-  heavy: {
-    title: "It's been heavy for a while now.",
-    body: "That's worth saying out loud to someone. Not because you're failing, but because nobody should carry a stretch like this on their own.",
-  },
-  thoughts: {
-    title: "Thank you for telling me. That took something.",
-    body: "Thoughts like these can feel permanent, and they do pass. Let's get you through the next few hours. Your plan and people you can call are right here.",
-  },
-  urgent: {
-    title: "You don't have to get through this moment alone.",
-    body: "Please talk to someone now. These lines are free, and they are there for exactly this.",
-  },
-};
-
-/** Mood 3 without anything worrying: not "steady", not "low". */
-export const GETTING_THROUGH = {
-  title: "Getting through counts.",
-  body: "Here's something small for the next few minutes, if you want it.",
-};
-
-/* ── one small thing ──────────────────────────────────────────── */
-
-/**
- * Behavioural activation, shrunk to the size of a bad hour.
- *
- * The idea behind it is that action often comes before motivation rather
- * than after it, which is why these are physical and immediate instead of
- * goals. Each is under five minutes and needs nothing but where you are.
- */
-export const TINY_STEPS: string[] = [
-  "Drink a glass of water, slowly.",
-  "Open a window, or step outside for two minutes. Notice the air.",
-  "Wash your face with cool water.",
-  "Put on one song you love and just listen to it.",
-  "Send one person a short message. \"Thinking of you\" is enough.",
-  "Eat something small. Anything counts.",
-  "Stretch your arms over your head and hold it for three breaths.",
-  "Tidy one small thing. One cup, one corner of a table.",
-  "Find three colours outside a window.",
-  "Change into something soft and comfortable.",
-  "Sit somewhere with light on your face for a minute.",
-  "Make a warm drink and hold the cup with both hands.",
-];
-
-/* ── words for right now ──────────────────────────────────────── */
-
-export const WORDS: string[] = [
-  "You don't have to feel better before you do the next small thing.",
-  "Hopelessness is a symptom. It feels like a fact about the future, and it isn't one.",
-  "Every hard night you've had so far, you got through. You don't have to do this one alone.",
-  "Rest is allowed. So is asking for help. Neither one is giving up.",
-  "Someone would be glad to hear from you today, probably more than you'd guess.",
-  "Small still counts. A glass of water counts.",
-  "You're allowed to take this one hour at a time. Or one minute.",
-  "Feelings this loud are not always right, especially about what comes next.",
-  "Being here, reading this, is a way of looking after yourself.",
-];
-
-/* ── the hope box ─────────────────────────────────────────────── */
-
-export const HOPE_KINDS: { kind: HopeKind; title: string; prompt: string; placeholder: string }[] = [
-  {
-    kind: "people",
-    title: "People who matter to me",
-    prompt: "Someone who'd want you here. A friend, a sibling, a teacher, a pet counts too.",
-    placeholder: "e.g. Didi, who always calls on Sundays…",
-  },
-  {
-    kind: "ahead",
-    title: "Things I'm looking forward to",
-    prompt: "Big or tiny. A trip, a show's next season, mango season, a friend's wedding.",
-    placeholder: "e.g. The new season in December…",
-  },
-  {
-    kind: "moments",
-    title: "Moments that felt good",
-    prompt: "A memory you can step back into for a minute.",
-    placeholder: "e.g. Chai on the terrace after the exams ended…",
-  },
-  {
-    kind: "through",
-    title: "Things I've got through",
-    prompt: "Proof, from your own life, that hard stretches end.",
-    placeholder: "e.g. The year I moved cities alone…",
-  },
-  {
-    kind: "words",
-    title: "Words I want to keep",
-    prompt: "A line that helped. From a person, a song, a book, or one you kept from today's five.",
-    placeholder: "e.g. A bad day is a day, not a forecast…",
-  },
-  {
-    kind: "sounds",
-    title: "Songs and videos that help",
-    prompt: "Paste a link to something that lifts you, and give it a name.",
-    placeholder: "e.g. The song from the road trip…",
-  },
-];
-
-/* ── videos ───────────────────────────────────────────────────── */
+import type { Lang } from "./i18n";
 
 export type VideoSource = "youtube" | "instagram";
 
@@ -163,6 +32,9 @@ export interface Video {
   /** When to reach for it. One line, in the app's voice, and only saying
       what could be checked about the video without watching it. */
   when: string;
+  /** The same line in Hinglish, and the headline if it has one. The title
+      stays as YouTube has it: it is what someone would search for. */
+  hinglish: { when: string; headline?: string };
   group: "lift" | "heavy" | "understand" | "room" | "talks" | "maker";
   lang?: "en" | "hi";
   /** Two stops from the dawn palette for the thumbnail. We draw our own
@@ -201,6 +73,7 @@ export const VIDEOS: Video[] = [
     by: "Dananjaya Hettiarachchi, 2014 World Champion of Public Speaking",
     length: "Under 10 min",
     when: "The speech that won the 2014 World Championship of Public Speaking. Its title is its message.",
+    hinglish: { when: "Woh speech jisne 2014 ki World Championship of Public Speaking jeeti. Title hi iska message hai.", headline: "Kisi ko aap mein kuch dikhta hai" },
     group: "lift",
     tint: ["#FFC857", "#FF7AB0"],
     scene: { kind: "light", headline: "Someone sees something in you" },
@@ -212,6 +85,7 @@ export const VIDEOS: Video[] = [
     by: "Drew Dudley, TEDxToronto",
     length: "About 6 min",
     when: "About how nearly all of us have changed someone's life, usually without ever knowing it.",
+    hinglish: { when: "Lagbhag hum sabne kisi na kisi ki zindagi badli hai, aur aksar pata bhi nahi chalta.", headline: "Aapne kisi ki zindagi badli hai" },
     group: "lift",
     tint: ["#FF9F80", "#B794FF"],
     scene: { kind: "ripple", headline: "You've changed someone's life" },
@@ -223,6 +97,7 @@ export const VIDEOS: Video[] = [
     by: "Fred Rogers, Daytime Emmys",
     length: "A few minutes",
     when: "He asks a room full of people to spend ten seconds thinking of someone who loved them into being.",
+    hinglish: { when: "Woh poore hall se kehte hain ki dus second us insaan ko yaad karo jiske pyaar ne aapko banaya.", headline: "Dus second, un logon ke naam jinhone pyaar diya" },
     group: "lift",
     tint: ["#B794FF", "#FF7AB0"],
     scene: { kind: "window", headline: "Ten seconds for the people who loved you" },
@@ -234,6 +109,7 @@ export const VIDEOS: Video[] = [
     by: "Kid President, SoulPancake",
     length: "A few minutes",
     when: "Short, loud and kind. Made to be played first thing in the morning.",
+    hinglish: { when: "Chhota, mazedaar aur pyaara. Subah sabse pehle chalane layak." },
     group: "lift",
     tint: ["#FFD36E", "#62D6A5"],
   },
@@ -244,6 +120,7 @@ export const VIDEOS: Video[] = [
     by: "World Health Organization",
     length: "About 4 min",
     when: "When it's hard to explain what this feels like. A drawn story of living with depression and getting it to heel.",
+    hinglish: { when: "Jab samjhana mushkil ho ki kaisa lagta hai. Depression ke saath jeene aur use kaabu mein laane ki ek drawing wali kahani." },
     group: "heavy",
     tint: ["#2E1956", "#7A4AA8"],
   },
@@ -254,6 +131,7 @@ export const VIDEOS: Video[] = [
     by: "Hindi version of the WHO film",
     length: "About 4 min",
     when: "वही कहानी, हिन्दी में।",
+    hinglish: { when: "Wahi kahani, Hindi mein." },
     group: "heavy",
     lang: "hi",
     tint: ["#3B1D63", "#B794FF"],
@@ -265,6 +143,7 @@ export const VIDEOS: Video[] = [
     by: "RSA Shorts",
     length: "About 3 min",
     when: "A drawn short on what it feels like to be really heard, and why a reply that starts with \"at least\" rarely helps.",
+    hinglish: { when: "Drawing wali chhoti film, ki sach mein sune jaane par kaisa lagta hai, aur \"kam se kam\" se shuru hone wala jawab kyun kam hi kaam aata hai." },
     group: "heavy",
     tint: ["#62D6A5", "#3B1D63"],
   },
@@ -275,6 +154,7 @@ export const VIDEOS: Video[] = [
     by: "Kurzgesagt - In a Nutshell",
     length: "About 10 min",
     when: "When you feel cut off. Why loneliness is a signal your body sends, not a verdict about you.",
+    hinglish: { when: "Jab sabse kata hua lage. Akelapan body ka ek signal kyun hai, aap par koi faisla nahi." },
     group: "understand",
     tint: ["#1D1142", "#9A6BC6"],
   },
@@ -285,6 +165,7 @@ export const VIDEOS: Video[] = [
     by: "Helen M. Farrell, TED-Ed",
     length: "About 4 min",
     when: "When you want to understand what's going on. Depression is an illness, and it's treatable.",
+    hinglish: { when: "Jab samajhna ho ki kya chal raha hai. Depression ek bimaari hai, aur iska ilaaj hota hai." },
     group: "understand",
     tint: ["#7A2E7E", "#FF9F80"],
   },
@@ -295,6 +176,7 @@ export const VIDEOS: Video[] = [
     by: "The Live Love Laugh Foundation",
     length: "A few minutes",
     when: "About asking again when someone says \"I'm fine\". Worth watching, and worth sending to someone.",
+    hinglish: { when: "Jab koi kahe \"main theek hoon\", toh dobara poochne ke baare mein. Dekhne layak, aur kisi ko bhejne layak." },
     group: "understand",
     tint: ["#E8677E", "#FFC857"],
   },
@@ -305,6 +187,7 @@ export const VIDEOS: Video[] = [
     by: "Robert Waldinger, TED",
     length: "About 13 min",
     when: "What a study of people's whole lives found mattered most: the people in them.",
+    hinglish: { when: "Logon ki poori zindagi par hui ek study ne kya sabse zaroori paaya: zindagi ke log.", headline: "Achhi zindagi asal mein kisse banti hai" },
     group: "room",
     tint: ["#62D6A5", "#B794FF"],
     scene: { kind: "circles", headline: "What actually makes a good life" },
@@ -316,6 +199,7 @@ export const VIDEOS: Video[] = [
     by: "David Steindl-Rast, TED",
     length: "About 15 min",
     when: "Slow and gentle. It ends in a quiet few minutes of looking at the world.",
+    hinglish: { when: "Dheema aur naram. Aakhir mein kuch shaant minute, bas duniya ko dekhne ke." },
     group: "room",
     tint: ["#FF9F80", "#FFE3A1"],
   },
@@ -326,6 +210,7 @@ export const VIDEOS: Video[] = [
     by: "Shawn Achor, TED",
     length: "About 12 min",
     when: "Funny, and it's where the three-good-things habit comes from.",
+    hinglish: { when: "Mazedaar hai, aur teen achhi baaton wali aadat yahin se aayi hai." },
     group: "room",
     tint: ["#C4A8FF", "#FF7AB0"],
   },
@@ -346,6 +231,7 @@ export const VIDEOS: Video[] = [
     by: "Brené Brown, TEDxHouston",
     length: "About 20 min",
     when: "A researcher on what she found about human connection, and why letting yourself be seen is where it starts.",
+    hinglish: { when: "Ek researcher batati hain ki logon ke rishton ke baare mein kya mila, aur khud ko dikhne dena uski shuruaat kyun hai." },
     group: "talks",
     tint: ["#FF7AB0", "#FFC857"],
   },
@@ -356,6 +242,7 @@ export const VIDEOS: Video[] = [
     by: "Andy Puddicombe, TED",
     length: "About 10 min",
     when: "A former monk on giving your mind ten minutes a day to do nothing at all. No incense, no special way of sitting.",
+    hinglish: { when: "Ek purane monk, din mein dus minute dimaag ko kuch na karne dene par. Na agarbatti, na baithne ka koi khaas tareeka." },
     group: "talks",
     tint: ["#62D6A5", "#FFE3A1"],
   },
@@ -366,6 +253,7 @@ export const VIDEOS: Video[] = [
     by: "Kelly McGonigal, TED",
     length: "About 14 min",
     when: "A health psychologist on what the research says about stress, and why reaching out to people is part of handling it.",
+    hinglish: { when: "Ek health psychologist batati hain ki stress par research kya kehti hai, aur logon se baat karna use sambhalne ka hissa kyun hai." },
     group: "talks",
     tint: ["#FF9F80", "#B794FF"],
   },
@@ -376,6 +264,7 @@ export const VIDEOS: Video[] = [
     by: "Emily Esfahani Smith, TED",
     length: "About 12 min",
     when: "Why a sense of meaning carries people further than chasing happiness, and four places to look for it.",
+    hinglish: { when: "Khushi ke peeche bhaagne se zyada, zindagi ka matlab kyun aage le jaata hai, aur use dhoondhne ki chaar jagahein." },
     group: "talks",
     tint: ["#B794FF", "#62D6A5"],
   },
@@ -388,7 +277,8 @@ export const VIDEOS: Video[] = [
  *
  *   { source: "instagram", id: "<reel shortcode from instagram.com/reel/…>",
  *     title: "…", by: "Aryan Manhas", length: "Under a minute",
- *     when: "…", group: "maker", tint: ["#FF7AB0", "#FFC857"] }
+ *     when: "…", hinglish: { when: "…" }, group: "maker",
+ *     tint: ["#FF7AB0", "#FFC857"] }
  *
  * Instagram embeds follow the same rule as YouTube: nothing loads until the
  * person taps and agrees, and the consent line names Meta. Keep the same
@@ -396,14 +286,16 @@ export const VIDEOS: Video[] = [
  */
 export const MAKER_VIDEOS: Video[] = [];
 
-export const VIDEO_GROUPS: { id: Video["group"]; title: string }[] = [
-  { id: "lift", title: "You matter more than you know" },
-  { id: "heavy", title: "For when it's heavy" },
-  { id: "understand", title: "Making sense of it" },
-  { id: "room", title: "When there's a bit of room" },
-  { id: "talks", title: "TED talks worth the time" },
-  { id: "maker", title: "From Aryan" },
-];
+/** The shelves, in order. Their names are in lib/words/watch.ts. */
+export const VIDEO_GROUPS: Video["group"][] = ["lift", "heavy", "understand", "room", "talks", "maker"];
+
+/** When to reach for it, and the headline on its card, in the app's language. */
+export function videoWhen(v: Video, lang: Lang): string {
+  return lang === "en" ? v.when : v.hinglish.when;
+}
+export function videoHeadline(v: Video, lang: Lang): string {
+  return (lang === "en" ? v.scene?.headline : (v.hinglish.headline ?? v.scene?.headline)) ?? v.title;
+}
 
 export function embedUrl(v: Video): string {
   return v.source === "instagram"
@@ -420,40 +312,3 @@ export function watchUrl(v: Video): string {
 export function sourceName(v: Video): { app: string; company: string } {
   return v.source === "instagram" ? { app: "Instagram", company: "Meta" } : { app: "YouTube", company: "Google" };
 }
-
-/* ── asking someone for help ──────────────────────────────────── */
-
-/**
- * Words for the hardest message to write.
- *
- * People consistently underestimate how much others appreciate being reached
- * out to (Liu et al. 2022, Journal of Personality and Social Psychology,
- * doi:10.1037/pspi0000402), and how warmly support is received (Dungan et
- * al. 2021, Psychological Science). The first sentence is the barrier, so
- * here are some to borrow.
- */
-export const REACH_OUT_MESSAGES: string[] = [
-  "Hey, I'm having a really hard day. Could you check in on me later?",
-  "I'm not doing great right now. Can we talk tonight?",
-  "Could you stay on the phone with me for a bit? I don't want to be alone right now.",
-  "No need to fix anything, I just wanted someone to know I'm struggling.",
-];
-
-/* ── why each part is here ────────────────────────────────────── */
-
-export const WHY: Record<"hopebox" | "plan" | "gratitude" | "breathe" | "watch" | "reach" | "hopepath", string> = {
-  hopepath:
-    "Psychologists describe hope as three things together: something you want, a way to get there, and a sense that you can. Exercises built on that idea have small effects in studies (Weis & Speridakos 2011, 27 studies), largest for short ones, and the \"I can\" part is the one most closely tied to low mood (Corrigan et al. 2023). Small is the honest word, and small is also the point.",
-  hopebox:
-    "A hope box is a tool clinicians use with people who are struggling: reminders of reasons to keep going, kept somewhere you can reach in a bad moment. In a trial with 118 veterans who had recently had suicidal thoughts, a phone version helped people feel more able to cope with painful thoughts and feelings (Bush et al. 2017, Psychiatric Services).",
-  plan:
-    "This follows the Stanley-Brown Safety Planning Intervention. In a study of 1,640 people seen in emergency departments for suicidal crises, a safety plan with follow-up calls was linked to 45% fewer suicidal behaviours over six months and twice the odds of getting to a mental-health appointment (Stanley et al. 2018, JAMA Psychiatry).",
-  gratitude:
-    "Across 27 studies, gratitude practices produced a small reduction in symptoms of depression and anxiety (Cregg & Cheavens 2021, Journal of Happiness Studies, doi:10.1007/s10902-020-00236-6). Small is the honest word. It's a gentle habit, not a treatment, and it works best alongside other support.",
-  breathe:
-    "Breathing out for longer than you breathe in, at about six breaths a minute, calms the body's alarm response. It won't fix what's wrong. It buys a few steadier minutes to decide what to do next.",
-  watch:
-    "Stories of people getting through hard times were linked to a small drop in suicidal thoughts among people who were struggling, across six randomised trials (Niederkrotenthaler et al. 2022, Lancet Public Health).",
-  reach:
-    "People reliably underestimate how glad others are to hear from them (Liu et al. 2022). The message you're worried about sending is probably welcome.",
-};

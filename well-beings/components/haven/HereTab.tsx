@@ -318,7 +318,7 @@ export function HereTab({
               {planned ? h.safeWritten : h.safeUnwritten}
             </p>
             <div style={{ marginTop: 14 }}>
-              <HelplineList lines={crisisLines(region)} />
+              <HelplineList lines={crisisLines(region)} lang={wb.settings.lang} />
             </div>
           </section>
         )}

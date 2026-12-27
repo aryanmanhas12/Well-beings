@@ -7,6 +7,7 @@ import { REEL_STRINGS, buildReel, reelKey, type ReelCard, type ReelLevel } from 
 import { sfx } from "@/lib/sfx";
 import { tick } from "@/lib/haptics";
 import { BloomSun } from "../haven/BloomSun";
+import { BREATHE } from "@/lib/words/breathe";
 import { Breathe } from "../haven/Breathe";
 import { Draggable, MOTION_OK, gsap, useGSAP } from "./gsap";
 import { RiseText } from "./RiseText";
@@ -353,7 +354,7 @@ function Card({ card, lang, haven, calm }: { card: ReelCard; lang: MinuteLang; h
       <Breathe
         rounds={3}
         onDone={() => haven.markStep("breathe")}
-        words={{ in: s.breathIn, out: s.breathOut, done: s.breathDone, start: s.breathStart, stop: lang === "en" ? "Stop" : "Roko", again: lang === "en" ? "Again" : "Phir se" }}
+        say={{ ...BREATHE[lang], in: s.breathIn, out: s.breathOut, done: s.breathDone, start: s.breathStart }}
       />
     </div>
   );

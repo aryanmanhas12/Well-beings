@@ -70,8 +70,8 @@ export default function NotFound() {
               tells you which one thing is worth changing first.
             </li>
             <li>
-              <Link href="/resources/">Support lines</Link>: free and open 24/7, if you need
-              someone now.
+              <Link href="/resources/">Support lines</Link>: free, and most open day and night, if
+              you need someone now.
             </li>
             <li>
               <Link href="/about/">About Arun</Link>: what it measures and what it does not.

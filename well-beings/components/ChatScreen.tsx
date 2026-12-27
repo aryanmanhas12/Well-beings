@@ -1,7 +1,7 @@
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import { LockIcon, ShieldIcon } from "./icons";
 import { ChatMessage } from "@/lib/types";
-import { Strings } from "@/lib/i18n";
+import type { Lang, Strings } from "@/lib/i18n";
 import { Wellbeings } from "@/hooks/useWellbeings";
 import { HelplineList } from "./HelplineList";
 
@@ -43,7 +43,7 @@ function UserBubble({ text }: { text: string }) {
   );
 }
 
-function CrisisBubble({ m, s }: { m: ChatMessage; s: Strings }) {
+function CrisisBubble({ m, s, lang }: { m: ChatMessage; s: Strings; lang: Lang }) {
   return (
     <div
       style={{
@@ -71,7 +71,7 @@ function CrisisBubble({ m, s }: { m: ChatMessage; s: Strings }) {
       <div style={{ fontSize: 13, color: "var(--color-accent-200)", marginBottom: 8, textWrap: "pretty" }}>
         {s.crisisBody}
       </div>
-      <HelplineList lines={m.lines || []} tone="accent" />
+      <HelplineList lines={m.lines || []} lang={lang} tone="accent" />
       <div style={{ fontSize: 11.5, color: "var(--color-accent-300)", marginTop: 10 }}>{s.crisisFooter}</div>
     </div>
   );
@@ -227,7 +227,7 @@ export function ChatScreen({ wb }: { wb: Wellbeings }) {
           <div key={m.id} style={{ display: "flex", flexDirection: "column" }}>
             {m.isBot && <BotBubble text={m.text || ""} />}
             {m.isUser && <UserBubble text={m.text || ""} />}
-            {m.isCrisis && <CrisisBubble m={m} s={wb.s} />}
+            {m.isCrisis && <CrisisBubble m={m} s={wb.s} lang={wb.settings.lang} />}
           </div>
         ))}
         {typing && <TypingDots />}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BREATHE, type BreatheWords } from "@/lib/words/breathe";
+import { useWords } from "../lang";
 import { BloomSun } from "./BloomSun";
 
 /**
@@ -18,18 +20,10 @@ import { BloomSun } from "./BloomSun";
 const IN_MS = 4000;
 const OUT_MS = 6000;
 
-export interface BreatheWords {
-  in: string;
-  out: string;
-  done: string;
-  start: string;
-  stop: string;
-  again: string;
-}
-
-const WORDS: BreatheWords = { in: "Breathe in…", out: "…and slowly out", done: "That's a minute. Well done.", start: "Start breathing", stop: "Stop", again: "Again" };
-
-export function Breathe({ onDone, rounds = 6, words = WORDS }: { onDone?: () => void; rounds?: number; words?: BreatheWords }) {
+/** `done` and `start` can be said another way: the reel's breath is three
+    rounds, not a minute. Everything else is the same wherever the sun is. */
+export function Breathe({ onDone, rounds = 6, say }: { onDone?: () => void; rounds?: number; say?: Partial<BreatheWords> }) {
+  const words = { ...useWords(BREATHE), ...say };
   const [running, setRunning] = useState(false);
   const [phase, setPhase] = useState<"in" | "out" | "rest">("rest");
   const [count, setCount] = useState(0);

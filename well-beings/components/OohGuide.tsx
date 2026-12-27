@@ -10,6 +10,8 @@ import { OOH_SERVER, markOohSeen, readOoh, subscribeOoh } from "@/lib/oohStore";
 import { chime } from "@/lib/ambient";
 import { tick } from "@/lib/haptics";
 import { sfx } from "@/lib/sfx";
+import { OOH } from "@/lib/words/ooh";
+import { useLang, useWords } from "./lang";
 
 /**
  * Ooh, narrating the page like the guide in a game, from top to bottom.
@@ -64,10 +66,12 @@ export function OohGuide({
   onGo?: (room: OohRoom, view?: string) => void;
 }) {
   const prefs = useSyncExternalStore(subscribeOoh, readOoh, () => OOH_SERVER);
+  const lang = useLang();
   if (prefs.hidden) return null;
-  const script = oohScript(scene);
-  /* Keyed by the script, so a new page or a new check-in starts fresh. */
-  return <OohRun key={script.id} script={script} seen={prefs.seen.includes(script.id)} dock={dock} onGo={onGo} />;
+  const script = oohScript(scene, lang);
+  /* Keyed by the script, so a new page or a new check-in starts fresh, and
+     by the language, so changing it starts the page again in the new one. */
+  return <OohRun key={`${lang}-${script.id}`} script={script} seen={prefs.seen.includes(script.id)} dock={dock} onGo={onGo} />;
 }
 
 const TYPE_MS = 26;
@@ -203,6 +207,7 @@ function OohRun({
   const [dockAway, setDockAway] = useState(false);
   const [ask, setAsk] = useState(false);
   const [typing, setTyping] = useState(false);
+  const w = useWords(OOH);
   const stripRef = useRef<HTMLElement | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
 
@@ -534,7 +539,7 @@ function OohRun({
   return (
     <>
       {stripOpen && (
-        <section className="ooh-strip" aria-label="Ooh, your guide" ref={stripRef}>
+        <section className="ooh-strip" aria-label={w.guide} ref={stripRef}>
           <span className="ooh-figure">
             <OohFigure mood={line.mood} size={lines.length > 1 ? 84 : 66} talkRef={stripTalk} />
           </span>
@@ -565,11 +570,11 @@ function OohRun({
       {narrating &&
         current &&
         createPortal(
-          <div className={`ooh-dock ooh-dock-${dock}`} ref={dockRef} role="region" aria-label="Ooh, narrating this page">
+          <div className={`ooh-dock ooh-dock-${dock}`} ref={dockRef} role="region" aria-label={w.narrating}>
             <button
               type="button"
               className="ooh-dock-me"
-              aria-label="Ooh, your guide. Put the narration away"
+              aria-label={w.putAway}
               onClick={() => {
                 setDockAway(true);
                 sfx("close");
@@ -609,7 +614,7 @@ function OohRun({
               type="button"
               className="ooh-me"
               aria-expanded={ask}
-              aria-label={ask ? "Ooh, your guide. Hide what Ooh says" : "Ooh, your guide. Hear what Ooh says"}
+              aria-label={ask ? w.hide : w.hear}
               onClick={() => {
                 /* Narration put away? Bring it back. Otherwise, the page's line. */
                 if (dockAway && !script.quiet && current) {
@@ -629,7 +634,7 @@ function OohRun({
         )}
 
       <p className="sr-only" aria-live="polite">
-        {narrating && current ? `Ooh says: ${current.line.text}` : ask ? `Ooh says: ${script.short.text}` : stripOpen ? `Ooh says: ${line.text}` : ""}
+        {narrating && current ? w.says(current.line.text) : ask ? w.says(script.short.text) : stripOpen ? w.says(line.text) : ""}
       </p>
     </>
   );
@@ -740,6 +745,7 @@ function DockBubble({
   onClose: () => void;
   talk?: RefObject<HTMLSpanElement | null>;
 }) {
+  const w = useWords(OOH);
   /* Quieter and sparser than the greeting's voice: the bar talks often. */
   const { typedRef, restRef } = useTyped(line.text, line.mood, DOCK_TYPE_MS, talk, 4, 0.75);
   /* A soft bowl tone and a light tick as a new line lands, spaced out so a
@@ -774,7 +780,7 @@ function DockBubble({
             <span aria-hidden="true">▸</span>
           </Link>
         ))}
-      <button type="button" className="ooh-x" aria-label="Put Ooh's narration away" onClick={onClose}>
+      <button type="button" className="ooh-x" aria-label={w.closeBar} onClick={onClose}>
         <span aria-hidden="true">×</span>
       </button>
     </div>
@@ -803,6 +809,7 @@ function Bubble({
   /** The first line on a page: Ooh wakes with a little chime. */
   greet?: boolean;
 }) {
+  const w = useWords(OOH);
   const { typedRef, restRef, done, finish } = useTyped(line.text, line.mood, TYPE_MS, talk, 3);
   const doneRef = useRef(onDone);
   const closeRef = useRef(onClose);
@@ -843,11 +850,11 @@ function Bubble({
           </span>
         </span>
         <span className="ooh-next" data-ready={done}>
-          {last ? "Got it" : "Next"}
+          {last ? w.gotIt : w.next}
           <span aria-hidden="true"> ▸</span>
         </span>
       </button>
-      <button type="button" className="ooh-x" aria-label="Close what Ooh is saying" onClick={onClose}>
+      <button type="button" className="ooh-x" aria-label={w.closeBubble} onClick={onClose}>
         <span aria-hidden="true">×</span>
       </button>
     </div>

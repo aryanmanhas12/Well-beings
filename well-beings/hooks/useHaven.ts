@@ -208,16 +208,18 @@ export function useHaven() {
   const markIntroSeen = useCallback(() => update((s) => ({ ...s, introSeen: true })), [update]);
 
   const addPhoto = useCallback(
-    async (file: File, caption: string): Promise<{ ok: true } | { ok: false; reason: string }> => {
-      if (photos.length >= MAX_PHOTOS) return { ok: false, reason: `The box holds ${MAX_PHOTOS} photos. Remove one to add another.` };
+    /* Why it did not work, and not a sentence: the Hope room says it in the
+       app's language (lib/words/hope.ts). */
+    async (file: File, caption: string): Promise<{ ok: true } | { ok: false; reason: "full" | "unread" | "storage" }> => {
+      if (photos.length >= MAX_PHOTOS) return { ok: false, reason: "full" };
       let src: string;
       try {
         src = await downscalePhoto(file);
       } catch {
-        return { ok: false, reason: "That file couldn't be read as a photo." };
+        return { ok: false, reason: "unread" };
       }
       const next = [...photos, { id: newId(), src, caption: caption.trim(), at: new Date().toISOString() }];
-      if (!savePhotos(next)) return { ok: false, reason: "This browser's storage is full, so the photo wasn't saved." };
+      if (!savePhotos(next)) return { ok: false, reason: "storage" };
       setPhotos(next);
       markStep("hope");
       return { ok: true };

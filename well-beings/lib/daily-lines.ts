@@ -1,3 +1,5 @@
+import type { Lang } from "./i18n";
+
 /**
  * The line of the day, and the small question that goes with it.
  *
@@ -108,28 +110,28 @@ export const WEEKS: WeekOfLines[] = [
 /* Used for any week without its own block. Picked by day of the year, so
    two people using the app on the same day see the same line, which makes
    it something that can be shared rather than a slot machine. */
-export const EVERGREEN: DayLine[] = [
-  { line: "You made it to today. That took more than it looks like from outside.", prompt: "What is one thing that went right, however small?" },
-  { line: "Feelings are weather. They are real, and they move.", prompt: "What was the best ten minutes of your day?" },
-  { line: "You are allowed to take up space, including on the days you feel small.", prompt: "Who is someone you are glad is in your life?" },
-  { line: "Most of what worries you at night is smaller in the morning.", prompt: "What is something you are quietly proud of?" },
-  { line: "Trying again is a skill, and you have been practising it for years.", prompt: "What did you try today, whether or not it worked?" },
-  { line: "There is no deadline on feeling better.", prompt: "What made the day softer, even for a moment?" },
-  { line: "The people who love you do not need you to be finished.", prompt: "Who could you send a short thank you to?" },
-  { line: "Sunlight takes eight minutes to reach you. Some good things take a while to arrive.", prompt: "What are you looking forward to this week?" },
-  { line: "You have been through days you thought you would not get through. You got through them.", prompt: "What helped you last time things were hard?" },
-  { line: "Being kind to yourself is not the same as giving up.", prompt: "What would you say to a friend who had your day?" },
-  { line: "A cup of tea, a text back, a song you like. Small counts.", prompt: "What small thing did you enjoy today?" },
-  { line: "You do not have to carry everything at once. Put one thing down.", prompt: "What is one worry you can leave until tomorrow?" },
-  { line: "Some roots grow in the dark. Not every good change is visible yet.", prompt: "What is changing for the better, even slowly?" },
-  { line: "Being tired does not mean you are doing it wrong.", prompt: "What gave you a bit of energy back today?" },
-  { line: "Tomorrow is not a test you have to pass.", prompt: "What went better than you expected recently?" },
-  { line: "A good day and a hard day can both happen in the same week.", prompt: "What surprised you in a good way?" },
-  { line: "Asking for help is a strong thing to do, not a weak one.", prompt: "Who has helped you without being asked?" },
-  { line: "You are more than the thing that went wrong.", prompt: "What is something you did well, even if nobody saw it?" },
-  { line: "Even the longest night has a time the sky starts to lighten.", prompt: "Where did you find a little light today?" },
-  { line: "Peace can be ten quiet seconds. Those still count.", prompt: "When did you feel calm today, even briefly?" },
-  { line: "Home can be a person, a place or a song. Go towards one.", prompt: "Where, or with whom, do you feel most at home?" },
+export const EVERGREEN: (DayLine & { hinglish: string })[] = [
+  { line: "You made it to today. That took more than it looks like from outside.", hinglish: "Aaj tak pahunchna hua. Bahar se jitna dikhta hai, usme usse zyada laga hai.", prompt: "What is one thing that went right, however small?" },
+  { line: "Feelings are weather. They are real, and they move.", hinglish: "Feelings mausam jaisi hain. Sach hain, aur badalti bhi hain.", prompt: "What was the best ten minutes of your day?" },
+  { line: "You are allowed to take up space, including on the days you feel small.", hinglish: "Yahan aapki bhi jagah hai, un dinon mein bhi jab sab chhota lagta hai.", prompt: "Who is someone you are glad is in your life?" },
+  { line: "Most of what worries you at night is smaller in the morning.", hinglish: "Raat ki zyada-tar chinta subah tak chhoti ho jaati hai.", prompt: "What is something you are quietly proud of?" },
+  { line: "Trying again is a skill, and you have been practising it for years.", hinglish: "Phir se koshish karna ek hunar hai, aur iski practice saalon se chal rahi hai.", prompt: "What did you try today, whether or not it worked?" },
+  { line: "There is no deadline on feeling better.", hinglish: "Behtar lagne ki koi deadline nahi hoti.", prompt: "What made the day softer, even for a moment?" },
+  { line: "The people who love you do not need you to be finished.", hinglish: "Jo log aapse pyaar karte hain, unhe aapka perfect hona zaroori nahi.", prompt: "Who could you send a short thank you to?" },
+  { line: "Sunlight takes eight minutes to reach you. Some good things take a while to arrive.", hinglish: "Suraj ki roshni ko aap tak aane mein aath minute lagte hain. Kuch achhi cheezein der se aati hain.", prompt: "What are you looking forward to this week?" },
+  { line: "You have been through days you thought you would not get through. You got through them.", hinglish: "Aise din bhi aaye jinka nikalna mushkil laga tha. Woh bhi nikal gaye.", prompt: "What helped you last time things were hard?" },
+  { line: "Being kind to yourself is not the same as giving up.", hinglish: "Khud ke saath narmi karna haar maanna nahi hai.", prompt: "What would you say to a friend who had your day?" },
+  { line: "A cup of tea, a text back, a song you like. Small counts.", hinglish: "Ek cup chai, ek reply, ek pasand ka gaana. Chhota bhi gina jaata hai.", prompt: "What small thing did you enjoy today?" },
+  { line: "You do not have to carry everything at once. Put one thing down.", hinglish: "Sab kuch ek saath uthana zaroori nahi. Ek cheez neeche rakh do.", prompt: "What is one worry you can leave until tomorrow?" },
+  { line: "Some roots grow in the dark. Not every good change is visible yet.", hinglish: "Kuch jadein andhere mein badhti hain. Har achha badlaav abhi dikhta nahi.", prompt: "What is changing for the better, even slowly?" },
+  { line: "Being tired does not mean you are doing it wrong.", hinglish: "Thakna galat karne ka nishaan nahi hai.", prompt: "What gave you a bit of energy back today?" },
+  { line: "Tomorrow is not a test you have to pass.", hinglish: "Har din koi exam nahi hota.", prompt: "What went better than you expected recently?" },
+  { line: "A good day and a hard day can both happen in the same week.", hinglish: "Ek hi hafte mein achha din aur mushkil din, dono ho sakte hain.", prompt: "What surprised you in a good way?" },
+  { line: "Asking for help is a strong thing to do, not a weak one.", hinglish: "Madad maangna himmat ka kaam hai, kamzori ka nahi.", prompt: "Who has helped you without being asked?" },
+  { line: "You are more than the thing that went wrong.", hinglish: "Jo galat hua, aap usse kahin zyada ho.", prompt: "What is something you did well, even if nobody saw it?" },
+  { line: "Even the longest night has a time the sky starts to lighten.", hinglish: "Sabse lambi raat mein bhi ek waqt aasmaan halka hone lagta hai.", prompt: "Where did you find a little light today?" },
+  { line: "Peace can be ten quiet seconds. Those still count.", hinglish: "Sukoon dus shaant second ka bhi ho sakta hai. Woh bhi gine jaate hain.", prompt: "When did you feel calm today, even briefly?" },
+  { line: "Home can be a person, a place or a song. Go towards one.", hinglish: "Ghar koi insaan, koi jagah ya koi gaana bhi ho sakta hai. Kisi ek ki taraf jao.", prompt: "Where, or with whom, do you feel most at home?" },
 ];
 
 /** YYYY-MM-DD for a date in local time. */
@@ -154,8 +156,12 @@ function dayOfYear(d: Date): number {
   return Math.floor(diff / 86_400_000);
 }
 
-export function lineFor(d: Date = new Date()): DayLine {
+/** The line of the day. A week written in English only shows the evergreen
+    line to someone reading Hinglish, rather than a language they did not
+    pick. */
+export function lineFor(d: Date, lang: Lang): string {
+  const evergreen = EVERGREEN[dayOfYear(d) % EVERGREEN.length];
+  if (lang !== "en") return evergreen.hinglish;
   const week = WEEKS.find((w) => w.monday === mondayOf(d));
-  if (week) return week.days[(d.getDay() + 6) % 7];
-  return EVERGREEN[dayOfYear(d) % EVERGREEN.length];
+  return week ? week.days[(d.getDay() + 6) % 7].line : evergreen.line;
 }

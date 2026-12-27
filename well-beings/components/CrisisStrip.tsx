@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { crisisLines, DEFAULT_REGION, HELPLINES, helplineHref } from "@/lib/helplines";
+import type { Lang } from "@/lib/i18n";
+import { inLang } from "@/lib/words/core";
 import type { HelplineEntry, HelplineRegion, Region } from "@/lib/types";
+import { lineNote, STRIP } from "@/lib/words/safety";
+import { useLang } from "./lang";
 
 /**
  * "Need to talk now?" with two numbers, pinned to the top of every screen.
@@ -14,7 +18,9 @@ import type { HelplineEntry, HelplineRegion, Region } from "@/lib/types";
  * It shows the region's first crisis line and its emergency number. The
  * app passes its region in; the static pages (guides, privacy) have no app
  * state, so they read the saved region after mount and show India's lines
- * until then, the same default the rest of the app uses.
+ * until then, the same default the rest of the app uses. Its few words are
+ * in the language the person chose on those pages too: the guide around it
+ * is in English, but this is the part that has to be read in a hurry.
  */
 function pick(region: HelplineRegion): HelplineEntry[] {
   const lines = crisisLines(region);
@@ -30,18 +36,23 @@ function shortContact(h: HelplineEntry): string {
 }
 
 function shortName(h: HelplineEntry): string {
-  if (h.name === "Emergency") return "Emergency";
   return h.name.length <= 18 ? h.name : "";
 }
 
 export function CrisisStrip({ region }: { region?: HelplineRegion }) {
   const [stored, setStored] = useState<Region | null>(null);
+  const [storedLang, setStoredLang] = useState<Lang>("en");
+  const appLang = useLang();
+  const lang = region ? appLang : storedLang;
+  const s = inLang(STRIP, lang);
 
   useEffect(() => {
     if (region) return;
+    const l = document.documentElement.dataset.lang;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (l === "hinglish" || l === "hi") setStoredLang(l);
     try {
       const r = JSON.parse(localStorage.getItem("wellbeings-safe-v1") || "null")?.region as Region | undefined;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (r && HELPLINES[r]) setStored(r);
     } catch {
       // Storage blocked: the default region's lines are still correct to show.
@@ -53,9 +64,9 @@ export function CrisisStrip({ region }: { region?: HelplineRegion }) {
   if (!lines.length) return null;
 
   return (
-    <div className="crisis-strip" role="region" aria-label="Crisis lines">
+    <div className="crisis-strip" role="region" aria-label={s.label} lang={lang === "hinglish" ? "hi-Latn" : lang}>
       <span className="crisis-dot" aria-hidden="true" />
-      <span className="crisis-lead">Need to talk now?</span>
+      <span className="crisis-lead">{s.lead}</span>
       {lines.map((h, i) => (
         <span key={h.name} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
           {i > 0 && (
@@ -64,7 +75,7 @@ export function CrisisStrip({ region }: { region?: HelplineRegion }) {
             </span>
           )}
           <a href={helplineHref(h)} {...(helplineHref(h)?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-            {h.tel ? [shortName(h), shortContact(h)].filter(Boolean).join(" ") : h.name}
+            {h.tel ? [lineNote(shortName(h), lang), shortContact(h)].filter(Boolean).join(" ") : h.name}
           </a>
         </span>
       ))}

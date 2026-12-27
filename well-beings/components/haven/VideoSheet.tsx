@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { hold, release } from "@/lib/ambient";
-import { embedUrl, sourceName, watchUrl, type Video } from "@/lib/havenContent";
+import { embedUrl, sourceName, videoWhen, watchUrl, type Video } from "@/lib/havenContent";
+import { VIDEO } from "@/lib/words/video";
 import { useDialogBehaviour } from "../dialogs";
+import { useEnglishTag, useLang, useWords } from "../lang";
 import { SCENE_BG, SceneArt } from "./SceneArt";
 
 /**
- * One place every video opens: the featured deck, the shelves, and the
- * "video for right now" on the home screen.
+ * One place every video opens: the featured deck and the shelves.
  *
  * It asks once per visit before loading anything from YouTube or
  * Instagram, and says which company will see the request. After a "yes"
@@ -36,6 +37,12 @@ export function VideoSheet({
   const [playing, setPlaying] = useState(false);
   const [online, setOnline] = useState(true);
   const src = sourceName(video);
+  const w = useWords(VIDEO);
+  const lang = useLang();
+  const english = useEnglishTag();
+  /* The title and the speaker are in the video's language, the rest in the
+     reader's. */
+  const said = video.lang === "hi" ? "hi" : english;
 
   /* Two soundtracks at once is noise: the music waits while the sheet is up. */
   useEffect(() => {
@@ -69,7 +76,6 @@ export function VideoSheet({
         aria-modal="true"
         aria-labelledby="sheet-title"
         onClick={(e) => e.stopPropagation()}
-        lang={video.lang === "hi" ? "hi" : undefined}
       >
         <div className="sheet-media" style={{ background: video.scene ? SCENE_BG[video.scene.kind] : `linear-gradient(145deg, ${video.tint[0]}, ${video.tint[1]})` }}>
           {playing ? (
@@ -87,38 +93,34 @@ export function VideoSheet({
         </div>
 
         <div className="sheet-body">
-          <h2 id="sheet-title" className="sheet-title">
+          <h2 id="sheet-title" className="sheet-title" lang={said}>
             {video.title}
           </h2>
-          <p className="sheet-by">
+          <p className="sheet-by" lang={said}>
             {video.by} · {video.length}
           </p>
-          <p className="sheet-when">{video.when}</p>
+          <p className="sheet-when" lang={lang === "en" ? said : undefined}>
+            {videoWhen(video, lang)}
+          </p>
 
           {!online && !playing && (
             <p className="aside-note" role="status">
-              You&apos;re offline, so this can&apos;t load right now. Breathing and grounding on the Watch screen work
-              without a connection.
+              {w.offline}
             </p>
           )}
 
           {!playing && online && (
             <>
-              {!consented && (
-                <p className="sheet-consent">
-                  This plays from {src.app}, so {src.company} will see your IP address and may set cookies. Nothing
-                  you&apos;ve written here goes with it.
-                </p>
-              )}
+              {!consented && <p className="sheet-consent">{w.consent(src.app, src.company)}</p>}
               <div className="btn-row">
                 <button type="button" className="btn btn-sun" onClick={play}>
-                  {consented ? "Play" : "Play it here"}
+                  {consented ? w.play : w.playHere}
                 </button>
                 <a className="btn btn-soft" href={watchUrl(video)} target="_blank" rel="noopener noreferrer">
-                  Open on {src.app}
+                  {w.open(src.app)}
                 </a>
                 <button type="button" className="btn btn-quiet" onClick={onClose}>
-                  Not now
+                  {w.notNow}
                 </button>
               </div>
             </>
@@ -127,7 +129,7 @@ export function VideoSheet({
           {playing && (
             <div className="btn-row">
               <button type="button" className="btn btn-soft" onClick={onClose}>
-                Done
+                {w.done}
               </button>
               <a
                 className="btn btn-quiet"
@@ -139,7 +141,7 @@ export function VideoSheet({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Won&apos;t play? Find it on {src.app}
+                {w.find(src.app)}
               </a>
             </div>
           )}

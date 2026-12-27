@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { createPortal } from "react-dom";
+import { SHELL } from "@/lib/words/shell";
+import { useWords } from "./lang";
 
 /**
  * The parts of Arun that are not on the first screen, loaded as their own
@@ -37,9 +39,10 @@ const load = {
 };
 
 function Loading({ tall = false }: { tall?: boolean }) {
+  const w = useWords(SHELL);
   return (
     <div className="part-loading" aria-busy="true" style={{ minHeight: tall ? 420 : 160 }}>
-      <span className="sr-only">Loading…</span>
+      <span className="sr-only">{w.loading}</span>
     </div>
   );
 }
@@ -47,15 +50,15 @@ function Loading({ tall = false }: { tall?: boolean }) {
 /* Offline before this part ever arrived: say so, keep the way to the plan
    and the numbers open, and let it try again when the signal is back. */
 function Unavailable() {
+  const w = useWords(SHELL);
   return (
     <section className="panel part-offline" role="status">
-      <h2 style={{ fontSize: 20, margin: 0 }}>This part needs a connection the first time</h2>
+      <h2 style={{ fontSize: 20, margin: 0 }}>{w.offlineTitle}</h2>
       <p className="panel-lede" style={{ margin: "8px 0 12px" }}>
-        You&apos;re offline, and this part of Arun hasn&apos;t been saved to your phone yet. Your safety plan, your
-        people and the helpline numbers work offline.
+        {w.offlineBody}
       </p>
       <button type="button" className="btn btn-sun" onClick={() => window.location.reload()}>
-        Try again
+        {w.retry}
       </button>
     </section>
   );
@@ -71,20 +74,22 @@ export const AppScreen = dynamic(() => or(load.daily().then((m) => m.AppScreen))
    it is fetched when idle like the rest, so it works offline once seen.
    If it cannot arrive, the same honest message, over the screen. */
 function GameLoading() {
+  const w = useWords(SHELL);
   return createPortal(
     <div className="game-loading" aria-busy="true">
-      <span>Loading the city…</span>
+      <span>{w.loadingCity}</span>
     </div>,
     document.body,
   );
 }
 function GameOffline({ onClose }: { onClose: () => void; openUrgent: () => void }) {
+  const w = useWords(SHELL);
   return createPortal(
     <div className="game-loading" role="status">
       <div style={{ maxWidth: 360, padding: 20, textAlign: "center" }}>
         <Unavailable />
         <button type="button" className="btn btn-quiet" onClick={onClose} style={{ color: "#FFD98A" }}>
-          Back to Watch
+          {w.backToWatch}
         </button>
       </div>
     </div>,
@@ -106,20 +111,22 @@ export const ScoopsGame = dynamic(
    almost never waits. If it cannot arrive, the stage says so and the way
    back is one tap. */
 function StageLoading() {
+  const w = useWords(SHELL);
   return createPortal(
     <div className="game-loading stage-loading" aria-busy="true">
-      <span className="sr-only">Loading…</span>
+      <span className="sr-only">{w.loading}</span>
     </div>,
     document.body,
   );
 }
 function StageOffline({ onClose }: { onClose: () => void }) {
+  const w = useWords(SHELL);
   return createPortal(
     <div className="game-loading" role="status">
       <div style={{ maxWidth: 360, padding: 20, textAlign: "center" }}>
         <Unavailable />
         <button type="button" className="btn btn-quiet" onClick={onClose} style={{ color: "#FFD98A" }}>
-          Back to Home
+          {w.backToHome}
         </button>
       </div>
     </div>,

@@ -121,7 +121,7 @@ export function JournalTab({ wb }: { wb: Wellbeings }) {
                 </div>
                 <p style={{ fontSize: 12.5, color: "var(--color-neutral-400)", margin: "0 0 12px", textWrap: "pretty" }}>
                   Your entry is saved and stays private. But some of what you wrote is the kind of thing worth
-                  saying out loud to someone. These lines are free, confidential and open right now.
+                  saying out loud to someone. The support lines are free and confidential.
                 </p>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button className="btn btn-primary" onClick={wb.openHelp} style={{ fontSize: 12 }}>

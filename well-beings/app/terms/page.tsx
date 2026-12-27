@@ -49,8 +49,8 @@ export default function TermsPage() {
           <li>
             <strong>In an emergency, contact your local emergency services.</strong> In India 112, the
             UK 999, the US and Canada 911, Australia 000, New Zealand 111. The{" "}
-            <Link href="/resources/">support page</Link> lists free, confidential lines that are open
-            24/7.
+            <Link href="/resources/">support page</Link> lists free, confidential lines, most of them
+            open day and night, with the hours of those that are not.
           </li>
         </ul>
         <h2>This is not a crisis service, and nobody is watching</h2>

@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { setSoundWanted, soundWanted, subscribeSound } from "@/lib/ambient";
+import { SHELL } from "@/lib/words/shell";
+import { useWords } from "./lang";
 
 /**
  * The speaker at the top of every page: music on or off, one tap, always
@@ -11,14 +13,15 @@ export function SoundToggle() {
   /* Server value true: the button is drawn as "on" in the static HTML,
      which is the default, and corrects itself on the client if not. */
   const on = useSyncExternalStore(subscribeSound, soundWanted, () => true);
+  const w = useWords(SHELL);
   return (
     <button
       type="button"
       className="btn btn-ghost btn-icon sound-toggle"
       data-sound-control
       aria-pressed={on}
-      aria-label="Music"
-      title={on ? "Music is on. Tap to turn it off." : "Music is off. Tap to turn it on."}
+      aria-label={w.music}
+      title={on ? w.musicOn : w.musicOff}
       onClick={() => setSoundWanted(!on)}
       style={{ width: 44, height: 44 }}
     >

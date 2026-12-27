@@ -39,15 +39,16 @@ export function HelpTab({ wb, onReplayTour }: { wb: Wellbeings; onReplayTour: ()
         Support, whenever you need it
       </h2>
       <p style={{ color: "var(--color-neutral-500)", fontSize: 13, margin: "0 0 20px", textWrap: "pretty" }}>
-        If things feel heavy, or you just need someone to talk to, these services are free, confidential and
-        open 24/7. You never need to be &quot;in crisis enough&quot; to call.
+        If things feel heavy, or you just need someone to talk to, these services are free and confidential,
+        and open day and night unless a line shows its hours. You never need to be &quot;in crisis enough&quot;
+        to call.
       </p>
 
       <div className="card" style={{ padding: 20, marginBottom: 18 }}>
         <div style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--color-neutral-500)", marginBottom: 10 }}>
           {"Helplines · " + region.label}
         </div>
-        <HelplineList lines={region.lines} />
+        <HelplineList lines={region.lines} lang={wb.settings.lang} />
         <div style={{ fontSize: 11.5, color: "var(--color-neutral-600)", marginTop: 10 }}>{s.emergencyNote}</div>
       </div>
 

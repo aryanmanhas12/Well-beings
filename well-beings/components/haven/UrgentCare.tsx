@@ -4,8 +4,10 @@ import { useState } from "react";
 import { crisisLines, helplineHref } from "@/lib/helplines";
 import type { HelplineRegion } from "@/lib/types";
 import type { PlanContact } from "@/lib/haven";
-import { RESPONSES } from "@/lib/havenContent";
+import { HOME_STRINGS, homeLang } from "@/lib/homeWords";
+import { lineNote, lineSmall, URGENT } from "@/lib/words/safety";
 import { useDialogBehaviour } from "../dialogs";
+import { useLang, useWords } from "../lang";
 import { BloomSun } from "./BloomSun";
 import { Breathe } from "./Breathe";
 import { PhoneIcon } from "./icons";
@@ -35,7 +37,10 @@ export function UrgentCare({
 }) {
   const ref = useDialogBehaviour(onClose);
   const [breathing, setBreathing] = useState(false);
-  const copy = RESPONSES.urgent;
+  const lang = useLang();
+  const w = useWords(URGENT);
+  /* The same two sentences Home answers with, from the same place. */
+  const copy = HOME_STRINGS[homeLang(lang)].replies.urgent;
   const lines = crisisLines(region);
 
   return (
@@ -54,9 +59,9 @@ export function UrgentCare({
           const body = (
             <>
               <span style={{ minWidth: 0 }}>
-                <span className="call-name">{h.name}</span>
-                <span className="call-number">{first}</span>
-                <small>{[...rest, h.who, h.hours].filter(Boolean).join(" · ")}</small>
+                <span className="call-name">{lineNote(h.name, lang)}</span>
+                <span className="call-number">{lineNote(first, lang)}</span>
+                <small>{lineSmall(h, lang, rest)}</small>
               </span>
               <span className="call-icon" aria-hidden="true">
                 <PhoneIcon width={22} height={22} />
@@ -68,7 +73,7 @@ export function UrgentCare({
               key={h.name}
               className="call-btn"
               href={href}
-              aria-label={`Call ${h.name}, ${first}`}
+              aria-label={href.startsWith("http") ? w.open(h.name) : w.call(lineNote(h.name, lang), first)}
               {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             >
               {body}
@@ -82,13 +87,13 @@ export function UrgentCare({
 
         {helpers.filter((c) => c.phone.trim()).length > 0 && (
           <>
-            <p style={{ marginTop: 22, marginBottom: 0 }}>People from your own plan:</p>
+            <p style={{ marginTop: 22, marginBottom: 0 }}>{w.planPeople}</p>
             {helpers
               .filter((c) => c.phone.trim())
               .map((c) => (
                 <a key={c.name + c.phone} className="call-btn call-btn-soft" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}>
                   <span style={{ minWidth: 0 }}>
-                    <span className="call-name">Call {c.name || "them"}</span>
+                    <span className="call-name">{w.callPerson(c.name.trim())}</span>
                     <small>{c.phone}</small>
                   </span>
                   <span className="call-icon" aria-hidden="true">
@@ -99,17 +104,11 @@ export function UrgentCare({
           </>
         )}
 
-        <p style={{ marginTop: 22 }}>
-          If you&apos;re in danger right now, the emergency number is the fastest help there is. If you can, go
-          to where other people are, or ask someone to come to you.
-        </p>
+        <p style={{ marginTop: 22 }}>{w.danger}</p>
         {/* Said plainly because the opposite assumption is dangerous: someone
             who believes the app has told somebody may wait for help that is
             not coming. */}
-        <p>
-          This app can&apos;t call anyone for you, and nobody has been alerted. You don&apos;t need the right
-          words when you call. &ldquo;I&apos;m not safe right now&rdquo; is enough.
-        </p>
+        <p>{w.nobody}</p>
 
         {breathing ? (
           <div style={{ marginTop: 10 }}>
@@ -118,10 +117,10 @@ export function UrgentCare({
         ) : (
           <div className="btn-row" style={{ marginTop: 10 }}>
             <button type="button" className="btn call-btn-soft" style={{ minHeight: 48, padding: "10px 16px" }} onClick={() => setBreathing(true)}>
-              Breathe with me while I call
+              {w.breathe}
             </button>
             <button type="button" className="btn call-btn-soft" style={{ minHeight: 48, padding: "10px 16px" }} onClick={onOpenPlan}>
-              Open my safety plan
+              {w.plan}
             </button>
           </div>
         )}
@@ -132,7 +131,7 @@ export function UrgentCare({
           onClick={onClose}
           style={{ marginTop: 26, color: "#FFD98A", minHeight: 44, paddingInline: 0 }}
         >
-          I&apos;m safe for now, take me back
+          {w.close}
         </button>
       </div>
     </div>

@@ -6,7 +6,9 @@ import type { Haven } from "@/hooks/useHaven";
 import { crisisLines, helplineHref } from "@/lib/helplines";
 import type { HelplineRegion } from "@/lib/types";
 import { EMPTY_PLAN, planIsWritten, type PlanContact, type SafetyPlan } from "@/lib/haven";
-import { WHY } from "@/lib/havenContent";
+import { PLAN } from "@/lib/words/plan";
+import { lineNote } from "@/lib/words/safety";
+import { useEnglishTag, useLang, useWords } from "../lang";
 import { AppScreen } from "../lazyParts";
 import { PhoneIcon } from "./icons";
 import { formatDay, GoTo, Why } from "./shared";
@@ -42,16 +44,18 @@ export function PlanTab({
   /* Read once, at mount. HavenShell remounts the tab on every navigation,
      so a new `view` always arrives as a fresh mount rather than a change. */
   const [tab, setTab] = useState<View>(initial);
+  const w = useWords(PLAN);
+  const english = useEnglishTag();
 
   return (
     <div className="haven-stack">
-      <h1 style={{ fontSize: 28, margin: "6px 0 0" }}>Plan</h1>
-      <div className="subnav" role="group" aria-label="Plan sections">
+      <h1 style={{ fontSize: 28, margin: "6px 0 0" }}>{w.room}</h1>
+      <div className="subnav" role="group" aria-label={w.sections}>
         <button type="button" aria-pressed={tab === "use" || tab === "safety"} onClick={() => setTab(written ? "use" : "safety")}>
-          Safety plan
+          {w.safety}
         </button>
         <button type="button" aria-pressed={tab === "daily"} onClick={() => setTab("daily")}>
-          Daily plan
+          {w.daily}
         </button>
       </div>
 
@@ -70,22 +74,19 @@ export function PlanTab({
       )}
       {tab === "daily" &&
         (wb.profile ? (
-          <div className="panel" style={{ padding: 0, overflow: "hidden" }}>
+          <div className="panel" lang={english} style={{ padding: 0, overflow: "hidden" }}>
             <AppScreen wb={wb} embedded />
           </div>
         ) : (
           <section className="panel" aria-labelledby="daily-none">
-            <h2 id="daily-none">Your daily plan starts with a check</h2>
-            <p className="panel-lede">
-              A few minutes on sleep, movement, food, stress and routine turns into a small daily plan with two or
-              three things worth trying. Save it for a day with a bit more room.
-            </p>
+            <h2 id="daily-none">{w.dailyTitle}</h2>
+            <p className="panel-lede">{w.dailyBody}</p>
             <div className="btn-row">
               <button type="button" className="btn btn-soft" onClick={() => wb.startChat("quick")}>
-                Quick check, about 3 min
+                {w.quick}
               </button>
               <button type="button" className="btn btn-quiet" onClick={() => wb.startChat("detailed")}>
-                Detailed, about 5 min
+                {w.detailed}
               </button>
             </div>
           </section>
@@ -94,33 +95,17 @@ export function PlanTab({
   );
 }
 
-const STEPS: { key: keyof SafetyPlan; title: string; hint: string; placeholder: string }[] = [
-  {
-    key: "warningSigns",
-    title: "1. Signs a hard time is starting",
-    hint: "Thoughts, feelings, places or times of day that tell you things are sliding.",
-    placeholder: "e.g. Not replying to anyone. Lying awake after 2am. Thinking ‘what’s the point’…",
-  },
-  {
-    key: "coping",
-    title: "2. Things I can do on my own",
-    hint: "Small things that take the edge off, even a little.",
-    placeholder: "e.g. Cold water on my face. A walk round the block. That one playlist. A hot shower…",
-  },
-  {
-    key: "distractions",
-    title: "3. People and places that give me a lift",
-    hint: "You don't have to tell them anything. Just being around them helps.",
-    placeholder: "e.g. The chai stall near college. Calling my cousin about cricket. The library…",
-  },
-];
+/* The first three of the plan's six steps are written as text; their names,
+   hints and examples are in lib/words/plan.ts, in the same order. */
+const WRITTEN: (keyof SafetyPlan)[] = ["warningSigns", "coping", "distractions"];
 
 function EditPlan({ initial, region, onSave }: { initial: SafetyPlan; region: HelplineRegion; onSave: (p: SafetyPlan) => void }) {
   const [plan, setPlan] = useState<SafetyPlan>({ ...EMPTY_PLAN, ...initial });
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useState(false);
+  const w = useWords(PLAN);
   const set = <K extends keyof SafetyPlan>(k: K, v: SafetyPlan[K]) => {
     setPlan((p) => ({ ...p, [k]: v }));
-    setSaved("");
+    setSaved(false);
   };
   const suggestions = crisisLines(region).filter((l) => l.tel && !plan.professionals.some((p) => p.name === l.name));
 
@@ -130,51 +115,48 @@ function EditPlan({ initial, region, onSave }: { initial: SafetyPlan; region: He
       onSubmit={(e) => {
         e.preventDefault();
         onSave(plan);
-        setSaved("Saved on this phone.");
+        setSaved(true);
       }}
     >
       <section className="panel panel-pink" aria-labelledby="plan-intro">
-        <h2 id="plan-intro">Your safety plan</h2>
-        <p className="panel-lede">
-          A short list, in your own words, of what to do if things get really dark. Make it on a calmer day. Fill
-          in what you can; even two steps is a plan.
-        </p>
-        {initial.updatedAt && <p className="eyebrow">Last saved {formatDay(initial.updatedAt)}</p>}
-        <Why>{WHY.plan}</Why>
+        <h2 id="plan-intro">{w.title}</h2>
+        <p className="panel-lede">{w.lede}</p>
+        {initial.updatedAt && <p className="eyebrow">{w.lastSaved(formatDay(initial.updatedAt))}</p>}
+        <Why part="plan" />
       </section>
 
       <section className="panel">
-        {STEPS.map((s) => (
-          <div key={s.key}>
-            <label className="field-label" htmlFor={`plan-${s.key}`}>
-              {s.title}
+        {WRITTEN.map((key, i) => (
+          <div key={key}>
+            <label className="field-label" htmlFor={`plan-${key}`}>
+              {i + 1}. {w.steps[i]}
             </label>
-            <span className="field-hint" id={`plan-${s.key}-hint`}>
-              {s.hint}
+            <span className="field-hint" id={`plan-${key}-hint`}>
+              {w.hints[i]}
             </span>
             <textarea autoComplete="off" name="plan-step"
-              id={`plan-${s.key}`}
-              aria-describedby={`plan-${s.key}-hint`}
+              id={`plan-${key}`}
+              aria-describedby={`plan-${key}-hint`}
               className="textarea"
-              value={plan[s.key] as string}
-              placeholder={s.placeholder}
+              value={plan[key] as string}
+              placeholder={w.examples[i]}
               maxLength={1200}
-              onChange={(e) => set(s.key, e.target.value as never)}
+              onChange={(e) => set(key, e.target.value as never)}
             />
           </div>
         ))}
 
         <Contacts
-          title="4. People I can ask for help"
-          hint="People you could actually tell. Two or three is plenty."
+          title={`4. ${w.steps[3]}`}
+          hint={w.hints[3]}
           list={plan.helpers}
           onChange={(v) => set("helpers", v)}
           idBase="helper"
         />
 
         <Contacts
-          title="5. Professionals and services"
-          hint="A counsellor, a doctor, a helpline. Tap a suggestion to add it."
+          title={`5. ${w.steps[4]}`}
+          hint={w.hints[4]}
           list={plan.professionals}
           onChange={(v) => set("professionals", v)}
           idBase="pro"
@@ -196,11 +178,10 @@ function EditPlan({ initial, region, onSave }: { initial: SafetyPlan; region: He
         )}
 
         <label className="field-label" htmlFor="plan-safer">
-          6. Making where I am safer
+          6. {w.steps[5]}
         </label>
         <span className="field-hint" id="plan-safer-hint">
-          Ways to keep yourself safe while it passes. Asking someone to hold onto things for a while, or not being
-          alone tonight.
+          {w.hints[5]}
         </span>
         <textarea autoComplete="off" name="plan-safer"
           id="plan-safer"
@@ -212,10 +193,10 @@ function EditPlan({ initial, region, onSave }: { initial: SafetyPlan; region: He
         />
 
         <label className="field-label" htmlFor="plan-reason">
-          The thing most worth staying for
+          {w.reason}
         </label>
         <span className="field-hint" id="plan-reason-hint">
-          One person, one hope, one reason. It goes at the top of your plan.
+          {w.reasonHint}
         </span>
         <textarea autoComplete="off" name="plan-reason"
           id="plan-reason"
@@ -230,10 +211,10 @@ function EditPlan({ initial, region, onSave }: { initial: SafetyPlan; region: He
 
       <div className="btn-row" style={{ position: "sticky", bottom: "calc(66px + env(safe-area-inset-bottom, 0px))", zIndex: 5 }}>
         <button type="submit" className="btn btn-sun" style={{ boxShadow: "var(--shadow-md)" }}>
-          Save my plan
+          {w.save}
         </button>
         <span className="saved-note" role="status">
-          {saved}
+          {saved ? w.saved : ""}
         </span>
       </div>
     </form>
@@ -254,6 +235,7 @@ function Contacts({
   idBase: string;
 }) {
   const rows = list.length ? list : [];
+  const w = useWords(PLAN);
   return (
     <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
       <legend className="field-label">{title}</legend>
@@ -261,24 +243,24 @@ function Contacts({
       {rows.map((c, i) => (
         <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 6, marginBottom: 6 }}>
           <label htmlFor={`${idBase}-name-${i}`} className="sr-only">
-            Name
+            {w.name}
           </label>
           <input name="contact-name"
             id={`${idBase}-name-${i}`}
             className="input"
-            placeholder="Their name…"
+            placeholder={w.nameExample}
             value={c.name}
             maxLength={60}
             autoComplete="off"
             onChange={(e) => onChange(rows.map((r, j) => (j === i ? { ...r, name: e.target.value } : r)))}
           />
           <label htmlFor={`${idBase}-phone-${i}`} className="sr-only">
-            Phone
+            {w.phone}
           </label>
           <input name="contact-phone"
             id={`${idBase}-phone-${i}`}
             className="input"
-            placeholder="Their number…"
+            placeholder={w.phoneExample}
             type="tel"
             inputMode="tel"
             value={c.phone}
@@ -289,7 +271,7 @@ function Contacts({
           <button
             type="button"
             className="btn btn-quiet"
-            aria-label={`Remove ${c.name || "this contact"}`}
+            aria-label={w.remove(c.name.trim())}
             onClick={() => onChange(rows.filter((_, j) => j !== i))}
             style={{ minWidth: 44, paddingInline: 8 }}
           >
@@ -299,7 +281,7 @@ function Contacts({
       ))}
       {rows.length < 4 && (
         <button type="button" className="btn btn-quiet" onClick={() => onChange([...rows, { name: "", phone: "" }])}>
-          + Add someone
+          {w.add}
         </button>
       )}
     </fieldset>
@@ -307,35 +289,38 @@ function Contacts({
 }
 
 function UsePlan({ plan, region, onEdit, goTo }: { plan: SafetyPlan; region: HelplineRegion; onEdit: () => void; goTo: GoTo }) {
-  const [copied, setCopied] = useState("");
-  const blocks: { title: string; body?: string; contacts?: PlanContact[] }[] = [
-    { title: "Signs a hard time is starting", body: plan.warningSigns },
-    { title: "Things I can do on my own", body: plan.coping },
-    { title: "People and places that give me a lift", body: plan.distractions },
-    { title: "People I can ask for help", contacts: plan.helpers },
-    { title: "Professionals and services", contacts: plan.professionals },
-    { title: "Making where I am safer", body: plan.saferSurroundings },
+  const [copied, setCopied] = useState(false);
+  const lang = useLang();
+  const w = useWords(PLAN);
+  const filled: { body?: string; contacts?: PlanContact[] }[] = [
+    { body: plan.warningSigns },
+    { body: plan.coping },
+    { body: plan.distractions },
+    { contacts: plan.helpers },
+    { contacts: plan.professionals },
+    { body: plan.saferSurroundings },
   ];
+  const blocks = filled.map((b, i) => ({ ...b, title: w.steps[i] }));
 
   async function copyPlan() {
     const text = [
-      "My safety plan",
-      plan.reason ? `Most worth staying for: ${plan.reason}` : "",
+      w.shareTitle,
+      plan.reason ? `${w.reasonShown}: ${plan.reason}` : "",
       ...blocks.map((b, i) => {
         const content = b.contacts ? b.contacts.map((c) => `${c.name} ${c.phone}`.trim()).join(", ") : b.body;
         return content?.trim() ? `${i + 1}. ${b.title}: ${content.trim()}` : "";
       }),
-      `Crisis lines: ${crisisLines(region).map((l) => `${l.name} ${l.contact}`).join(" · ")}`,
+      `${w.shareLines}: ${crisisLines(region).map((l) => `${lineNote(l.name, lang)} ${lineNote(l.contact, lang)}`).join(" · ")}`,
     ]
       .filter(Boolean)
       .join("\n");
     try {
       if (navigator.share) {
-        await navigator.share({ title: "My safety plan", text });
+        await navigator.share({ title: w.shareTitle, text });
         return;
       }
       await navigator.clipboard.writeText(text);
-      setCopied("Copied. Paste it into your notes, or send it to someone you trust.");
+      setCopied(true);
     } catch {
       /* Share sheet dismissed, or clipboard blocked: neither is an error
          worth telling someone about in the middle of this. */
@@ -345,23 +330,25 @@ function UsePlan({ plan, region, onEdit, goTo }: { plan: SafetyPlan; region: Hel
   return (
     <>
       {plan.reason.trim() && (
-        <section className="panel panel-sun" aria-label="Most worth staying for">
-          <p className="eyebrow">Most worth staying for</p>
+        <section className="panel panel-sun" id="plan-reason-shown" aria-labelledby="plan-reason-title">
+          <p className="eyebrow" id="plan-reason-title">
+            {w.reasonShown}
+          </p>
           <p className="quote-line" style={{ whiteSpace: "pre-wrap" }}>
             {plan.reason}
           </p>
         </section>
       )}
       <section className="panel" aria-labelledby="use-title">
-        <h2 id="use-title">Take it one step at a time</h2>
-        <p className="panel-lede">Start at the top. If a step isn&apos;t enough, move to the next one.</p>
+        <h2 id="use-title">{w.useTitle}</h2>
+        <p className="panel-lede">{w.useLede}</p>
         <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
           {blocks.map((b, i) => {
             const has = b.contacts ? b.contacts.some((c) => c.name.trim() || c.phone.trim()) : !!b.body?.trim();
             return (
               <li key={b.title}>
                 <p className="eyebrow" style={{ marginBottom: 2 }}>
-                  Step {i + 1}
+                  {w.step(i + 1)}
                 </p>
                 <p style={{ fontWeight: 600, margin: "0 0 4px", fontSize: 16 }}>{b.title}</p>
                 {b.contacts ? (
@@ -373,7 +360,7 @@ function UsePlan({ plan, region, onEdit, goTo }: { plan: SafetyPlan; region: Hel
                           c.phone.trim() ? (
                             <a key={j} className="btn btn-soft" style={{ justifyContent: "space-between" }} href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}>
                               <span>
-                                {c.name || "Call"} · {c.phone}
+                                {c.name || w.call} · {c.phone}
                               </span>
                               <PhoneIcon width={18} height={18} />
                             </a>
@@ -384,14 +371,14 @@ function UsePlan({ plan, region, onEdit, goTo }: { plan: SafetyPlan; region: Hel
                     </div>
                   ) : (
                     <p className="panel-lede" style={{ margin: 0 }}>
-                      Not filled in yet.
+                      {w.empty}
                     </p>
                   )
                 ) : has ? (
                   <p style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: 15.5 }}>{b.body}</p>
                 ) : (
                   <p className="panel-lede" style={{ margin: 0 }}>
-                    Not filled in yet.
+                    {w.empty}
                   </p>
                 )}
               </li>
@@ -401,20 +388,20 @@ function UsePlan({ plan, region, onEdit, goTo }: { plan: SafetyPlan; region: Hel
       </section>
 
       <section className="panel panel-pink" aria-labelledby="lines-title">
-        <h2 id="lines-title">If it&apos;s still too much</h2>
+        <h2 id="lines-title">{w.tooMuch}</h2>
         <div style={{ display: "grid", gap: 8 }}>
           {crisisLines(region).map((l) => {
             const href = helplineHref(l);
             return href ? (
               <a key={l.name} className="btn btn-sun" style={{ justifyContent: "space-between" }} href={href}>
                 <span>
-                  {l.name} · {l.contact}
+                  {lineNote(l.name, lang)} · {l.contact}
                 </span>
                 <PhoneIcon width={18} height={18} />
               </a>
             ) : (
               <span key={l.name}>
-                {l.name} · {l.contact}
+                {lineNote(l.name, lang)} · {lineNote(l.contact, lang)}
               </span>
             );
           })}
@@ -423,18 +410,18 @@ function UsePlan({ plan, region, onEdit, goTo }: { plan: SafetyPlan; region: Hel
 
       <div className="btn-row">
         <button type="button" className="btn btn-soft" onClick={onEdit}>
-          Edit my plan
+          {w.edit}
         </button>
         <button type="button" className="btn btn-quiet" onClick={copyPlan}>
-          Share or copy it
+          {w.share}
         </button>
         <button type="button" className="btn btn-quiet" onClick={() => goTo("watch", "breathe")}>
-          Breathe first
+          {w.breathe}
         </button>
       </div>
       {copied && (
         <p className="saved-note" role="status">
-          {copied}
+          {w.copied}
         </p>
       )}
     </>

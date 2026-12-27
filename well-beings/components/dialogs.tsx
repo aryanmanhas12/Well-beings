@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { HelplineRegion } from "@/lib/types";
 import { GLOBAL_LINKS } from "@/lib/helplines";
 import { Lang, t } from "@/lib/i18n";
+import { lineNote } from "@/lib/words/safety";
 import { HelplineList } from "./HelplineList";
 import { coverRoom } from "./cover";
 
@@ -88,7 +89,7 @@ export function HelpDialog({
         className="dialog anim-in"
         role="dialog"
         aria-modal="true"
-        aria-label="Help, right now"
+        aria-label={s.helpTitle}
         onClick={(e) => e.stopPropagation()}
         style={{
           maxWidth: 440,
@@ -115,9 +116,9 @@ export function HelpDialog({
           {s.helpTitle}
         </div>
         <div style={{ fontSize: 12.5, color: "var(--color-neutral-400)", marginBottom: 6 }}>{s.helpSub}</div>
-        <div style={{ fontSize: 11, color: "var(--color-neutral-600)", marginBottom: 8 }}>{region.label}</div>
+        <div style={{ fontSize: 11, color: "var(--color-neutral-600)", marginBottom: 8 }}>{lineNote(region.label, lang)}</div>
 
-        <HelplineList lines={region.lines} />
+        <HelplineList lines={region.lines} lang={lang} />
 
         <div style={{ fontSize: 11.5, color: "var(--color-neutral-600)", margin: "12px 0 6px" }}>
           {s.emergencyNote}
@@ -134,7 +135,7 @@ export function HelpDialog({
                   <a href={l.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12.5 }}>
                     {l.name} ↗
                   </a>
-                  <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)", textWrap: "pretty" }}>{l.note}</div>
+                  <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)", textWrap: "pretty" }}>{lineNote(l.note, lang)}</div>
                 </div>
               ))}
             </div>

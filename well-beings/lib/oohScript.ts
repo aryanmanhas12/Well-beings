@@ -1,5 +1,6 @@
 import type { OohMood } from "./ooh.mjs";
 import type { CareLevel } from "./care";
+import type { Lang } from "./i18n";
 
 /**
  * What Ooh says, page by page.
@@ -18,6 +19,13 @@ import type { CareLevel } from "./care";
  *   - On the heavy, thoughts and urgent levels, only the gentle moods (care,
  *     calm, listen). A character grinning or going "ooh!" at someone who
  *     just said they are not safe would be worse than no character at all.
+ *   - Nothing about a helpline being open "any hour": some of the lines a
+ *     region lists keep hours, and those stand beside the number.
+ *
+ * Every room's line is written twice, in English and in Hinglish, side by
+ * side as t("…", "…") so that nobody changes one and forgets the other.
+ * Hinglish is what someone reading Hindi gets too. The guides and the other
+ * site pages are in English, and so is what Ooh says about them.
  */
 
 export interface OohLine {
@@ -92,225 +100,215 @@ const b = (id: string, at: string, mood: OohMood, text: string, go?: OohBeat["go
 const APP_BOTTOM = ".app-foot-tabbed";
 const SITE_BOTTOM = ".site-foot";
 
+/** Picks the English line or the Hinglish one. */
+type Say = (en: string, hinglish: string) => string;
+
 /* Home, top to bottom (components/haven/HereTab.tsx). */
-const HERE_BEATS: OohBeat[] = [
-  b("checkin", ".checkin-q", "listen", "Two taps, that's all. Pick the sun that's closest. There's no wrong answer."),
-  b("keep", "#keep-title", "care", "You saved this for a day like today. Read it slowly."),
-  b("follow", "#follow-title", "listen", "Did it happen? “Not yet” is a real answer here."),
-  b("tension", "#tension-title", "think", "Pick what the tension is about. Three cards, one small move, no typing."),
-  b("reel", "#reel-title", "ooh", "Ooh, today's five! Five cards, about a minute, and then they stop."),
-  b("doors", "#doors-title", "calm", "Or breathe, watch something kind, say the heavy thing, or play a silly game."),
-  b("install", "#install-title", "happy", "Keep me on your home screen? Then I'm one tap away."),
-  b("next", APP_BOTTOM, "hello", "That's Home. Everything you keep lives in Me.", { room: "me", label: "Go to Me" }),
+const hereBeats = (t: Say): OohBeat[] => [
+  b("checkin", ".checkin-q", "listen", t("Two taps, that's all. Pick the sun that's closest. There's no wrong answer.", "Bas do tap. Jo suraj sabse kareeb lage, use chuno. Koi jawab galat nahi.")),
+  b("keep", "#keep-title", "care", t("You saved this for a day like today. Read it slowly.", "Yeh aapne aise hi din ke liye rakha tha. Aaram se padho.")),
+  b("follow", "#follow-title", "listen", t("Did it happen? “Not yet” is a real answer here.", "Kya woh hua? “Abhi nahi” bhi yahan poora jawab hai.")),
+  b("tension", "#tension-title", "think", t("Pick what the tension is about. Three cards, one small move, no typing.", "Tension kis baat ki hai, woh chuno. Teen card, ek chhota kadam, koi typing nahi.")),
+  b("reel", "#reel-title", "ooh", t("Ooh, today's five! Five cards, about a minute, and then they stop.", "Ooh, aaj ke paanch! Paanch card, kareeb ek minute, phir bas.")),
+  b("doors", "#doors-title", "calm", t("Or breathe, watch something kind, say the heavy thing, or play a silly game.", "Ya saans lo, kuch achha dekho, bhaari baat keh do, ya ek mazedaar game khelo.")),
+  b("install", "#install-title", "happy", t("Keep me on your home screen? Then I'm one tap away.", "Home screen par rakh lo? Phir main bas ek tap door hoon.")),
+  b("next", APP_BOTTOM, "hello", t("That's Home. Everything you keep lives in Me.", "Yeh tha Home. Jo kuch aap rakho, woh “Mera” mein rehta hai."), { room: "me", label: t("Go to Me", "Mera par jao") }),
 ];
 
-function here(s: Extract<OohScene, { kind: "here" }>): OohScript {
+function here(s: Extract<OohScene, { kind: "here" }>, t: Say): OohScript {
   switch (s.level) {
     case "urgent":
       return {
         id: "here-urgent",
         quiet: true,
         lines: [
-          l("care", "Thank you for telling me. Please call one of the numbers at the top now."),
-          l("calm", "A real person answers those lines, any hour. Your safety plan is right there too."),
+          l("care", t("Thank you for telling me. Please call one of the numbers at the top now.", "Batane ke liye shukriya. Please abhi upar diye kisi number par call karo.")),
+          l("calm", t("Real people answer those lines. Your safety plan is right there too.", "Wahan asli log baat karte hain. Aapka safety plan bhi wahin hai.")),
         ],
-        short: l("care", "Please call one of the numbers at the top. A real person will answer."),
+        short: l("care", t("Please call one of the numbers at the top. Real people answer them.", "Please upar diye kisi number par call karo. Wahan asli log baat karte hain.")),
       };
     case "thoughts":
       return {
         id: "here-thoughts",
         quiet: true,
         lines: [
-          l("care", "Thank you for telling me. That took courage."),
-          l("calm", "Your safety plan and the helplines are at the top. The people on those lines answer any time."),
+          l("care", t("Thank you for telling me. That took courage.", "Batane ke liye shukriya. Isme himmat lagti hai.")),
+          l("calm", t("Your safety plan and the helplines are at the top. Real people answer those lines.", "Aapka safety plan aur helplines upar hain. Un lines par asli log baat karte hain.")),
         ],
-        short: l("care", "Your safety plan and the helplines are at the top, whenever you need them."),
+        short: l("care", t("Your safety plan and the helplines are at the top, whenever you need them.", "Aapka safety plan aur helplines upar hain, jab bhi zaroorat ho.")),
       };
     case "heavy":
       return {
         id: "here-heavy",
         quiet: true,
         lines: [
-          l("care", "That's a lot to carry. You don't have to carry it alone."),
-          l("listen", "Telling someone can help. There's a button on this page that makes it easier."),
+          l("care", t("That's a lot to carry. You don't have to carry it alone.", "Yeh bahut bojh hai. Ise akele uthana zaroori nahi.")),
+          l("listen", t("Telling someone can help. There's a button on this page that makes it easier.", "Kisi ko batane se madad mil sakti hai. Isi page par ek button hai jo ise aasan karta hai.")),
         ],
-        short: l("care", "Heavy days are real days. Telling someone can help."),
+        short: l("care", t("Heavy days are real days. Telling someone can help.", "Bhaari din bhi asli din hain. Kisi ko batane se madad mil sakti hai.")),
       };
     case "low":
       return {
         id: "here-low",
-        beats: HERE_BEATS,
+        beats: hereBeats(t),
         lines: [
-          l("care", "Thanks for telling me. Low days count too."),
-          l("calm", "Pick what the tension is about. One minute, and no typing."),
+          l("care", t("Thanks for telling me. Low days count too.", "Batane ke liye shukriya. Low din bhi gine jaate hain.")),
+          l("calm", t("Pick what the tension is about. One minute, and no typing.", "Tension kis baat ki hai, woh chuno. Ek minute, koi typing nahi.")),
         ],
-        short: l("calm", "One tension, one minute. Or today's five, if that's easier."),
+        short: l("calm", t("One tension, one minute. Or today's five, if that's easier.", "Ek tension, ek minute. Ya aaj ke paanch, agar woh aasan lage.")),
       };
     case "steady":
       return {
         id: "here-steady",
-        beats: HERE_BEATS,
+        beats: hereBeats(t),
         lines: [
-          l("happy", "Lovely. If something is still nagging, give it one minute."),
-          l("ooh", "Ooh, and today's five are ready. Five cards, then they stop."),
+          l("happy", t("Lovely. If something is still nagging, give it one minute.", "Bahut badhiya. Agar kuch phir bhi khatak raha ho, use ek minute do.")),
+          l("ooh", t("Ooh, and today's five are ready. Five cards, then they stop.", "Ooh, aur aaj ke paanch taiyaar hain. Paanch card, phir bas.")),
         ],
-        short: l("happy", "One tension, one minute. The sky lifts a little each time."),
+        short: l("happy", t("One tension, one minute. The sky lifts a little each time.", "Ek tension, ek minute. Har baar aasmaan thoda khulta hai.")),
       };
     default: {
       const late = s.hour !== null && (s.hour >= 22 || s.hour < 5);
       if (s.returning)
         return {
           id: "here-back",
-          beats: HERE_BEATS,
-          lines: [l("care", "You came back. I'm really glad."), l("hello", "How is it now? Tap the sun that's closest.")],
-          short: l("hello", "Welcome back. Tap the sun that's closest, whenever you're ready."),
+          beats: hereBeats(t),
+          lines: [l("care", t("You came back. I'm really glad.", "Aapka wapas aana bahut achha laga.")), l("hello", t("How is it now? Tap the sun that's closest.", "Ab kaisa lag raha hai? Jo suraj sabse kareeb lage, use tap karo."))],
+          short: l("hello", t("Welcome back. Tap the sun that's closest, whenever you're ready.", "Phir se swagat hai. Jab mann ho, sabse kareeb wala suraj tap karo.")),
         };
       return {
         id: "here-new",
-        beats: HERE_BEATS,
+        beats: hereBeats(t),
         lines: [
-          l("hello", "Ooh, hello! I'm Ooh. I'll show you around this quiet place."),
-          l("ooh", "Nothing here is a test. There are no wrong answers."),
-          l("happy", "Start with the sun that's closest to how you feel. Two taps, that's all."),
-          l("listen", "Soft piano plays while you're here, with birds by morning and waves by night. The speaker turns it off."),
+          l("hello", t("Ooh, hello! I'm Ooh. I'll show you around this quiet place.", "Ooh, namaste! Main Ooh hoon. Chalo, yeh shaant jagah dekhte hain.")),
+          l("ooh", t("Nothing here is a test. There are no wrong answers.", "Yahan kuch bhi test nahi hai. Koi jawab galat nahi hota.")),
+          l("happy", t("Start with the sun that's closest to how you feel. Two taps, that's all.", "Us suraj se shuru karo jo aapke mann ke sabse kareeb ho. Bas do tap.")),
+          l("listen", t("Soft piano plays while you're here, with birds by morning and waves by night. The speaker turns it off.", "Yahan halka piano chalta hai, subah chidiyon ke saath, raat ko lehron ke saath. Speaker se band hota hai.")),
         ],
         short: late
-          ? l("sleepy", "It's late. Be gentle with yourself tonight.")
-          : l("hello", "Hello again. Tap the sun that's closest, or just look around."),
+          ? l("sleepy", t("It's late. Be gentle with yourself tonight.", "Raat ho gayi hai. Aaj khud ke saath narmi rakho."))
+          : l("hello", t("Hello again. Tap the sun that's closest, or just look around.", "Phir se hello. Sabse kareeb wala suraj tap karo, ya bas ghoom lo.")),
       };
     }
   }
 }
 
-export function oohScript(s: OohScene): OohScript {
+export function oohScript(s: OohScene, lang: Lang = "en"): OohScript {
+  const t: Say = (en, hinglish) => (lang === "en" ? en : hinglish);
   switch (s.kind) {
     case "here":
-      return here(s);
+      return here(s, t);
     case "watch":
       return {
         id: "watch",
         beats: [
-          b("deck", ".deck", "ooh", "Swipe the big cards. Each one is someone who found a way through."),
-          b("lift", "#shelf-lift", "happy", "These all say one thing: you matter more than you know."),
-          b("heavy", "#shelf-heavy", "care", "For heavy days. Gentle ones, with no pressure to feel better."),
-          b("understand", "#shelf-understand", "think", "These explain what's going on in a mind. Knowing helps."),
-          b("room", "#shelf-room", "ooh", "For days with a bit of room. Big ideas about a good life."),
-          b("talks", "#shelf-talks", "think", "Some of the best TED talks on minds and meaning. Pick one with a cup of tea."),
-          b("maker", "#shelf-maker", "hello", "Videos from Aryan, who made me!"),
-          b("why", "#why-watch", "think", "Why stories? Hearing how someone got through can make it feel possible."),
-          b("breathe", "#watch-breathe", "calm", "Breathe with the sun. In for four, out for six."),
-          b("ground", "#watch-ground", "listen", "Five things you can see. It brings you back into the room."),
-          b("play", "#watch-play", "happy", "Ooh, a game! Dogs and cats, pies and snowballs, a whole army of friends, and everyone makes up in the end."),
-          b("next", APP_BOTTOM, "happy", "Did something help? Keep it in your hope box for next time.", { room: "hope", view: "box", label: "Open my hope box" }),
+          b("deck", ".deck", "ooh", t("Swipe the big cards. Each one is someone who found a way through.", "Bade card swipe karo. Har ek mein koi hai jisne raasta nikaala.")),
+          b("lift", "#shelf-lift", "happy", t("These all say one thing: you matter more than you know.", "Yeh sab ek hi baat kehte hain: aap andaaze se kahin zyada zaroori ho.")),
+          b("heavy", "#shelf-heavy", "care", t("For heavy days. Gentle ones, with no pressure to feel better.", "Bhaari dinon ke liye. Naram wale, behtar lagne ka koi dabaav nahi.")),
+          b("understand", "#shelf-understand", "think", t("These explain what's going on in a mind. Knowing helps.", "Yeh samjhaate hain ki mann mein kya chalta hai. Jaanne se madad milti hai.")),
+          b("room", "#shelf-room", "ooh", t("For days with a bit of room. Big ideas about a good life.", "Thodi fursat wale dinon ke liye. Achhi zindagi par bade khayal.")),
+          b("talks", "#shelf-talks", "think", t("Some of the best TED talks on minds and meaning. Pick one with a cup of tea.", "Mann aur zindagi ke matlab par kuch behtareen TED talks. Chai ke saath ek chuno.")),
+          b("maker", "#shelf-maker", "hello", t("Videos from Aryan, who made me!", "Aryan ke videos, jisne mujhe banaya!")),
+          b("why", "#why-watch", "think", t("Why stories? Hearing how someone got through can make it feel possible.", "Kahaniyan kyun? Kisi ne kaise raasta nikaala, yeh sunkar lagta hai ki ho sakta hai.")),
+          b("breathe", "#watch-breathe", "calm", t("Breathe with the sun. In for four, out for six.", "Suraj ke saath saans lo. Chaar tak andar, chhe tak bahar.")),
+          b("ground", "#watch-ground", "listen", t("Five things you can see. It brings you back into the room.", "Paanch cheezein jo dikh rahi hain. Yeh aapko wapas kamre mein le aata hai.")),
+          b("play", "#watch-play", "happy", t("Ooh, a game! Dogs and cats, pies and snowballs, a whole army of friends, and everyone makes up in the end.", "Ooh, ek game! Kutte aur billiyan, pie aur barf ke gole, doston ki poori toli, aur aakhir mein sab dost.")),
+          b("next", APP_BOTTOM, "happy", t("Did something help? Keep it in your hope box for next time.", "Kuch achha laga? Agli baar ke liye apne hope box mein rakh lo."), { room: "hope", view: "box", label: t("Open my hope box", "Mera hope box kholo") }),
         ],
         lines: [
-          l("ooh", "Ooh, stories! Each one is someone who found a way through."),
-          l("happy", "Tap a card to watch. It asks before anything loads."),
-          l("calm", "Can't watch right now? Breathing and grounding are further down."),
+          l("ooh", t("Ooh, stories! Each one is someone who found a way through.", "Ooh, kahaniyan! Har ek mein koi hai jisne raasta nikaala.")),
+          l("happy", t("Tap a card to watch. It asks before anything loads.", "Dekhne ke liye card tap karo. Kuch bhi khulne se pehle yeh poochta hai.")),
+          l("calm", t("Can't watch right now? Breathing and grounding are further down.", "Abhi video nahi dekhna? Saans aur grounding neeche hain.")),
         ],
-        short: l("ooh", "Pick whichever story feels right today."),
+        short: l("ooh", t("Pick whichever story feels right today.", "Jo kahani aaj theek lage, wahi chuno.")),
       };
     case "me":
       return {
         id: "me",
         beats: [
-          b("hard", "#me-hard", "care", "For a hard moment: your plan, your hope box and a note from you."),
-          b("grow", "#me-grow", "happy", "For steadier days. Small things that add up."),
-          b("notice", "#notice-title", "think", "What your minutes show. Made only from your own taps."),
-          b("pattern", "#pattern-title", "listen", "Here's how your days have looked. Just noticing, no judging."),
-          b("words", "section[aria-label='Words for right now']", "listen", "Today's line. A new one arrives every morning."),
-          b("next", APP_BOTTOM, "listen", "Want someone to talk to? Talk has free lines and words you can borrow.", { room: "reach", label: "Go to Talk" }),
+          b("hard", "#me-hard", "care", t("For a hard moment: your plan, your hope box and a note from you.", "Mushkil waqt ke liye: aapka plan, aapka hope box aur aapka apna note.")),
+          b("grow", "#me-grow", "happy", t("For steadier days. Small things that add up.", "Thode aasan dinon ke liye. Chhoti cheezein jo milkar badi ho jaati hain.")),
+          b("notice", "#notice-title", "think", t("What your minutes show. Made only from your own taps.", "Aapke minute kya dikhate hain. Sirf aapke apne taps se bana.")),
+          b("pattern", "#pattern-title", "listen", t("Here's how your days have looked. Just noticing, no judging.", "Aapke din kaise dikhe, yeh yahan hai. Bas dekhna, koi faisla nahi.")),
+          b("words", "#me-words", "listen", t("Today's line. A new one arrives every morning.", "Aaj ki line. Har subah ek nayi aati hai.")),
+          b("next", APP_BOTTOM, "listen", t("Want someone to talk to? Talk has free lines and words you can borrow.", "Kisi se baat karni hai? “Baat karo” mein free helplines hain, aur kehne ke liye shabd bhi."), { room: "reach", label: t("Go to Talk", "Baat karo par jao") }),
         ],
-        lines: [l("hello", "This is Me. Everything you keep lives here."), l("calm", "Your safety plan is the first row. It works with no signal.")],
-        short: l("hello", "Everything you keep lives here. Your plan is the first row."),
+        lines: [l("hello", t("This is Me. Everything you keep lives here.", "Yeh “Mera” hai. Jo kuch aap rakho, yahin rehta hai.")), l("calm", t("Your safety plan is the first row. It works with no signal.", "Aapka safety plan pehli row mein hai. Bina network ke bhi khulta hai."))],
+        short: l("hello", t("Everything you keep lives here. Your plan is the first row.", "Jo kuch aap rakho, yahin rehta hai. Plan pehli row mein hai.")),
       };
     case "hope":
       return {
         id: "hope",
         beats: [
-          b("hero", "#hope-title", "happy", "This is where your hope lives. Yours, and nobody else's."),
-          b("rooms", "[aria-label='Hope sections']", "ooh", "Four little rooms: a path, good things, a hope box and a note."),
-          b("path", "#path-title", "think", "Small enough to actually happen. “Call my cousin” is perfect."),
-          b("three", "#three-title", "ooh", "Ooh, good things! One is plenty on a hard day."),
-          b("jar", "#jar-title", "happy", "Look at all these good things. They're yours to keep."),
-          b("box", "#box-title", "happy", "Your hope box. A hard day can open it."),
-          b("people", "#hope-people-title", "listen", "The people who matter. Even one name counts."),
-          b("ahead", "#hope-ahead-title", "ooh", "Things to look forward to. Small ones are the best ones."),
-          b("moments", "#hope-moments-title", "happy", "Good moments, kept like photos in a drawer."),
-          b("through", "#hope-through-title", "care", "Hard times you got through. Proof you can do hard things."),
-          b("sounds", "#hope-sounds-title", "ooh", "Songs that help. Ooh, I love this part."),
-          b("photos", "#photos-title", "happy", "Photos that help. They stay on this phone."),
-          b("letter", "#letter-title", "listen", "A note from a calmer you to a heavier day. It shows up when it's needed."),
-          b("next", APP_BOTTOM, "think", "Hope and a plan go well together. Shall we write yours?", { room: "plan", label: "Go to my plan" }),
+          b("hero", "#hope-title", "happy", t("This is where your hope lives. Yours, and nobody else's.", "Aapki ummeed yahan rehti hai. Aapki, aur kisi ki nahi.")),
+          b("rooms", "#hope-sections", "ooh", t("Four little rooms: a path, good things, a hope box and a note.", "Chaar chhote kamre: ek path, achhi baatein, ek hope box aur ek note.")),
+          b("path", "#path-title", "think", t("Small enough to actually happen. “Call my cousin” is perfect.", "Itna chhota ki sach mein ho jaaye. “Cousin ko call” ekdum sahi hai.")),
+          b("three", "#three-title", "ooh", t("Ooh, good things! One is plenty on a hard day.", "Ooh, achhi baatein! Mushkil din mein ek bhi bahut hai.")),
+          b("jar", "#jar-title", "happy", t("Look at all these good things. They're yours to keep.", "Dekho, kitni achhi baatein. Yeh sab aapki hain.")),
+          b("box", "#box-title", "happy", t("Your hope box. A hard day can open it.", "Aapka hope box. Mushkil din ke liye hi hai.")),
+          b("people", "#hope-people-title", "listen", t("The people who matter. Even one name counts.", "Log jo zaroori hain. Ek naam bhi bahut hai.")),
+          b("ahead", "#hope-ahead-title", "ooh", t("Things to look forward to. Small ones are the best ones.", "Jinka intezaar hai. Chhoti wali sabse achhi hoti hain.")),
+          b("moments", "#hope-moments-title", "happy", t("Good moments, kept like photos in a drawer.", "Achhe pal, jaise daraaz mein rakhi photos.")),
+          b("through", "#hope-through-title", "care", t("Hard times you got through. Proof you can do hard things.", "Mushkil waqt jo nikal gaya. Saboot ki mushkil cheezein bhi ho jaati hain.")),
+          b("sounds", "#hope-sounds-title", "ooh", t("Songs that help. Ooh, I love this part.", "Gaane jo achhe lagte hain. Ooh, yeh hissa mera favourite hai.")),
+          b("photos", "#photos-title", "happy", t("Photos that help. They stay on this phone.", "Photos jo sahara dein. Yeh isi phone par rehti hain.")),
+          b("letter", "#letter-title", "listen", t("A note from a calmer you to a heavier day. It shows up when it's needed.", "Shaant din ka ek note, bhaari din ke naam. Zaroorat par khud saamne aata hai.")),
+          b("next", APP_BOTTOM, "think", t("Hope and a plan go well together. Shall we write yours?", "Ummeed aur plan saath mein achhe lagte hain. Aapka likhein?"), { room: "plan", label: t("Go to my plan", "Mera plan kholo") }),
         ],
         lines: [
-          l("happy", "This is where your hope lives."),
-          l("ooh", "Keep good things, people and songs here. Each good thing lights a ray this week."),
+          l("happy", t("This is where your hope lives.", "Aapki ummeed yahan rehti hai.")),
+          l("ooh", t("Keep good things, people and songs here. Each good thing lights a ray this week.", "Achhi baatein, log aur gaane yahan rakho. Har achhi baat is hafte ek kiran roshan karti hai.")),
         ],
-        short: l("happy", "What's one good thing from today?"),
+        short: l("happy", t("What's one good thing from today?", "Aaj ki ek achhi baat kya hai?")),
       };
-    case "plan":
+    case "plan": {
+      const beats = [
+        b("daily-none", "#daily-none", "think", t("Your daily plan grows from a quick wellbeing check.", "Aapka daily plan ek quick wellbeing check se banta hai.")),
+        b("intro", "#plan-intro", "calm", t("Your safety plan. Write it on a calmer day, keep it for a harder one.", "Aapka safety plan. Shaant din par likho, mushkil din ke liye rakho.")),
+        b("warning", "#plan-warningSigns", "think", t("What tells you a hard time is coming? Noticing early helps.", "Kya batata hai ki mushkil waqt aa raha hai? Jaldi pehchaanna madad karta hai.")),
+        b("coping", "#plan-coping", "calm", t("Things you can do on your own that help, even a little.", "Khud se karne ki cheezein jo madad karein, thodi si hi sahi.")),
+        b("distract", "#plan-distractions", "happy", t("Places and people that take your mind somewhere else.", "Jagahein aur log jo mann ko kahin aur le jaayein.")),
+        b("safer", "#plan-safer", "care", t("Making things a bit safer for now. Only what feels doable.", "Abhi ke liye cheezon ko thoda safe banana. Bas utna jitna ho sake.")),
+        b("reason", "#plan-reason", "happy", t("What's most worth staying for. This one matters most.", "Jiske liye rukna sabse zaroori hai. Yeh sabse khaas hai.")),
+        b("reason-card", "#plan-reason-shown", "happy", t("Most worth staying for. Read it slowly.", "Yeh aapki sabse khaas wajah hai. Aaram se padho.")),
+        b("use", "#use-title", "calm", t("One step at a time. Every number here is one tap.", "Ek-ek kadam. Yahan har number bas ek tap hai.")),
+        b("lines", "#lines-title", "care", t("If it's still too much, these lines are free and a real person answers.", "Agar phir bhi bahut zyada lage, yeh lines free hain aur wahan asli log baat karte hain.")),
+        b("next", APP_BOTTOM, "listen", t("People belong in a plan too. Talk has words you can borrow.", "Plan mein log bhi hone chahiye. “Baat karo” mein kehne ke liye shabd bhi hain."), { room: "reach", label: t("Go to Talk", "Baat karo par jao") }),
+      ];
+      const ready = l("happy", t("Your plan is ready. Every number in it is one tap.", "Aapka plan taiyaar hai. Har number bas ek tap hai."));
       return s.written
-        ? {
-            id: "plan-ready",
-        beats: [
-          b("daily-none", "#daily-none", "think", "Your daily plan grows from a quick wellbeing check."),
-          b("intro", "#plan-intro", "calm", "Your safety plan. Write it on a calmer day, keep it for a harder one."),
-          b("warning", "#plan-warningSigns", "think", "What tells you a hard time is coming? Noticing early helps."),
-          b("coping", "#plan-coping", "calm", "Things you can do on your own that help, even a little."),
-          b("distract", "#plan-distractions", "happy", "Places and people that take your mind somewhere else."),
-          b("safer", "#plan-safer", "care", "Making things a bit safer for now. Only what feels doable."),
-          b("reason", "#plan-reason", "happy", "What's most worth staying for. This one matters most."),
-          b("reason-card", "section[aria-label='Most worth staying for']", "happy", "Most worth staying for. Read it slowly."),
-          b("use", "#use-title", "calm", "One step at a time. Every number here is one tap."),
-          b("lines", "#lines-title", "care", "If it's still too much, these lines are free and a real person answers."),
-          b("next", APP_BOTTOM, "listen", "People belong in a plan too. Talk has words you can borrow.", { room: "reach", label: "Go to Talk" }),
-        ],
-            lines: [l("happy", "Your plan is ready. Every number in it is one tap.")],
-            short: l("happy", "Your plan is ready. Every number in it is one tap."),
-          }
+        ? { id: "plan-ready", beats, lines: [ready], short: ready }
         : {
             id: "plan",
-        beats: [
-          b("daily-none", "#daily-none", "think", "Your daily plan grows from a quick wellbeing check."),
-          b("intro", "#plan-intro", "calm", "Your safety plan. Write it on a calmer day, keep it for a harder one."),
-          b("warning", "#plan-warningSigns", "think", "What tells you a hard time is coming? Noticing early helps."),
-          b("coping", "#plan-coping", "calm", "Things you can do on your own that help, even a little."),
-          b("distract", "#plan-distractions", "happy", "Places and people that take your mind somewhere else."),
-          b("safer", "#plan-safer", "care", "Making things a bit safer for now. Only what feels doable."),
-          b("reason", "#plan-reason", "happy", "What's most worth staying for. This one matters most."),
-          b("reason-card", "section[aria-label='Most worth staying for']", "happy", "Most worth staying for. Read it slowly."),
-          b("use", "#use-title", "calm", "One step at a time. Every number here is one tap."),
-          b("lines", "#lines-title", "care", "If it's still too much, these lines are free and a real person answers."),
-          b("next", APP_BOTTOM, "listen", "People belong in a plan too. Talk has words you can borrow.", { room: "reach", label: "Go to Talk" }),
-        ],
+            beats,
             lines: [
-              l("think", "A plan written on a calmer day helps on a harder one."),
-              l("calm", "A few lines is enough. You can change it any time."),
+              l("think", t("A plan written on a calmer day helps on a harder one.", "Shaant din par likha plan mushkil din mein kaam aata hai.")),
+              l("calm", t("A few lines is enough. You can change it any time.", "Kuch lines hi kaafi hain. Jab chaho badlo.")),
             ],
-            short: l("think", "Five minutes, a few lines. Future you will be glad."),
+            short: l("think", t("Five minutes, a few lines. Future you will be glad.", "Paanch minute, kuch lines. Baad mein achha lagega.")),
           };
+    }
     case "reach":
       return {
         id: "reach",
         beats: [
-          b("lines", "#lines-title", "care", "Free, and they answer any time. Calling is a brave thing to do."),
-          b("ronak", "#ronak-title", "ooh", "Ooh, Ronak! I live there too. It's a closer look at how you've been."),
-          b("msg", "#msg-title", "listen", "Not sure what to say? Borrow one of these and send it."),
-          b("care", "#care-title", "think", "Your care team. Someone you trust, and you choose what they see."),
-          b("next", APP_BOTTOM, "happy", "After reaching out, keep one good thing from today?", { room: "hope", view: "good", label: "Keep a good thing" }),
+          b("lines", "#lines-title", "care", t("Free, and real people answer. Calling is a brave thing to do.", "Free, aur wahan asli log baat karte hain. Call karna himmat ka kaam hai.")),
+          b("ronak", "#ronak-title", "ooh", t("Ooh, Ronak! I live there too. It's a closer look at how you've been.", "Ooh, Ronak! Mera wahan bhi ghar hai. Wahan aapke dinon ko thoda kareeb se dekhte hain.")),
+          b("msg", "#msg-title", "listen", t("Not sure what to say? Borrow one of these and send it.", "Kya kahein, samajh nahi aa raha? Inme se ek lo aur bhej do.")),
+          b("care", "#care-title", "think", t("Your care team. Someone you trust, and you choose what they see.", "Aapki care team. Jin par bharosa ho, aur unhe kya dikhe, yeh aap chuno.")),
+          b("next", APP_BOTTOM, "happy", t("After reaching out, keep one good thing from today?", "Baat karne ke baad, aaj ki ek achhi baat rakh lein?"), { room: "hope", view: "good", label: t("Keep a good thing", "Ek achhi baat rakho") }),
         ],
         lines: [
-          l("listen", "Reaching out is brave, and it's allowed."),
-          l("happy", "These lines are free and answer any time. There are words you can borrow, too."),
+          l("listen", t("Reaching out is brave, and it's allowed.", "Kisi se baat karna himmat hai, aur bilkul theek hai.")),
+          l("happy", t("These lines are free, and real people answer. There are words you can borrow, too.", "Yeh lines free hain, aur wahan asli log hain. Kehne ke liye shabd bhi yahan hain.")),
         ],
-        short: l("listen", "Who could you send a message to today?"),
+        short: l("listen", t("Who could you send a message to today?", "Aaj kisko message bheja ja sakta hai?")),
       };
     case "results":
       return {
         id: "results",
-        lines: [l("ooh", "Ooh, here's your snapshot."), l("think", "Start with just one change. The easiest one counts.")],
-        short: l("think", "Start with just one change. The easiest one counts."),
+        lines: [l("ooh", t("Ooh, here's your snapshot.", "Ooh, yeh raha aapka snapshot.")), l("think", t("Start with just one change. The easiest one counts.", "Bas ek badlaav se shuru karo. Sabse aasan wala bhi gina jaata hai."))],
+        short: l("think", t("Start with just one change. The easiest one counts.", "Bas ek badlaav se shuru karo. Sabse aasan wala bhi gina jaata hai.")),
       };
     case "page":
       return page(s.path);
@@ -349,7 +347,7 @@ function page(path: string): OohScript {
 /* What Ooh says about a heading on a site page, found by what the heading
    is about. Checked in order; the first match wins. */
 const HEADING_LINES: [RegExp, OohMood, string][] = [
-  [/not safe|alert|crisis/i, "care", "Nobody is alerted. If you're in danger, call a line yourself, any time."],
+  [/not safe|alert|crisis/i, "care", "Nobody is alerted. If you're in danger, call a line or your local emergency number yourself."],
   [/professional|\bgp\b|doctor|right call/i, "care", "Talking to a professional is a strong step, not a last resort."],
   [/helpline|directories|worldwide/i, "care", "Every line here is free. Save one number, just in case."],
   [/evidence|research|stud/i, "think", "This part is what the studies found. The honest version."],
@@ -393,19 +391,19 @@ export function pageHeadingLine(heading: string, index: number): OohLine {
 }
 
 /** Every script the app can show, for the tests. */
-export function allScripts(): OohScript[] {
+export function allScripts(lang: Lang = "en"): OohScript[] {
   const levels: (CareLevel | null)[] = [null, "steady", "low", "heavy", "thoughts", "urgent"];
   const out: OohScript[] = [];
-  for (const level of levels) for (const returning of [false, true]) out.push(oohScript({ kind: "here", level, returning, hour: 23 }), oohScript({ kind: "here", level, returning, hour: 10 }));
+  for (const level of levels) for (const returning of [false, true]) out.push(oohScript({ kind: "here", level, returning, hour: 23 }, lang), oohScript({ kind: "here", level, returning, hour: 10 }, lang));
   out.push(
-    oohScript({ kind: "watch" }),
-    oohScript({ kind: "me" }),
-    oohScript({ kind: "hope" }),
-    oohScript({ kind: "plan", written: false }),
-    oohScript({ kind: "plan", written: true }),
-    oohScript({ kind: "reach" }),
-    oohScript({ kind: "results" }),
+    oohScript({ kind: "watch" }, lang),
+    oohScript({ kind: "me" }, lang),
+    oohScript({ kind: "hope" }, lang),
+    oohScript({ kind: "plan", written: false }, lang),
+    oohScript({ kind: "plan", written: true }, lang),
+    oohScript({ kind: "reach" }, lang),
+    oohScript({ kind: "results" }, lang),
   );
-  for (const p of ["/guides/", "/guides/sleep/", "/resources/", "/about/", "/privacy/", "/terms/", "/nope/"]) out.push(oohScript({ kind: "page", path: p }));
+  for (const p of ["/guides/", "/guides/sleep/", "/resources/", "/about/", "/privacy/", "/terms/", "/nope/"]) out.push(oohScript({ kind: "page", path: p }, lang));
   return out;
 }

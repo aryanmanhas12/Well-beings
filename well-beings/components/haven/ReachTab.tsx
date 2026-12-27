@@ -6,10 +6,12 @@ import { GLOBAL_LINKS, HELPLINES } from "@/lib/helplines";
 import type { HelplineRegion, Region } from "@/lib/types";
 import { buildCareSummary, careSummaryText } from "@/lib/care";
 import { planIsWritten, type CareRole, type CareTeam } from "@/lib/haven";
-import { REACH_OUT_MESSAGES, WHY } from "@/lib/havenContent";
 import { ronakLink } from "@/lib/bridge";
 import { COMPANION_NAME } from "@/lib/site";
+import { lineNote } from "@/lib/words/safety";
+import { TALK } from "@/lib/words/talk";
 import { HelplineList } from "../HelplineList";
+import { useEnglishTag, useLang, useWords } from "../lang";
 import { GoTo, Why } from "./shared";
 
 /**
@@ -47,19 +49,21 @@ export function ReachTab({
   }, [view]);
 
   const regionKey = (haven.state.region ?? "in") as Region;
+  const lang = useLang();
+  const w = useWords(TALK);
 
   return (
     <div className="haven-stack">
-      <h1 style={{ fontSize: 28, margin: "6px 0 0" }}>Talk</h1>
+      <h1 style={{ fontSize: 28, margin: "6px 0 0" }}>{w.room}</h1>
       <p className="panel-lede" style={{ marginTop: -8 }}>
-        You don&apos;t have to explain yourself to anyone here. These are people who want to hear from you.
+        {w.lede}
       </p>
 
       <section className="panel panel-pink" id="reach-lines" aria-labelledby="lines-title">
-        <h2 id="lines-title">Talk to someone now</h2>
-        <p className="panel-lede">Free, confidential, and there for any level of not okay.</p>
+        <h2 id="lines-title">{w.linesTitle}</h2>
+        <p className="panel-lede">{w.linesLede}</p>
         <label htmlFor="region" className="field-label" style={{ marginTop: 0 }}>
-          Where you are
+          {w.where}
         </label>
         <select
           id="region"
@@ -70,20 +74,20 @@ export function ReachTab({
         >
           {(Object.keys(HELPLINES) as Region[]).map((r) => (
             <option key={r} value={r}>
-              {HELPLINES[r].label}
+              {lineNote(HELPLINES[r].label, lang)}
             </option>
           ))}
         </select>
-        <HelplineList lines={region.lines} />
+        <HelplineList lines={region.lines} lang={lang} />
         <details className="why" style={{ marginTop: 14 }}>
-          <summary>More places to find help</summary>
+          <summary>{w.more}</summary>
           <ul style={{ paddingLeft: 18, margin: "8px 0 0" }}>
             {[...region.links, ...GLOBAL_LINKS].map((l) => (
               <li key={l.url} style={{ marginBottom: 6 }}>
                 <a href={l.url} target="_blank" rel="noopener noreferrer">
                   {l.name}
                 </a>
-                . {l.note}
+                . {lineNote(l.note, lang)}
               </li>
             ))}
           </ul>
@@ -95,27 +99,27 @@ export function ReachTab({
       <CareTeamPanel haven={haven} />
 
       <section className="panel" aria-labelledby="ronak-title">
-        <h2 id="ronak-title">A proper check, when you want one</h2>
-        <p className="panel-lede">
-          {COMPANION_NAME} runs the questionnaires doctors use for mood and anxiety, privately on your phone, in six
-          languages, and tells you what a score means and what to do next. It&apos;s a separate app; nothing you
-          wrote here goes with you.
-        </p>
+        <h2 id="ronak-title">{w.ronakTitle}</h2>
+        <p className="panel-lede">{w.ronakBody(COMPANION_NAME)}</p>
         <a className="btn btn-soft" href={ronakLink()} target="_blank" rel="noopener noreferrer">
-          Open {COMPANION_NAME}
+          {w.ronakOpen(COMPANION_NAME)}
         </a>
       </section>
 
       <button type="button" className="btn btn-quiet" style={{ alignSelf: "start" }} onClick={() => goTo("plan", "use")}>
-        {planIsWritten(haven.state.plan) ? "Open my safety plan" : "Make a safety plan"}
+        {planIsWritten(haven.state.plan) ? w.planOpen : w.planMake}
       </button>
     </div>
   );
 }
 
 function MessageSomeone({ onSent }: { onSent: () => void }) {
-  const [msg, setMsg] = useState(REACH_OUT_MESSAGES[0]);
-  const [note, setNote] = useState("");
+  const w = useWords(TALK);
+  /* What they wrote, or the first idea. Kept apart so that changing the
+     language changes an untouched message and never a written one. */
+  const [own, setOwn] = useState<string | null>(null);
+  const msg = own ?? w.msgs[0];
+  const [note, setNote] = useState(false);
 
   async function share() {
     try {
@@ -125,7 +129,7 @@ function MessageSomeone({ onSent }: { onSent: () => void }) {
         return;
       }
       await navigator.clipboard.writeText(msg);
-      setNote("Copied. Paste it into any chat.");
+      setNote(true);
       onSent();
     } catch {
       // Dismissed. Nothing to say about it.
@@ -134,52 +138,49 @@ function MessageSomeone({ onSent }: { onSent: () => void }) {
 
   return (
     <section className="panel panel-lilac" id="reach-message" aria-labelledby="msg-title">
-      <h2 id="msg-title">Message someone you know</h2>
-      <p className="panel-lede">The first sentence is the hardest part, so here are some to borrow. Edit freely.</p>
-      <div className="choices" role="group" aria-label="Message ideas">
-        {REACH_OUT_MESSAGES.map((m, i) => (
-          <button key={i} type="button" className="choice" aria-pressed={msg === m} onClick={() => setMsg(m)} style={{ fontSize: 14.5 }}>
+      <h2 id="msg-title">{w.msgTitle}</h2>
+      <p className="panel-lede">{w.msgLede}</p>
+      <div className="choices" role="group" aria-label={w.msgIdeas}>
+        {w.msgs.map((m, i) => (
+          <button key={i} type="button" className="choice" aria-pressed={msg === m} onClick={() => setOwn(m)} style={{ fontSize: 14.5 }}>
             {m}
           </button>
         ))}
       </div>
       <label htmlFor="msg" className="sr-only">
-        Your message
+        {w.msgLabel}
       </label>
-      <textarea id="msg" name="message" autoComplete="off" className="textarea" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={500} style={{ marginTop: 8 }} />
+      <textarea id="msg" name="message" autoComplete="off" className="textarea" value={msg} onChange={(e) => setOwn(e.target.value)} maxLength={500} style={{ marginTop: 8 }} />
       <div className="btn-row" style={{ marginTop: 8 }}>
         <button type="button" className="btn btn-sun" onClick={share}>
-          Send it
+          {w.send}
         </button>
         <a className="btn btn-soft" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" onClick={onSent}>
-          WhatsApp
+          {w.whatsapp}
         </a>
         <a className="btn btn-quiet" href={`sms:?&body=${encodeURIComponent(msg)}`} onClick={onSent}>
-          Text message
+          {w.sms}
         </a>
       </div>
       <p className="saved-note" role="status">
-        {note}
+        {note ? w.copied : ""}
       </p>
-      <Why>{WHY.reach}</Why>
+      <Why part="reach" />
     </section>
   );
 }
 
-const ROLES: { v: CareRole; label: string; theirs: string }[] = [
-  { v: "therapist", label: "My therapist or counsellor", theirs: "your therapist or counsellor" },
-  { v: "doctor", label: "My doctor or psychiatrist", theirs: "your doctor or psychiatrist" },
-  { v: "trusted", label: "Someone I trust", theirs: "someone you trust" },
-];
+const ROLES: CareRole[] = ["therapist", "doctor", "trusted"];
 
 function CareTeamPanel({ haven }: { haven: Haven }) {
   const care = haven.state.care;
   const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState(false);
+  const w = useWords(TALK);
 
   return (
     <section className="panel" id="reach-care" aria-labelledby="care-title">
-      <h2 id="care-title">Your care team</h2>
+      <h2 id="care-title">{w.careTitle}</h2>
       {!care || editing ? (
         <CareForm
           initial={care}
@@ -192,18 +193,21 @@ function CareTeamPanel({ haven }: { haven: Haven }) {
       ) : (
         <>
           <p className="panel-lede">
-            {care.name}, {ROLES.find((r) => r.v === care.role)?.theirs}. Agreed on{" "}
-            {new Date(care.agreedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}.
+            {w.careWith(
+              care.name,
+              w.roles[care.role]?.theirs ?? w.roles.trusted.theirs,
+              new Date(care.agreedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
+            )}
           </p>
           <div className="btn-row">
             <button type="button" className="btn btn-sun" onClick={() => setPreview((p) => !p)} aria-expanded={preview}>
-              {preview ? "Hide the summary" : `Send ${care.name} my summary`}
+              {preview ? w.careHide : w.careSend(care.name)}
             </button>
             <button type="button" className="btn btn-quiet" onClick={() => setEditing(true)} style={{ minWidth: 44, paddingInline: 10 }}>
-              Edit
+              {w.edit}
             </button>
             <button type="button" className="btn btn-quiet" onClick={() => haven.setCare(null)}>
-              Remove
+              {w.remove}
             </button>
           </div>
           {/* The whole row is the switch, so the target is the sentence and
@@ -218,15 +222,13 @@ function CareTeamPanel({ haven }: { haven: Haven }) {
             <span className="switch" data-on={care.nudge} aria-hidden="true">
               <span className="switch-knob" />
             </span>
-            <span>Offer to send it when things have been heavy for a while</span>
+            <span>{w.nudge}</span>
           </button>
           {preview && <SummarySender haven={haven} care={care} />}
         </>
       )}
       <p className="why" style={{ marginTop: 14 }}>
-        Ronak is working toward connecting people with mental-health professionals directly. If that arrives,
-        it will ask you here first and say exactly what it would share. Until then, and always, nothing leaves this
-        phone unless you send it.
+        {w.careNote}
       </p>
     </section>
   );
@@ -238,6 +240,7 @@ function CareForm({ initial, onSave, onCancel }: { initial: CareTeam | null; onS
   const [phone, setPhone] = useState(initial?.phone ?? "");
   const [email, setEmail] = useState(initial?.email ?? "");
   const [agree, setAgree] = useState(!!initial);
+  const w = useWords(TALK);
 
   return (
     <form
@@ -254,47 +257,41 @@ function CareForm({ initial, onSave, onCancel }: { initial: CareTeam | null; onS
         });
       }}
     >
-      <p className="panel-lede">
-        If you see a counsellor or a doctor, or have someone you trust, you can add them here. Then, whenever you
-        choose, the app writes a short summary of your check-ins for you to send them: how the days have been, how
-        the future&apos;s looked, and whether you&apos;ve had thoughts of suicide. You see every word first.
-      </p>
+      <p className="panel-lede">{w.formLede}</p>
       <label className="field-label" htmlFor="care-name">
-        Their name
+        {w.formName}
       </label>
       <input name="care-name" id="care-name" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="off" required />
       <label className="field-label" htmlFor="care-role">
-        Who they are
+        {w.formRole}
       </label>
       <select id="care-role" className="input" value={role} onChange={(e) => setRole(e.target.value as CareRole)}>
         {ROLES.map((r) => (
-          <option key={r.v} value={r.v}>
-            {r.label}
+          <option key={r} value={r}>
+            {w.roles[r].mine}
           </option>
         ))}
       </select>
       <label className="field-label" htmlFor="care-phone">
-        Phone, for a text <span style={{ fontWeight: 400, color: "var(--color-neutral-600)" }}>(optional)</span>
+        {w.formPhone} <span style={{ fontWeight: 400, color: "var(--color-neutral-600)" }}>{w.optional}</span>
       </label>
       <input name="care-phone" id="care-phone" className="input" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} autoComplete="off" />
       <label className="field-label" htmlFor="care-email">
-        Email <span style={{ fontWeight: 400, color: "var(--color-neutral-600)" }}>(optional)</span>
+        {w.formEmail} <span style={{ fontWeight: 400, color: "var(--color-neutral-600)" }}>{w.optional}</span>
       </label>
       <input name="care-email" id="care-email" className="input" type="email" spellCheck={false} inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={120} autoComplete="off" />
 
       <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 14, fontSize: 14 }}>
         <input name="care-agree" type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ marginTop: 4, width: 18, height: 18, flex: "none" }} />
-        <span>
-          I understand the app never sends anything by itself. It prepares a summary, and I decide whether to send it.
-        </span>
+        <span>{w.agree}</span>
       </label>
       <div className="btn-row" style={{ marginTop: 12 }}>
         <button type="submit" className="btn btn-sun" disabled={!name.trim() || !agree}>
-          Save
+          {w.save}
         </button>
         {onCancel && (
           <button type="button" className="btn btn-quiet" onClick={onCancel}>
-            Cancel
+            {w.cancel}
           </button>
         )}
       </div>
@@ -304,7 +301,9 @@ function CareForm({ initial, onSave, onCancel }: { initial: CareTeam | null; onS
 
 function SummarySender({ haven, care }: { haven: Haven; care: CareTeam }) {
   const [note, setNote] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<"sent" | "copiedSummary" | "savedFile" | null>(null);
+  const w = useWords(TALK);
+  const english = useEnglishTag();
   const input = useMemo(
     () => ({
       arrivals: haven.state.arrivals,
@@ -322,12 +321,12 @@ function SummarySender({ haven, care }: { haven: Haven; care: CareTeam }) {
     try {
       if (navigator.share) {
         await navigator.share({ title: subject, text });
-        setStatus("Sent from your share sheet.");
+        setStatus("sent");
         haven.markStep("reach");
         return;
       }
       await navigator.clipboard.writeText(text);
-      setStatus("Copied. Paste it into a message to them.");
+      setStatus("copiedSummary");
       haven.markStep("reach");
     } catch {
       // Dismissed.
@@ -344,18 +343,19 @@ function SummarySender({ haven, care }: { haven: Haven; care: CareTeam }) {
     a.download = "wellbeings-care-summary.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatus("Saved to your downloads.");
+    setStatus("savedFile");
   }
 
   return (
     <div style={{ marginTop: 14 }}>
       <label className="field-label" htmlFor="care-note">
-        Anything you want to add? <span style={{ fontWeight: 400, color: "var(--color-neutral-600)" }}>(optional)</span>
+        {w.noteLabel} <span style={{ fontWeight: 400, color: "var(--color-neutral-600)" }}>{w.optional}</span>
       </label>
-      <textarea id="care-note" name="care-note" autoComplete="off" className="textarea" value={note} onChange={(e) => setNote(e.target.value)} maxLength={600} placeholder="e.g. Exams start next week and I’m not sleeping…" />
+      <textarea id="care-note" name="care-note" autoComplete="off" className="textarea" value={note} onChange={(e) => setNote(e.target.value)} maxLength={600} placeholder={w.noteExample} />
       <p className="eyebrow" style={{ marginTop: 12 }}>
-        Exactly what {care.name} will see
+        {w.exactly(care.name)}
       </p>
+      {w.inEnglish && <p className="field-hint">{w.inEnglish}</p>}
       <pre
         style={{
           whiteSpace: "pre-wrap",
@@ -369,17 +369,18 @@ function SummarySender({ haven, care }: { haven: Haven; care: CareTeam }) {
           overflowY: "auto",
         }}
         tabIndex={0}
-        aria-label="Summary preview"
+        lang={english}
+        aria-label={w.preview}
       >
         {text}
       </pre>
       <div className="btn-row" style={{ marginTop: 10 }}>
         <button type="button" className="btn btn-sun" onClick={share}>
-          Send
+          {w.sendNow}
         </button>
         {care.phone && (
           <a className="btn btn-soft" href={`sms:${care.phone.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(text)}`} onClick={() => haven.markStep("reach")}>
-            Text {care.name}
+            {w.text(care.name)}
           </a>
         )}
         {care.email && (
@@ -388,15 +389,15 @@ function SummarySender({ haven, care }: { haven: Haven; care: CareTeam }) {
             href={`mailto:${encodeURIComponent(care.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`}
             onClick={() => haven.markStep("reach")}
           >
-            Email {care.name}
+            {w.email(care.name)}
           </a>
         )}
         <button type="button" className="btn btn-quiet" onClick={saveFile}>
-          Save as a file
+          {w.saveFile}
         </button>
       </div>
       <p className="saved-note" role="status">
-        {status}
+        {status ? w[status] : ""}
       </p>
     </div>
   );

@@ -1,16 +1,20 @@
 /**
- * A deliberately small translation layer.
+ * The app's language, and the words that belong to no one room: the header,
+ * the Help dialog, the crisis card in the wellbeing check, the footer.
  *
- * The honest scope: the surfaces someone in distress reaches for — the
- * landing page, the header, the crisis dialog, the crisis card in chat, and
- * the support tab — are fully translated. The 60-question check-in is not,
- * because a half-translated screener is worse than an English one: the PHQ-9
- * and GAD-7 wordings are validated instruments, and paraphrasing them in
- * another language quietly invalidates the scores they produce.
+ * Each room's own words live in lib/words (see core.ts there), Home's in
+ * lib/homeWords.ts, the minute's and the five cards' in lib/minute.ts and
+ * lib/reel.ts.
  *
- * So `checkinEnglishOnly` exists and is shown, rather than letting someone
- * switch to Hindi and discover the mismatch three questions in. The companion
- * Ronak ships properly localised instruments; we link to it.
+ * WHAT IS NOT TRANSLATED, AND SAYS SO
+ *
+ * The wellbeing check's questions stay in English, because a half-translated
+ * screener is worse than an English one: the PHQ-9 and GAD-7 wordings are
+ * validated instruments, and paraphrasing them quietly invalidates the
+ * scores they produce. `screenerItemsEnglish` is shown there, rather than
+ * letting someone discover the mismatch three questions in. Ronak has
+ * properly translated ones; we link to it. The daily plan the check builds
+ * is English too, and `appContentEnglish` says that.
  *
  * Adding a language is a data change: extend `Lang`, add one object to
  * `STRINGS`, and the type checker names every string still missing.
@@ -19,11 +23,10 @@
 export type Lang = "en" | "hinglish" | "hi";
 
 /* Hinglish (Hindi in Roman letters, the way it is typed on a phone) was
-   added in November 2026 at the owner's request, for the minute and the
-   reel: naming a feeling works mainly in a person's own language (Vives et
-   al. 2021), and for a great many people here that language is this mix,
-   not either of its halves. It sits between the two so the switcher reads
-   English, Hinglish, हिन्दी. */
+   added in November 2026 at the owner's request: naming a feeling works
+   mainly in a person's own language (Vives et al. 2021), and for a great
+   many people here that language is this mix, not either of its halves. It
+   sits between the two so the switcher reads English, Hinglish, हिन्दी. */
 export const LANGS: { value: Lang; label: string; native: string }[] = [
   { value: "en", label: "English", native: "English" },
   { value: "hinglish", label: "Hinglish", native: "Hinglish" },
@@ -38,54 +41,19 @@ export interface Strings {
   footerDisclaimer: string;
   footerPrivacy: string;
 
-  /* landing */
-  heroKicker: string;
-  heroPrompt: string;
-  agree: string;
-  disagree: string;
-  showSource: string;
-  hideSource: string;
-  startCheckin: string;
-  previewProfile: string;
-  statementNext: string;
-  statementPrev: string;
-  pauseDeck: string;
-  playDeck: string;
-  heroLead: string;
-
-  /* landing feature blurbs */
-  featPrivateTitle: string;
-  featPrivateBody: string;
-  featAdaptiveTitle: string;
-  featAdaptiveBody: string;
-  featEvidenceTitle: string;
-  featEvidenceBody: string;
-  notMedical: string;
-
-  /* landing pull-figures */
-  researchKicker: string;
-  howItBehaves: string;
-  statSleepBody: string;
-  statPlanBody: string;
-
   /* help */
   helpTitle: string;
   helpSub: string;
   helpClose: string;
-  helpElsewhere: string;
   emergencyNote: string;
   moreResources: string;
-  hoursLabel: string;
-  callAction: string;
-  textAction: string;
-  visitAction: string;
 
-  /* crisis */
+  /* the crisis card in the wellbeing check */
   crisisTitle: string;
   crisisBody: string;
   crisisFooter: string;
 
-  /* tabs */
+  /* the daily plan's tabs, looked up by key in AppScreen */
   tabToday: string;
   tabJournal: string;
   tabPlan: string;
@@ -101,7 +69,7 @@ export interface Strings {
   buildSystem: string;
   whichScreener: string;
 
-  /* check-in chrome */
+  /* around the check's questions */
   changeLastAnswer: string;
   whyAsked: string;
   hideWhy: string;
@@ -123,55 +91,18 @@ const en: Strings = {
     "Arun is a self-guidance prototype. Not a medical device; screeners signal, they don’t diagnose.",
   footerPrivacy: "All data stays on this device.",
 
-  heroKicker: "Evidence-based · built on 15+ peer-reviewed studies",
-  heroPrompt: "Do you agree with the statement?",
-  agree: "Yes",
-  disagree: "No",
-  showSource: "Where’s this from?",
-  hideSource: "Hide the source",
-  startCheckin: "Start the check-in · ~5 min",
-  previewProfile: "Preview a sample profile",
-  statementNext: "Next statement",
-  statementPrev: "Previous statement",
-  pauseDeck: "Pause",
-  playDeck: "Play",
-  heroLead:
-    "A 5-minute check-in about your sleep, mood, stress and goals, using the same short screeners clinicians use, then a personalised daily system designed to raise output and keep you clear of burnout.",
-
-  featPrivateTitle: "Private by design",
-  featPrivateBody:
-    "Everything stays in your browser. Nothing is uploaded, shared or sold. Delete it anytime.",
-  featAdaptiveTitle: "Adaptive, not exhausting",
-  featAdaptiveBody:
-    "Short screeners first; deeper questions only if something flags. That is the approach validated in JAMA.",
-  featEvidenceTitle: "Research-backed only",
-  featEvidenceBody:
-    "Every practice cites its meta-analysis or trial, and says so when evidence is young.",
-  notMedical:
-    "Arun is a self-guidance tool, not a medical device. Its screeners signal. They don’t diagnose.",
-
-  researchKicker: "From the research inside",
-  howItBehaves: "How this one behaves",
-  statSleepBody:
-    "the sleep length linked to the sharpest thinking and steadiest mood in later life. Both shorter and longer sleep tracked with worse outcomes, in a UK Biobank cohort of 498,277 adults aged 38 to 73 (Li et al., 2022, Nature Aging).",
-  statPlanBody:
-    "moderate to large improvement on depression, anxiety and psychological distress, all compared with usual care. An umbrella review pooling multiple systematic reviews found physical activity helped across every one, with the biggest gains in people managing depression (Singh et al., 2023, British Journal of Sports Medicine).",
-
   helpTitle: "Help, right now",
-  helpSub: "Free, confidential, 24/7, for any level of “not okay”.",
+  /* This said "24/7" over every line, and iCALL closes at 8pm. Now each of
+     India's lines prints its hours, and the rule covers the rest. */
+  helpSub: "Free and confidential, for any level of “not okay”. Open day and night, unless a line shows its hours.",
   helpClose: "Close",
-  helpElsewhere: "Somewhere else in the world?",
   emergencyNote: "In immediate danger → your local emergency number.",
   moreResources: "More places to look",
-  hoursLabel: "Open",
-  callAction: "Call",
-  textAction: "Text",
-  visitAction: "Visit",
 
   crisisTitle: "You matter, and support exists right now.",
   crisisBody:
     "Thanks for being honest. That answer isn’t stored anywhere but this device, and it deserves a human rather than an app. If these thoughts get heavy, please reach out:",
-  crisisFooter: "Free · confidential · 24/7. If you’re in immediate danger, call your local emergency number.",
+  crisisFooter: "Free · confidential. If you’re in immediate danger, call your local emergency number.",
 
   tabToday: "Today",
   tabJournal: "Journal",
@@ -196,71 +127,75 @@ const en: Strings = {
   partOf: (n, total) => `part ${n} of ${total}`,
 
   checkinEnglishOnly:
-    "The check-in itself stays in English: PHQ-9 and GAD-7 are validated word-for-word, and a loose translation would quietly break the scores. For properly localised instruments, use the Ronak.",
+    "The wellbeing check itself stays in English: PHQ-9 and GAD-7 are validated word for word, and a loose translation would quietly break the scores. For properly translated ones, use Ronak.",
   screenerItemsEnglish:
     "The buttons and headings around the questions follow your language. The screener questions themselves stay in English, because they're validated word-for-word.",
-  appContentEnglish:
-    "Navigation and your read-out are in Hindi. The daily plan text inside these tabs is still English, and it's being translated properly rather than machine-translated, which the research says is the difference between people staying and leaving.",
+  appContentEnglish: "Your daily plan is written in English for now.",
+};
+
+const hinglish: Strings = {
+  brandTag: "Isi device par · kuch bahar nahi jaata",
+  helpNow: "Abhi help",
+  language: "Bhasha",
+  footerDisclaimer: "Arun ek self-help prototype hai. Medical device nahi hai; iske sawaal ishaara dete hain, diagnosis nahi.",
+  footerPrivacy: "Saara data isi device par rehta hai.",
+
+  helpTitle: "Help, abhi",
+  helpSub: "Free aur confidential. Thoda sa bhi “theek nahi” lage, tab bhi. Din-raat khuli hain, jab tak line ke saath uska samay na likha ho.",
+  helpClose: "Band karo",
+  emergencyNote: "Turant khatra ho → apne desh ke emergency number par call karo.",
+  moreResources: "Madad dhoondhne ki aur jagahein",
+
+  crisisTitle: "Aap zaroori ho, aur madad abhi maujood hai.",
+  crisisBody:
+    "Sach batane ke liye shukriya. Woh jawab isi device par rehta hai, aur uske liye app nahi, ek insaan chahiye. Agar yeh khayal bhaari hone lagein, toh please inse baat karo:",
+  crisisFooter: "Free · confidential. Turant khatra ho, toh apne desh ke emergency number par call karo.",
+
+  tabToday: "Aaj",
+  tabJournal: "Journal",
+  tabPlan: "Mera plan",
+  tabBurnout: "Burnout radar",
+  tabLibrary: "Research",
+  tabHelp: "Help aur privacy",
+
+  resultsKicker: "Aapka result",
+  resultsTitle: "Yeh raha aapka result",
+  resultsTitleNamed: (name) => `${name}, yeh raha aapka result`,
+  resultsLead: "Score ishaare hain, diagnosis nahi. Yahan hai ki kis par dhyaan chahiye, kis par nahi, aur aapka plan kis par tikega.",
+  buildSystem: "Mera plan banao →",
+  whichScreener: "Kaun sa test?",
+
+  changeLastAnswer: "← Pichhla jawab badlo",
+  whyAsked: "Yeh sawaal kyun?",
+  hideWhy: "Chhupao",
+  typeHere: "Yahan likho… (ya chhodne ke liye bas bhej do)",
+  send: "Bhejo",
+  partOf: (n, total) => `hissa ${n} / ${total}`,
+
+  checkinEnglishOnly:
+    "Wellbeing check ke sawaal English mein hi rehte hain: PHQ-9 aur GAD-7 shabd-dar-shabd jaanche hue hain, aur dheela translation unke score bigaad deta hai. Theek se translate kiye hue sawaalon ke liye Ronak kholo.",
+  screenerItemsEnglish:
+    "Sawaalon ke aas-paas ke button aur heading aapki bhasha mein hain. Sawaal khud English mein rehte hain, kyunki woh shabd-dar-shabd jaanche hue hain.",
+  appContentEnglish: "Aapka daily plan abhi English mein hai.",
 };
 
 const hi: Strings = {
   brandTag: "इसी डिवाइस पर · कुछ भी बाहर नहीं भेजा जाता",
   helpNow: "अभी मदद",
   language: "भाषा",
-  footerDisclaimer:
-    "वेल-बीइंग्स एक स्व-मार्गदर्शन प्रोटोटाइप है। यह कोई चिकित्सा उपकरण नहीं है; स्क्रीनर संकेत देते हैं, निदान नहीं करते।",
+  footerDisclaimer: "अरुण एक स्व-मार्गदर्शन प्रोटोटाइप है। यह कोई चिकित्सा उपकरण नहीं है; इसके सवाल संकेत देते हैं, निदान नहीं करते।",
   footerPrivacy: "सारा डेटा इसी डिवाइस पर रहता है।",
 
-  heroKicker: "प्रमाण-आधारित · 15+ सहकर्मी-समीक्षित अध्ययनों पर आधारित",
-  heroPrompt: "क्या आप इस कथन से सहमत हैं?",
-  agree: "हाँ",
-  disagree: "नहीं",
-  showSource: "यह कहाँ से आया?",
-  hideSource: "स्रोत छिपाएँ",
-  startCheckin: "जाँच शुरू करें · ~5 मिनट",
-  previewProfile: "एक नमूना प्रोफ़ाइल देखें",
-  statementNext: "अगला कथन",
-  statementPrev: "पिछला कथन",
-  pauseDeck: "रोकें",
-  playDeck: "चलाएँ",
-  heroLead:
-    "आपकी नींद, मनोदशा, तनाव और लक्ष्यों पर 5 मिनट की जाँच, उन्हीं छोटे स्क्रीनरों से जो चिकित्सक इस्तेमाल करते हैं, और फिर एक निजी दैनिक व्यवस्था, जो आपका काम बढ़ाए और बर्नआउट से बचाए।",
-
-  featPrivateTitle: "निजता, बनावट से ही",
-  featPrivateBody:
-    "सब कुछ आपके ब्राउज़र में रहता है। कुछ भी अपलोड, साझा या बेचा नहीं जाता। जब चाहें मिटा दें।",
-  featAdaptiveTitle: "अनुकूल, थकाऊ नहीं",
-  featAdaptiveBody:
-    "पहले छोटे स्क्रीनर; गहरे सवाल तभी जब कुछ संकेत मिले। यही तरीका JAMA में प्रमाणित हुआ है।",
-  featEvidenceTitle: "केवल शोध-समर्थित",
-  featEvidenceBody:
-    "हर अभ्यास अपने मेटा-विश्लेषण या परीक्षण का हवाला देता है, और जहाँ प्रमाण नए हैं, वहाँ यह साफ़ कहता है।",
-  notMedical:
-    "वेल-बीइंग्स एक स्व-मार्गदर्शन साधन है, चिकित्सा उपकरण नहीं। इसके स्क्रीनर संकेत देते हैं, निदान नहीं करते।",
-
-  researchKicker: "इसमें शामिल शोध से",
-  howItBehaves: "यह ऐप कैसे काम करता है",
-  statSleepBody:
-    "वह नींद जो बाद की उम्र में सबसे तेज़ सोच और सबसे स्थिर मनोदशा से जुड़ी पाई गई। कम या ज़्यादा, दोनों तरह की नींद ख़राब नतीजों से जुड़ी थी। यूके बायोबैंक के 38 से 73 वर्ष के 498,277 वयस्कों के समूह में (Li et al., 2022, Nature Aging)।",
-  statPlanBody:
-    "अवसाद, चिंता और मानसिक तनाव तीनों पर मध्यम से बड़ा सुधार, हमेशा सामान्य देखभाल की तुलना में। कई व्यवस्थित समीक्षाओं को जोड़कर की गई एक व्यापक समीक्षा में शारीरिक गतिविधि ने तीनों में मदद की, सबसे ज़्यादा फ़ायदा अवसाद से जूझ रहे लोगों को हुआ (Singh et al., 2023, British Journal of Sports Medicine)।",
-
   helpTitle: "मदद, अभी",
-  helpSub: "नि:शुल्क, गोपनीय, चौबीसों घंटे, “ठीक नहीं लग रहा” के हर स्तर के लिए।",
+  helpSub: "मुफ़्त और गोपनीय। थोड़ा भी “ठीक नहीं” लगे, तब भी। दिन-रात खुली हैं, जब तक लाइन के साथ उसका समय न लिखा हो।",
   helpClose: "बंद करें",
-  helpElsewhere: "दुनिया में कहीं और हैं?",
-  emergencyNote: "तत्काल ख़तरे में हों → अपने स्थानीय आपातकालीन नंबर पर कॉल करें।",
-  moreResources: "और जगहें जहाँ देख सकते हैं",
-  hoursLabel: "खुला",
-  callAction: "कॉल",
-  textAction: "संदेश",
-  visitAction: "वेबसाइट",
+  emergencyNote: "तुरंत ख़तरा हो → अपने देश के आपातकालीन नंबर पर फ़ोन करें।",
+  moreResources: "मदद ढूँढने की और जगहें",
 
-  crisisTitle: "आप मायने रखते हैं, और मदद अभी मौजूद है।",
+  crisisTitle: "आपकी अहमियत है, और मदद अभी मौजूद है।",
   crisisBody:
-    "सच बताने के लिए धन्यवाद। वह उत्तर इस डिवाइस के अलावा कहीं संग्रहीत नहीं होता, और उसके लिए एक ऐप नहीं, एक इंसान चाहिए। अगर ये विचार भारी पड़ने लगें, तो कृपया संपर्क करें:",
-  crisisFooter:
-    "नि:शुल्क · गोपनीय · चौबीसों घंटे। अगर आप तत्काल ख़तरे में हैं, तो अपने स्थानीय आपातकालीन नंबर पर कॉल करें।",
+    "सच बताने के लिए शुक्रिया। वह जवाब इसी डिवाइस पर रहता है, और उसके लिए एक ऐप नहीं, एक इंसान चाहिए। अगर ये ख़याल भारी पड़ने लगें, तो कृपया इनसे बात करें:",
+  crisisFooter: "मुफ़्त · गोपनीय। तुरंत ख़तरा हो, तो अपने देश के आपातकालीन नंबर पर फ़ोन करें।",
 
   tabToday: "आज",
   tabJournal: "जर्नल",
@@ -285,30 +220,10 @@ const hi: Strings = {
   partOf: (n, total) => `भाग ${n} / ${total}`,
 
   checkinEnglishOnly:
-    "जाँच स्वयं अंग्रेज़ी में ही रहती है: PHQ-9 और GAD-7 शब्द-दर-शब्द प्रमाणित हैं, और ढीला अनुवाद चुपचाप उनके स्कोर बिगाड़ देगा। सही ढंग से अनूदित प्रश्नावली के लिए Ronak इस्तेमाल करें।",
+    "जाँच के सवाल अंग्रेज़ी में ही रहते हैं: PHQ-9 और GAD-7 शब्द-दर-शब्द प्रमाणित हैं, और ढीला अनुवाद चुपचाप उनके स्कोर बिगाड़ देगा। ठीक से अनूदित सवालों के लिए Ronak खोलें।",
   screenerItemsEnglish:
     "सवालों के आस-पास के बटन और शीर्षक आपकी भाषा में हैं। स्क्रीनर के सवाल स्वयं अंग्रेज़ी में रहते हैं, क्योंकि वे शब्द-दर-शब्द प्रमाणित हैं।",
-  appContentEnglish:
-    "नेविगेशन और आपका ब्यौरा हिन्दी में हैं। इन टैब के अंदर की दैनिक योजना अभी अंग्रेज़ी में है, और उसका ठीक से अनुवाद किया जा रहा है, मशीनी अनुवाद नहीं, क्योंकि शोध के मुताबिक़ यही फ़र्क़ तय करता है कि लोग टिकते हैं या छोड़ देते हैं।",
-};
-
-/* Hinglish: the words a person reaches for in a hurry (help, the crisis
-   screen, the tabs) are written; everything else falls back to English,
-   which a Hinglish reader reads. The minute and the reel are written in
-   full in lib/minute.ts and lib/reel.ts. */
-const hinglish: Strings = {
-  ...en,
-  helpNow: "Abhi help",
-  language: "Bhasha",
-  helpTitle: "Help, abhi",
-  helpSub: "Free, confidential, 24/7. Thoda sa bhi “theek nahi” lage, tab bhi.",
-  helpClose: "Band karo",
-  callAction: "Call",
-  textAction: "Message",
-  visitAction: "Website",
-  hoursLabel: "Samay",
-  checkinEnglishOnly: "Home, ek minute aur aaj ke paanch Hinglish mein hain. Lambi wellbeing check-in abhi English mein hai, kyunki uske sawaal tested wording mein hi sahi kaam karte hain.",
-  appContentEnglish: "Home, ek minute aur aaj ke paanch Hinglish mein hain. In tabs ke andar ka daily plan abhi English mein hai.",
+  appContentEnglish: "आपका रोज़ का प्लान अभी अंग्रेज़ी में है।",
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, hinglish, hi };

@@ -2,6 +2,8 @@ import { GearIcon, ShieldIcon } from "./icons";
 import { ArunMark } from "./ArunMark";
 import { SoundToggle } from "./SoundToggle";
 import { Lang, LANGS, Strings } from "@/lib/i18n";
+import { SHELL } from "@/lib/words/shell";
+import { useWords } from "./lang";
 
 export function Header({
   s,
@@ -18,6 +20,7 @@ export function Header({
   onSettings: () => void;
   onHome?: () => void;
 }) {
+  const w = useWords(SHELL);
   return (
     <header
       className="nav"
@@ -38,7 +41,7 @@ export function Header({
         type="button"
         className="nav-brand"
         onClick={onHome}
-        aria-label="Arun, go to your safe place"
+        aria-label={w.goHome}
         style={{ display: "flex", alignItems: "center", gap: 9, background: "none", border: "none", padding: 0, minHeight: 44, minWidth: 44, color: "inherit", cursor: "pointer" }}
       >
         <ArunMark width={40} />
@@ -92,7 +95,7 @@ export function Header({
       </select>
 
       <SoundToggle />
-      <button className="btn btn-ghost btn-icon" onClick={onSettings} aria-label="Settings" title="Settings" style={{ width: 44, height: 44 }}>
+      <button className="btn btn-ghost btn-icon" onClick={onSettings} aria-label={w.settings} title={w.settings} style={{ width: 44, height: 44 }}>
         <GearIcon style={{ color: "currentColor" }} />
       </button>
 

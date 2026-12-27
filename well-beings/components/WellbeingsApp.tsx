@@ -14,18 +14,21 @@ import { RonakHandoffBanner } from "./RonakHandoffBanner";
 import { HavenShell } from "./haven/HavenShell";
 import { HOME_EVENT } from "./haven/shared";
 import { CrisisStrip } from "./CrisisStrip";
+import { LangProvider } from "./lang";
+import { SHELL, type ShellWords } from "@/lib/words/shell";
+import { inLang } from "@/lib/words/core";
 import { ListenerProvider } from "./ListenerProvider";
 import { OohGuide } from "./OohGuide";
 
 /** Kept short on purpose. The footer of a working app is not the place for a
     sitemap; these are the destinations someone in the middle of the app
     might actually want, and the guides index fans out to the rest. */
-const SITE_LINKS = [
-  { href: "/guides/", label: "Guides" },
-  { href: "/resources/", label: "Support lines" },
-  { href: "/about/", label: "About" },
-  { href: "/privacy/", label: "Privacy" },
-  { href: "/terms/", label: "Terms" },
+const SITE_LINKS: { href: string; word: keyof ShellWords & ("guides" | "lines" | "about" | "privacy" | "terms") }[] = [
+  { href: "/guides/", word: "guides" },
+  { href: "/resources/", word: "lines" },
+  { href: "/about/", word: "about" },
+  { href: "/privacy/", word: "privacy" },
+  { href: "/terms/", word: "terms" },
 ];
 
 /**
@@ -50,8 +53,10 @@ export function WellbeingsApp() {
   const regionKey: Region = haven.state.region ?? (wb.profile?.region as Region | undefined) ?? DEFAULT_REGION;
   const region = HELPLINES[regionKey] ?? HELPLINES[DEFAULT_REGION];
   const onHome = wb.screen === "home" || wb.screen === "app";
+  const w = inLang(SHELL, wb.settings.lang);
 
   return (
+    <LangProvider value={wb.settings.lang}>
     <ListenerProvider lang={wb.settings.lang} region={region}>
     <div
       style={{
@@ -146,7 +151,7 @@ export function WellbeingsApp() {
           color: "var(--color-neutral-600)",
         }}
       >
-        <nav aria-label="Arun site" style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+        <nav aria-label={w.siteNav} style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
           {SITE_LINKS.map((l) => (
             /* No prefetch={false} here, deliberately. It was tried, on the
                reasoning that prefetching four routes from a working app
@@ -156,7 +161,7 @@ export function WellbeingsApp() {
                this static export. An optimisation that cannot be measured is
                just a slower navigation for nothing. */
             <Link key={l.href} href={l.href} className="app-site-link" style={{ fontSize: 12.5 }}>
-              {l.label}
+              {w[l.word]}
             </Link>
           ))}
         </nav>
@@ -166,5 +171,6 @@ export function WellbeingsApp() {
       </footer>
     </div>
     </ListenerProvider>
+    </LangProvider>
   );
 }

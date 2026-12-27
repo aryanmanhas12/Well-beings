@@ -6,8 +6,11 @@ import { Hills } from "./DawnSky";
 import { oohSvg } from "@/lib/ooh.mjs";
 import { playSunrise, setSoundWanted } from "@/lib/ambient";
 import { markIntroPlayed } from "@/lib/intro";
-import { introLine, introLineUsed } from "@/lib/introLines";
+import { introLineAt, introLineText, introLineUsed } from "@/lib/introLines";
 import { HAVEN_KEY } from "@/lib/haven";
+import { htmlLang, LANGS } from "@/lib/i18n";
+import { OPEN, type OpenWords } from "@/lib/words/open";
+import { useLang, useWords } from "../lang";
 
 /**
  * The opening sunrise, every time Arun is opened.
@@ -53,6 +56,26 @@ const STARS: [number, number, number][] = [
 const SLEEPY = oohSvg({ mood: "sleepy", size: 86 });
 const AWAKE = oohSvg({ mood: "hello", size: 86 });
 
+/**
+ * One line of the opening, in every language, with the page showing the
+ * reader's (.say in globals.css, by the data-lang the root layout sets
+ * before anything paints). These are the first words anyone sees, and they
+ * are on screen before React has read the settings: written the usual way,
+ * someone who chose Hinglish saw them in English first, every single time.
+ * The other two are display: none, so nothing reads them out.
+ */
+function Say({ k }: { k: keyof OpenWords }) {
+  return (
+    <>
+      {LANGS.map(({ value }) => (
+        <span key={value} className={`say say-${value}`} lang={htmlLang(value)}>
+          {OPEN[value]?.[k]}
+        </span>
+      ))}
+    </>
+  );
+}
+
 const noop = () => () => {};
 function visitedBefore(): boolean {
   try {
@@ -82,7 +105,9 @@ export function IntroDawn({
      shell has marked it (the shell's effect runs after this one, hence the
      next tick), so a load where it does not play does not use a line up.
      It arrives before the words rise at 2.3s, so nothing visibly swaps. */
-  const [line, setLine] = useState("");
+  const [line, setLine] = useState<number | null>(null);
+  const lang = useLang();
+  const w = useWords(OPEN);
 
   // Replaying restarts the opening from the top.
   useEffect(() => {
@@ -91,7 +116,7 @@ export function IntroDawn({
     setAwake(false);
     const t = setTimeout(() => {
       if (document.documentElement.dataset.intro !== "pending") return;
-      setLine(introLine());
+      setLine(introLineAt());
       introLineUsed();
     }, 0);
     return () => clearTimeout(t);
@@ -152,7 +177,7 @@ export function IntroDawn({
       className={leaving ? "intro leaving" : "intro"}
       role="dialog"
       aria-modal="true"
-      aria-label="Welcome to Arun"
+      aria-label={w.label}
     >
       <div className="intro-top">
         <button
@@ -163,10 +188,10 @@ export function IntroDawn({
             onHelp();
           }}
         >
-          Need help now
+          <Say k="help" />
         </button>
         <button type="button" className="intro-skip" onClick={finish}>
-          Skip
+          <Say k="skip" />
         </button>
       </div>
       <div className="intro-stars" aria-hidden="true">
@@ -177,17 +202,23 @@ export function IntroDawn({
 
       {/* Waiting for the tap. */}
       <div className="intro-gate">
-        <p className="intro-gate-line">Nothing you write leaves your phone.</p>
-        <p className="intro-gate-sub">And it&apos;s free. No account, nothing to sign up for.</p>
-        <p className="intro-gate-hint">Tap below, then wait for a little surprise.</p>
+        <p className="intro-gate-line">
+          <Say k="gate" />
+        </p>
+        <p className="intro-gate-sub">
+          <Say k="gateFree" />
+        </p>
+        <p className="intro-gate-hint">
+          <Say k="gateHint" />
+        </p>
         <button ref={wakeRef} type="button" className="btn btn-sun intro-wake" onClick={() => void wake(true)}>
           <span className="intro-wake-sun" aria-hidden="true">
             <BloomSun size={26} />
           </span>
-          Wake the sun
+          <Say k="wake" />
         </button>
         <button type="button" className="intro-quiet" data-sound-control onClick={() => void wake(false)}>
-          Without music
+          <Say k="quiet" />
         </button>
       </div>
 
@@ -196,21 +227,19 @@ export function IntroDawn({
         <BloomSun size={128} />
       </div>
       <p className="intro-line" style={{ animationDelay: "1.3s" }}>
-        {returning ? "Welcome back." : "You made it here."}
+        <Say k={returning ? "back" : "first"} />
       </p>
       <p className="intro-line intro-motto" style={{ animationDelay: "2.3s" }}>
-        {line || (returning ? "The sun came up for you again." : "That counts for something.")}
+        {line === null ? <Say k={returning ? "backLine" : "firstLine"} /> : introLineText(line, lang)}
       </p>
       {/* After the gate the person has just read the privacy and cost, so
           the rise does not repeat them; with music off there was no gate,
           and this is where they are said. */}
       <p className="intro-small">
-        {awake
-          ? "This is a quiet place. Nothing here is a test."
-          : "Nothing here is a test. Nothing you write leaves your phone, and it's free."}
+        <Say k={awake ? "small" : "smallQuiet"} />
       </p>
       <button ref={goRef} type="button" className="btn btn-sun intro-go" onClick={finish}>
-        Come in
+        <Say k="comeIn" />
       </button>
 
       {/* Both faces are drawn and the CSS shows the right one, so Ooh is

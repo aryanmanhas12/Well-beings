@@ -54,7 +54,7 @@ export function SiteFooter() {
         {SITE_NAME} is a self-guidance tool, not a medical device, and nothing here is a diagnosis. If
         something is affecting your daily life, a GP or another qualified professional is the right next
         step. If you need to talk to someone now, the{" "}
-        <Link href="/resources/">support lines</Link> are free and open 24/7.
+        <Link href="/resources/">support lines</Link> are free, and most are open day and night.
       </p>
     </footer>
   );

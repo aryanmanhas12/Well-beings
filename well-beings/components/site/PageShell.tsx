@@ -49,7 +49,10 @@ export function PageShell({
   const longRead = path.startsWith("/guides/") || path === "/about/";
 
   return (
-    <div className="site">
+    /* English, whatever language the app is set to: the root layout marks
+       the document with the reader's, and a Hindi voice reading an English
+       guide is no help to anyone. The strip marks its own. */
+    <div className="site" lang="en">
       <a className="skip-link" href="#main">
         Skip to main content
       </a>

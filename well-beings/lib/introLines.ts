@@ -1,3 +1,5 @@
+import type { Lang } from "./i18n";
+
 /**
  * The line the opening sunrise leaves you with: a different one every time
  * Arun is opened, as the owner asked.
@@ -61,6 +63,52 @@ export const INTRO_LINES: string[] = [
   "You showed up for yourself just now.",
 ];
 
+/** The same lines in Hinglish, each at its English line's place, so changing
+    the language does not lose your place in the round. Written to the same
+    rules, and read by whoever chose Hindi too. */
+export const INTRO_LINES_HINGLISH: string[] = [
+  "Chhote kadam bhi aage le jaate hain.",
+  "Shuru karne ke liye taiyaar lagna zaroori nahi.",
+  "Aaram bhi is waqt se nikalne ka hissa hai.",
+  "Kuch din, bas din nikal jaana hi jeet hai.",
+  "Dheema din bhi aapka hi din hai.",
+  "Feelings mausam hain. Tez wali bhi guzar jaati hain.",
+  "Khud se waise baat karo jaise kisi dost se.",
+  "Ek saans, phir agli. Abhi ke liye itna kaafi hai.",
+  "Aaj yahan aapki bhi jagah hai.",
+  "Aage badhna chup-chaap bhi hota hai, aur sach hota hai.",
+  "Madad maangna himmat ka kaam hai.",
+  "Mushkil cheezein pehle bhi uthayi hain.",
+  "Agle paanch minute mein kuch bhi fix nahi karna.",
+  "Suraj jaldi nahi karta, phir bhi ugta hai.",
+  "Thodi si narmi bhi gini jaati hai, khud ke saath bhi.",
+  "Aap din ke sabse mushkil pal se zyada ho.",
+  "Jahan ho, wahin se shuru karo. Sab wahin se karte hain.",
+  "Sab samajh na aaye, toh bhi theek hai.",
+  "Thoda paani piyo. Jabda dheela chhodo. Dheere saans chhodo.",
+  "Har sunrise ek chhoti si nayi shuruaat hai.",
+  "Chhoti si ummeed bhi sambhal leti hai.",
+  "Aap zaroori ho, bilkul jaise aaj ho.",
+  "Thoda karna, kuch na karne se alag hai.",
+  "Aapki raftaar bhi ek raftaar hai.",
+  "Mushkil pal bhi pal hi hain. Guzar jaate hain.",
+  "Aage badhne se pehle khud se ek achhi baat kaho.",
+  "Thodi si roshni mein bhi achhi cheezein ugti hain.",
+  "Aaram kamaana nahi padta.",
+  "Aaj ek achhi cheez dhoondho, chhoti hi sahi.",
+  "Ise phir se kholna himmat thi. Woh gini jaati hai.",
+  "Din kisi bhi ghante se phir shuru ho sakta hai.",
+  "Seekhna chal raha hai, un dinon bhi jab lagta nahi.",
+  "Khud par narmi bhi aage badhna hai.",
+  "Poora aaj ek saath uthana zaroori nahi.",
+  "Aaj ko aasan rakho: ek cheez, phir agli.",
+  "Badhna seedhi line mein kam hi hota hai. Yeh normal hai.",
+  "Thakna, fail hona nahi hai.",
+  "Thodi der ke liye kuch neeche rakh do.",
+  "Naya din, thodi aur roshni.",
+  "Abhi aapne khud ke liye waqt nikala.",
+];
+
 export const INTRO_LINE_KEY = "arun-intro-line-v1";
 
 function read(): number | null {
@@ -73,13 +121,15 @@ function read(): number | null {
 }
 
 /**
- * The line for this sunrise. Reading it does not use it up, so asking twice
- * while the sunrise is on screen gives the same line; `introLineUsed` moves
- * the round on once it has been shown. A new phone picks its starting place
- * once and remembers it, so this stays stable for React.
+ * The place in the round of this sunrise's line. Reading it does not use it
+ * up, so asking twice while the sunrise is on screen gives the same line;
+ * `introLineUsed` moves the round on once it has been shown. A new phone
+ * picks its starting place once and remembers it, so this stays stable for
+ * React. The place and not the words, because the opening is up before the
+ * app has read which language to say them in.
  */
-export function introLine(): string {
-  if (typeof window === "undefined") return "";
+export function introLineAt(): number {
+  if (typeof window === "undefined") return 0;
   let i = read();
   if (i === null) {
     i = Math.floor(Math.random() * INTRO_LINES.length);
@@ -89,7 +139,11 @@ export function introLine(): string {
       // Private mode: a line still shows; it may repeat next time.
     }
   }
-  return INTRO_LINES[((i % INTRO_LINES.length) + INTRO_LINES.length) % INTRO_LINES.length];
+  return ((i % INTRO_LINES.length) + INTRO_LINES.length) % INTRO_LINES.length;
+}
+
+export function introLineText(at: number, lang: Lang): string {
+  return (lang === "en" ? INTRO_LINES : INTRO_LINES_HINGLISH)[at] ?? INTRO_LINES[0];
 }
 
 /** The sunrise has shown its line: next time, the next one. */

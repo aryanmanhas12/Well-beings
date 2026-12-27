@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { localDateKey } from "@/lib/care";
+import { WHY, type WhyKey } from "@/lib/words/why";
+import { useWords } from "../lang";
 
 /**
  * The rooms. Three of them are in the tab bar: Home ("here"), Me and Talk
@@ -70,11 +72,12 @@ export function formatDay(iso: string): string {
 }
 
 /** "Why is this here?" One tap away, never in the way. */
-export function Why({ children }: { children: string }) {
+export function Why({ part }: { part: WhyKey }) {
+  const w = useWords(WHY);
   return (
     <details className="why">
-      <summary>Why this helps</summary>
-      <p>{children}</p>
+      <summary>{w.summary}</summary>
+      <p>{w[part]}</p>
     </details>
   );
 }

@@ -9,9 +9,12 @@ import { DirectoryLink, HelplineRegion, Region } from "./types";
  *  1. A number someone can *press* beats a number they have to copy. Every
  *     entry carries `tel`/`sms` where one exists, so a phone dials straight
  *     from the crisis card. On desktop those hrefs are harmless.
- *  2. Never imply 24/7 when it isn't. Lines that keep hours carry `hours`,
- *     and the UI prints it next to the number — someone ringing CALM at 2pm
- *     and getting nothing is worse than never having seen CALM at all.
+ *  2. Never imply that a line is open when it isn't. Lines that keep hours
+ *     carry `hours`, and the UI prints it next to the number: someone ringing
+ *     CALM at 2pm and getting nothing is worse than never having seen CALM
+ *     at all. India's lines all carry theirs, the 24-hour ones as "Day and
+ *     night", because the blanket "24/7" the app used to print over the list
+ *     was not true of iCALL.
  *
  * `primary` marks the two or three lines that belong on a crisis surface,
  * where a long list is a failure mode. Everything else surfaces in Help,
@@ -263,7 +266,8 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
         contact: "14416 · 1800 891 4416",
         tel: "14416",
         url: "https://telemanas.mohfw.gov.in",
-        who: "Govt. of India · English and 20 regional languages",
+        hours: "Day and night",
+        who: "Govt. of India · 20 languages",
         primary: true,
       },
       /* KIRAN (1800-599-0019) used to sit here as a primary line. The
@@ -271,12 +275,26 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
          its calls for three months before phasing it out, so a crisis
          screen listing it was offering a number that no longer answers.
          Vandrevala takes the second slot: free, 24/7, call or WhatsApp,
-         checked against the foundation's own site. */
+         checked against the foundation's own site.
+
+         HOURS AND LANGUAGES, checked 27 December 2026. The operators' sites
+         could not be opened from where this was written, so they were read
+         through a search index of their own pages; open them once by hand
+         before relying on a change here.
+         - Tele-MANAS: free, 24x7, "available in 20 languages based on
+           language opted by States" (Press Information Bureau, pib.gov.in,
+           PRID 2243766, 23 March 2026).
+         - Vandrevala: call or WhatsApp 9999 666 555, free, "at any hour of
+           the day or night" (vandrevalafoundation.com/free).
+         - AASRA: "24x7 Helpline: +91-22-27546669" (aasra.info).
+         - iCALL: 9152987821, Monday to Saturday, 10am to 8pm
+           (icallhelpline.org). */
       {
         name: "Vandrevala Foundation",
         contact: "9999 666 555",
         tel: "+919999666555",
         url: "https://www.vandrevalafoundation.com/free-counseling",
+        hours: "Day and night",
         who: "Call or WhatsApp · 11 languages",
         primary: true,
       },
@@ -285,6 +303,7 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
         contact: "+91 22 2754 6669",
         tel: "+912227546669",
         url: "https://www.aasra.info",
+        hours: "Day and night",
       },
       {
         name: "iCALL (TISS)",
@@ -334,7 +353,10 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
         contact: "0800 376 633",
         tel: "0800376633",
         url: "https://www.youthline.co.nz",
-        who: "Ages 12-24 · or text 234",
+        /* The phone line is listed as 24/7. Text 234 is listed both as
+           "anytime" and as 8am to midnight (UNHCR New Zealand, checked 27 Dec
+           2026), so the shorter hours are the ones printed. */
+        who: "Ages 12-24 · or text 234, 8am-midnight",
       },
       { name: "Emergency", contact: "111", tel: "111", primary: true },
     ],

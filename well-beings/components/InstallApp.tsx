@@ -3,6 +3,8 @@
 import { useState, useSyncExternalStore } from "react";
 import { ArunMark } from "./ArunMark";
 import { INSTALL_KEY, SNOOZE_DAYS } from "@/lib/install";
+import { INSTALL } from "@/lib/words/open";
+import { useWords } from "./lang";
 
 /**
  * Installing Arun as an app.
@@ -159,40 +161,29 @@ function ShareGlyph() {
   );
 }
 
+/** *Stars* are the names of buttons on the phone, {share} is iOS's drawing. */
+function Step({ text }: { text: string }) {
+  return (
+    <li>
+      {text.split(/(\*[^*]+\*|\{share\})/).map((bit, i) =>
+        bit === "{share}" ? <ShareGlyph key={i} /> : bit.startsWith("*") ? <strong key={i}>{bit.slice(1, -1)}</strong> : bit
+      )}
+    </li>
+  );
+}
+
 function Steps({ platform }: { platform: Platform | null }) {
+  const w = useWords(INSTALL);
   if (!platform) return null;
-  if (platform === "ios")
+  if (platform === "ios" || platform === "in-app")
     return (
       <ol className="install-steps">
-        <li>
-          Tap <strong>Share</strong> <ShareGlyph /> at the bottom of Safari (top right on iPad).
-        </li>
-        <li>
-          Scroll down and choose <strong>Add to Home Screen</strong>.
-        </li>
-        <li>
-          Tap <strong>Add</strong>. Arun appears on your home screen with the sunrise icon.
-        </li>
+        {(platform === "ios" ? w.ios : w.inApp).map((text) => (
+          <Step key={text} text={text} />
+        ))}
       </ol>
     );
-  if (platform === "in-app")
-    return (
-      <ol className="install-steps">
-        <li>This page is open inside another app, which can&apos;t install anything.</li>
-        <li>
-          Tap the <strong>⋯</strong> menu and choose <strong>Open in browser</strong> (Chrome or Safari).
-        </li>
-        <li>Come back to this card there, and install from it.</li>
-      </ol>
-    );
-  const line: Record<Exclude<Platform, "ios" | "in-app">, string> = {
-    brave: "In Brave: open the ☰ menu, then “Install Arun”. On Android it's ⋮ → “Add to Home screen”.",
-    firefox: "Firefox on a computer can't install web apps; Chrome, Edge or Brave can. On Android: ⋮ → “Install”.",
-    edge: "In Edge: ⋯ menu → Apps → “Install this site as an app”.",
-    chrome: "In Chrome: the install icon at the right of the address bar, or ⋮ menu → “Add to Home screen” / “Install”.",
-    other: "Look for “Install” or “Add to Home Screen” in your browser's menu.",
-  };
-  return <p className="install-hint">{line[platform]}</p>;
+  return <p className="install-hint">{w[platform]}</p>;
 }
 
 function AppTile() {
@@ -208,13 +199,14 @@ function AppTile() {
 export function InstallPanel({ style }: { style?: React.CSSProperties }) {
   const { state, platform, snoozed, install, notNow } = useInstall();
   const [done, setDone] = useState(false);
+  const w = useWords(INSTALL);
 
   if (done)
     return (
       <section className="panel install-panel" aria-labelledby="install-title" style={style}>
-        <h2 id="install-title">Arun is on your home screen</h2>
+        <h2 id="install-title">{w.doneTitle}</h2>
         <p className="saved-note" role="status" style={{ fontSize: 14 }}>
-          Open it from there any time. Everything you keep stays on this phone, as before.
+          {w.done}
         </p>
       </section>
     );
@@ -224,21 +216,18 @@ export function InstallPanel({ style }: { style?: React.CSSProperties }) {
     <section className="panel install-panel" aria-labelledby="install-title" style={style}>
       <div className="install-head">
         <AppTile />
-        <h2 id="install-title">Keep Arun on your home screen</h2>
+        <h2 id="install-title">{w.title}</h2>
       </div>
-      <p className="panel-lede">
-        One tap away on a hard day, in its own quiet window. It works with no signal, and installing changes nothing
-        about what it keeps: everything still stays on this phone.
-      </p>
+      <p className="panel-lede">{w.lede}</p>
       {state === "manual" && <Steps platform={platform} />}
       <div className="btn-row" style={{ marginTop: 12 }}>
         {state === "ready" && (
           <button type="button" className="btn btn-sun" onClick={async () => setDone(await install())}>
-            Install Arun
+            {w.install}
           </button>
         )}
         <button type="button" className="btn btn-quiet" onClick={notNow}>
-          Not now
+          {w.notNow}
         </button>
       </div>
     </section>
@@ -249,22 +238,23 @@ export function InstallPanel({ style }: { style?: React.CSSProperties }) {
 
 export function InstallRow() {
   const { state, platform, install } = useInstall();
+  const w = useWords(INSTALL);
   return (
     <div className="install-row" role="group" aria-labelledby="install-row-title">
       <div className="install-head">
         <AppTile />
         <div>
           <p id="install-row-title" style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
-            Install Arun as an app
+            {w.row}
           </p>
           <p style={{ margin: "2px 0 0", fontSize: 12.5, color: "var(--color-neutral-600)" }}>
-            {state === "installed" ? "Installed. You're using the app right now." : "Home screen, its own window, works offline."}
+            {state === "installed" ? w.rowOn : w.rowOff}
           </p>
         </div>
       </div>
       {state === "ready" && (
         <button type="button" className="btn btn-sun" onClick={() => void install()} style={{ marginTop: 10 }}>
-          Install Arun
+          {w.install}
         </button>
       )}
       {state === "manual" && <Steps platform={platform} />}

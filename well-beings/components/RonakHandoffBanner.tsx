@@ -1,24 +1,14 @@
 import { InboundHandoff } from "@/lib/bridge";
 import { COMPANION_NAME } from "@/lib/site";
+import { SHELL } from "@/lib/words/shell";
+import { useWords } from "./lang";
 
 /**
  * Shown once when someone arrives from Ronak's results, carrying only the
  * coarse band Ronak passed (see lib/bridge.ts). It speaks to that band and
- * nothing else; there is no score here and nothing is stored.
+ * nothing else; there is no score here and nothing is stored. The words
+ * for each band are in lib/words/shell.ts.
  */
-const COPY: Record<0 | 1 | 2 | 3, { title: string; body: string }> = {
-  0: { title: `Welcome over from ${COMPANION_NAME}`, body: "Nothing flagged there. This is a good place to keep a little of today." },
-  1: { title: `Welcome over from ${COMPANION_NAME}`, body: "A little worth watching. Checking in here for a few days can show you how it moves." },
-  2: {
-    title: `Welcome over from ${COMPANION_NAME}`,
-    body: "That screen showed something worth paying attention to. A safety plan and a few people to call are good things to have ready.",
-  },
-  3: {
-    title: `Welcome over from ${COMPANION_NAME}`,
-    body: "That result is worth taking seriously, and you don't have to act on it alone. Support is one tap away, whenever you want it.",
-  },
-};
-
 export function RonakHandoffBanner({
   handoff,
   onCheckIn,
@@ -30,7 +20,7 @@ export function RonakHandoffBanner({
   onOpenHelp: () => void;
   onDismiss: () => void;
 }) {
-  const copy = COPY[handoff.band];
+  const w = useWords(SHELL);
 
   return (
     <div
@@ -56,21 +46,21 @@ export function RonakHandoffBanner({
         }}
       >
         <div style={{ maxWidth: 520 }}>
-          <div style={{ fontWeight: 600, fontSize: 14.5, marginBottom: 2 }}>{copy.title}</div>
-          <div style={{ fontSize: 13, color: "var(--color-neutral-500)", textWrap: "pretty" }}>{copy.body}</div>
+          <div style={{ fontWeight: 600, fontSize: 14.5, marginBottom: 2 }}>{w.fromRonak(COMPANION_NAME)}</div>
+          <div style={{ fontSize: 13, color: "var(--color-neutral-500)", textWrap: "pretty" }}>{w.bands[handoff.band]}</div>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flex: "none" }}>
           {handoff.band >= 2 ? (
             <button className="btn btn-sun" onClick={onOpenHelp}>
-              Talk to someone
+              {w.bandTalk}
             </button>
           ) : (
             <button className="btn btn-soft" onClick={onCheckIn}>
-              Check in here
+              {w.bandCheck}
             </button>
           )}
-          <button className="btn btn-quiet" onClick={onDismiss} aria-label="Dismiss this message">
-            Close
+          <button className="btn btn-quiet" onClick={onDismiss} aria-label={w.dismiss}>
+            {w.close}
           </button>
         </div>
       </div>

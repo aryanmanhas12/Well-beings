@@ -256,10 +256,10 @@ export function ResultsScreen({
           </div>
           <div style={{ fontSize: 13, color: "var(--color-accent-200)", marginBottom: 4, maxWidth: 640, textWrap: "pretty" }}>
             You mentioned thoughts of self-harm. An app is the wrong tool for that moment. A person is the
-            right one. These lines are free, confidential and open 24/7:
+            right one. These lines are free and confidential:
           </div>
           <div style={{ maxWidth: 560 }}>
-            <HelplineList lines={crisisLines(region)} tone="accent" />
+            <HelplineList lines={crisisLines(region)} lang={lang} tone="accent" />
           </div>
           <div style={{ fontSize: 11.5, color: "var(--color-accent-300)", marginTop: 8 }}>{s.emergencyNote}</div>
         </div>

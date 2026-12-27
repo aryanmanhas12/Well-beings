@@ -24,20 +24,22 @@ import { watchReturns } from "@/lib/intro";
 import { energyFor, minuteOffer } from "@/lib/care";
 import { minuteLang, type TopicId } from "@/lib/minute";
 import { t } from "@/lib/i18n";
+import { SHELL } from "@/lib/words/shell";
+import { useWords } from "../lang";
 
-const TABS: { id: HavenSection; label: string; Icon: typeof HereIcon }[] = [
-  { id: "here", label: "Home", Icon: HereIcon },
-  { id: "me", label: "Me", Icon: MeIcon },
-  { id: "reach", label: "Talk", Icon: ReachIcon },
+const TABS: { id: HavenSection; word: "home" | "me" | "talk"; Icon: typeof HereIcon }[] = [
+  { id: "here", word: "home", Icon: HereIcon },
+  { id: "me", word: "me", Icon: MeIcon },
+  { id: "reach", word: "talk", Icon: ReachIcon },
 ];
 
 const ROOMS: HavenTab[] = ["here", "watch", "me", "hope", "plan", "reach"];
 
 /** The rooms behind a door, and the tab the back chip returns to. */
-const BACK: Partial<Record<HavenTab, { to: HavenSection; label: string }>> = {
-  watch: { to: "here", label: "Home" },
-  hope: { to: "me", label: "Me" },
-  plan: { to: "me", label: "Me" },
+const BACK: Partial<Record<HavenTab, { to: HavenSection; word: "home" | "me" }>> = {
+  watch: { to: "here", word: "home" },
+  hope: { to: "me", word: "me" },
+  plan: { to: "me", word: "me" },
 };
 
 /**
@@ -181,16 +183,17 @@ export function HavenShell({
   const stageEnergy = energy === "bright" ? "bright" : "calm";
   const lang = minuteLang(wb.settings.lang);
   const helpLabel = t(wb.settings.lang).helpNow;
+  const w = useWords(SHELL);
 
   return (
     <>
-      <nav className="tabbar" aria-label="Safe place">
-        {TABS.map(({ id, label, Icon }) => (
+      <nav className="tabbar" aria-label={w.nav}>
+        {TABS.map(({ id, word, Icon }) => (
           <button key={id} type="button" aria-current={section === id ? "page" : undefined} onClick={() => goTo(id)}>
             <span className="tab-ico" aria-hidden="true">
               <Icon />
             </span>
-            <span>{label}</span>
+            <span>{w[word]}</span>
           </button>
         ))}
       </nav>
@@ -199,7 +202,7 @@ export function HavenShell({
         {/* A room behind a door says where it is and how to get back. */}
         {back && (
           <button type="button" className="back-chip" onClick={() => goTo(back.to)}>
-            <span aria-hidden="true">←</span> {back.label}
+            <span aria-hidden="true">←</span> {w[back.word]}
           </button>
         )}
         {/* Ooh speaks at the top of each room; on Home, HereTab places it:
@@ -249,7 +252,7 @@ export function HavenShell({
           india={(haven.state.region ?? "in") === "in"}
           energy={stageEnergy}
           helpLabel={helpLabel}
-          backLabel="Home"
+          backLabel={w.home}
           canMinute
           onClose={() => setStage(null)}
           onMinute={() => setStage({ kind: "minute", topic: null, n: Date.now() })}

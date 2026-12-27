@@ -8,7 +8,9 @@ import { PlanIntensity } from "@/lib/types";
 import { Theme } from "@/lib/storage";
 import { Lang, LANGS } from "@/lib/i18n";
 import { Wellbeings } from "@/hooks/useWellbeings";
+import { SETTINGS } from "@/lib/words/settings";
 import { useDialogBehaviour } from "./dialogs";
+import { useWords } from "./lang";
 
 /**
  * Quick settings, reachable from the header on every screen.
@@ -27,11 +29,7 @@ import { useDialogBehaviour } from "./dialogs";
  * a scroll away.
  */
 
-const THEMES: { value: Theme; label: string }[] = [
-  { value: "auto", label: "Auto" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
+const THEMES: Theme[] = ["auto", "light", "dark"];
 
 const SIZES: { value: number; label: string; preview: number }[] = [
   { value: 1, label: "A", preview: 13 },
@@ -39,11 +37,7 @@ const SIZES: { value: number; label: string; preview: number }[] = [
   { value: 1.35, label: "A", preview: 17 },
 ];
 
-const INTENSITIES: { value: PlanIntensity; label: string }[] = [
-  { value: "gentle", label: "Gentle" },
-  { value: "balanced", label: "Balanced" },
-  { value: "driven", label: "Driven" },
-];
+const INTENSITIES: PlanIntensity[] = ["gentle", "balanced", "driven"];
 
 export function SettingsDialog({
   wb,
@@ -56,6 +50,7 @@ export function SettingsDialog({
 }) {
   const ref = useDialogBehaviour(onClose);
   const s = wb.s;
+  const w = useWords(SETTINGS);
   const music = useSyncExternalStore(subscribeSound, soundWanted, () => true);
   const ooh = useSyncExternalStore(subscribeOoh, readOoh, () => OOH_SERVER);
   const sounds = useSyncExternalStore(subscribeSfx, sfxWanted, () => true);
@@ -84,7 +79,7 @@ export function SettingsDialog({
         className="dialog anim-in"
         role="dialog"
         aria-modal="true"
-        aria-label="Settings"
+        aria-label={w.title}
         onClick={(e) => e.stopPropagation()}
         style={{
           maxWidth: 440,
@@ -108,7 +103,7 @@ export function SettingsDialog({
             marginBottom: 16,
           }}
         >
-          Settings
+          {w.title}
         </div>
 
         <Row label={s.language}>
@@ -128,25 +123,25 @@ export function SettingsDialog({
           </div>
         </Row>
 
-        <Row label="Theme">
-          <div className="seg" role="radiogroup" aria-label="Theme">
+        <Row label={w.theme}>
+          <div className="seg" role="radiogroup" aria-label={w.theme}>
             {THEMES.map((t) => (
               <button
-                key={t.value}
+                key={t}
                 className="seg-opt"
                 role="radio"
-                aria-checked={wb.settings.theme === t.value}
-                data-checked={wb.settings.theme === t.value}
-                onClick={() => wb.setTheme(t.value)}
+                aria-checked={wb.settings.theme === t}
+                data-checked={wb.settings.theme === t}
+                onClick={() => wb.setTheme(t)}
               >
-                {t.label}
+                {w[t]}
               </button>
             ))}
           </div>
         </Row>
 
-        <Row label="Text size">
-          <div className="seg" role="radiogroup" aria-label="Text size">
+        <Row label={w.size}>
+          <div className="seg" role="radiogroup" aria-label={w.size}>
             {SIZES.map((sz) => (
               <button
                 key={sz.value}
@@ -164,18 +159,18 @@ export function SettingsDialog({
         </Row>
 
         {wb.profile && (
-          <Row label="Plan intensity">
-            <div className="seg" role="radiogroup" aria-label="Plan intensity">
+          <Row label={w.intensity}>
+            <div className="seg" role="radiogroup" aria-label={w.intensity}>
               {INTENSITIES.map((it) => (
                 <button
-                  key={it.value}
+                  key={it}
                   className="seg-opt"
                   role="radio"
-                  aria-checked={wb.settings.planIntensity === it.value}
-                  data-checked={wb.settings.planIntensity === it.value}
-                  onClick={() => wb.setPlanIntensity(it.value)}
+                  aria-checked={wb.settings.planIntensity === it}
+                  data-checked={wb.settings.planIntensity === it}
+                  onClick={() => wb.setPlanIntensity(it)}
                 >
-                  {it.label}
+                  {w[it]}
                 </button>
               ))}
             </div>
@@ -183,44 +178,44 @@ export function SettingsDialog({
         )}
 
         <Toggle
-          label="High contrast"
-          hint="Maximum separation between text and background."
+          label={w.contrast}
+          hint={w.contrastHint}
           on={wb.settings.contrast}
           onChange={() => wb.setContrast(!wb.settings.contrast)}
         />
         <Toggle
-          label="Calm mode"
-          hint="Scores and streak numbers become words."
+          label={w.calm}
+          hint={w.calmHint}
           on={wb.settings.calmMode}
           onChange={() => wb.setCalmMode(!wb.settings.calmMode)}
         />
         <Toggle
-          label="Music"
-          hint="Soft, slow music made on this phone. It pauses for videos and the microphone."
+          label={w.music}
+          hint={w.musicHint}
           on={music}
           onChange={() => setSoundWanted(!music)}
         />
         <Toggle
-          label="Sounds"
-          hint="Soft clicks when you tap, and Ooh's little voice. Never on the helpline screen."
+          label={w.sounds}
+          hint={w.soundsHint}
           on={sounds}
           onChange={() => setSfxWanted(!sounds)}
         />
         <Toggle
-          label="Ooh, your guide"
-          hint="The little character who says what each page is for."
+          label={w.ooh}
+          hint={w.oohHint}
           on={!ooh.hidden}
           onChange={() => setOohHidden(!ooh.hidden)}
         />
         <Toggle
-          label="Vibration"
-          hint="A light tick on taps and as new sections arrive, on phones that allow it."
+          label={w.vibration}
+          hint={w.vibrationHint}
           on={haptics}
           onChange={() => setHapticsWanted(!haptics)}
         />
         <Toggle
-          label="Always show sources"
-          hint="Off keeps citations one tap away instead of under every card."
+          label={w.sources}
+          hint={w.sourcesHint}
           on={wb.settings.showCitations}
           onChange={() => wb.setShowCitations(!wb.settings.showCitations)}
         />
@@ -229,7 +224,7 @@ export function SettingsDialog({
 
         {onReplayIntro && (
           <button type="button" className="btn btn-quiet" onClick={onReplayIntro} style={{ paddingInline: 0 }}>
-            Replay the opening sunrise
+            {w.replay}
           </button>
         )}
 
@@ -240,14 +235,11 @@ export function SettingsDialog({
         <div style={{ borderTop: "1px solid var(--color-divider)", marginTop: 12, paddingTop: 12 }}>
           {deleted ? (
             <p className="saved-note" role="status" style={{ fontSize: 13.5 }}>
-              Everything has been deleted from this browser.
+              {w.deleted}
             </p>
           ) : confirming ? (
-            <div role="group" aria-label="Confirm deletion">
-              <p style={{ fontSize: 13.5, margin: "0 0 10px" }}>
-                This removes your check-ins, hope box, photos, safety plan, wellbeing check and everything
-                else this app keeps on this device. It can&apos;t be undone.
-              </p>
+            <div role="group" aria-label={w.confirmLabel}>
+              <p style={{ fontSize: 13.5, margin: "0 0 10px" }}>{w.confirm}</p>
               <div className="btn-row">
                 <button
                   type="button"
@@ -259,16 +251,16 @@ export function SettingsDialog({
                     setDeleted(true);
                   }}
                 >
-                  Delete everything
+                  {w.deleteAll}
                 </button>
                 <button type="button" className="btn btn-quiet" onClick={() => setConfirming(false)}>
-                  Keep it
+                  {w.keep}
                 </button>
               </div>
             </div>
           ) : (
             <button type="button" className="btn btn-quiet" onClick={() => setConfirming(true)} style={{ paddingInline: 0 }}>
-              Delete all my data
+              {w.deleteData}
             </button>
           )}
         </div>
