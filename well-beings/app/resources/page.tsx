@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/site/PageShell";
 import { JsonLd } from "@/components/site/JsonLd";
-import { HelplineList } from "@/components/HelplineList";
+import { HelplineGroups } from "@/components/HelplineList";
 import { metadataFor } from "@/lib/seo";
 import { GLOBAL_LINKS, HELPLINES } from "@/lib/helplines";
 import { Region } from "@/lib/types";
@@ -48,14 +48,14 @@ export default function ResourcesPage() {
           return (
             <section key={r}>
               <h2>{region.label}</h2>
-              <HelplineList lines={region.lines} />
+              <HelplineGroups region={region} />
               {region.links.length > 0 && (
                 <ul>
                   {region.links.map((l) => (
                     <li key={l.url}>
                       <a href={l.url} target="_blank" rel="noopener noreferrer">
                         {l.name}
-                      </a>{" "}
+                      </a>
                       : {l.note}
                     </li>
                   ))}
@@ -75,7 +75,7 @@ export default function ResourcesPage() {
             <li key={l.url}>
               <a href={l.url} target="_blank" rel="noopener noreferrer">
                 {l.name}
-              </a>{" "}
+              </a>
               : {l.note}
             </li>
           ))}

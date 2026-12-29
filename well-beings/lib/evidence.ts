@@ -1,4 +1,4 @@
-import { EvidenceItem } from "./types";
+import type { EvidenceItem } from "./types";
 
 /**
  * Plain-language rule for this file: no bare effect sizes in `finding`.
@@ -32,6 +32,12 @@ export const EFFECT_SCALE = {
     "A minus sign means the thing went down, and for symptoms down is good. And an effect size is an average across many people, not a promise about you.",
 } as const;
 
+/* "7 in 10" and its like are effect sizes turned into people, and there is
+   one right way round: the typical person who did the thing ended up better
+   off than that share of the people who did not (Cohen's U3: d of 0.65 is
+   74%, 0.82 is 79%, 0.35 is 64%). They were written for a while as "7 in 10
+   did better with it", which is a different and stronger claim that none of
+   these papers make. */
 export const EVIDENCE: EvidenceItem[] = [
   {
     tag: "Screening",
@@ -61,7 +67,7 @@ export const EVIDENCE: EvidenceItem[] = [
     tag: "Sleep",
     design: "Meta-analysis · 65 randomised trials · N=8,608",
     figure: "7 in 10",
-    caption: "Do better on depression after fixing sleep than those who don't",
+    caption: "People who left their sleep alone did worse on depression than the typical person who fixed it",
     strength: "moderate",
     finding:
       "Fixing sleep doesn’t just make you less tired. It measurably lifts depression, anxiety and rumination. And it’s dose-response: the more sleep improved, the more the mind improved. Because these were randomised trials, this is one of the few places research can say sleep causes the change rather than just travelling with it.",
@@ -147,7 +153,7 @@ export const EVIDENCE: EvidenceItem[] = [
     tag: "Goals",
     design: "Meta-analysis · 94 tests",
     figure: "7 in 10",
-    caption: "Do better at reaching a goal with an if-then plan than without one",
+    caption: "People without an if-then plan did worse at reaching a goal than the typical person with one",
     strength: "moderate",
     finding:
       "Writing “if it’s 9am, then I open the document” beats deciding in the moment. Naming the when and where in advance automates the start, so beginning costs no willpower, and starting is where most plans die.",
@@ -160,7 +166,7 @@ export const EVIDENCE: EvidenceItem[] = [
     tag: "Goals",
     design: "Meta-analysis · 29 experiments, clinical samples",
     figure: "8 in 10",
-    caption: "It works better, not worse, when mental health is poor",
+    caption: "People having a hard time, with no plan, did worse than the typical one who had one",
     strength: "large",
     finding:
       "If-then planning worked even better for people with mental-health difficulties than for everyone else. When self-regulation is depleted, external structure does the work your brain is too tired to do. This is the opposite of the “try harder” advice usually aimed at struggling people.",
@@ -177,7 +183,7 @@ export const EVIDENCE: EvidenceItem[] = [
     strength: "moderate",
     finding:
       "Habits took between 18 and 254 days to become automatic, with a median around two months. The famous “21 days” is a myth. Best finding for anyone who’s broken a streak: missing a single day made no measurable difference to whether the habit formed.",
-    use: "streaks that forgive misses, and habits anchored to routines you already have.",
+    use: "a count of days that only ever goes up, and habits anchored to routines you already have.",
     cite: "Lally et al., 2010, EJSP · Keller et al., 2021",
     url: "https://consensus.app/papers/details/c8c012abb9895e38bfd6d92c34b47a3e/",
   },
@@ -210,7 +216,7 @@ export const EVIDENCE: EvidenceItem[] = [
     tag: "Mood",
     design: "Meta-analysis · 16 randomised trials, ages 12-25",
     figure: "8 in 10",
-    caption: "Young people exercising do better on mood than those who don't",
+    caption: "Young people who didn't exercise did worse on mood than the typical one who did",
     strength: "large",
     finding:
       "For 12-25 year olds, physical activity had a large effect on depressive symptoms, large enough that head-to-head reviews put it in the same conversation as front-line treatments. An umbrella review across 375 trials finds the same for anxiety.",
@@ -239,7 +245,7 @@ export const EVIDENCE: EvidenceItem[] = [
     strength: "moderate",
     finding:
       "Across 79 trials of depression and anxiety apps, people left sooner when the app used gamification. Reminders and human contact went the other way. They kept people in. It's the clearest argument against the badges-and-streaks playbook that most wellbeing apps run on.",
-    use: "why there are no points, levels or rewards anywhere in this app, and why streaks here forgive missed days instead of punishing them.",
+    use: "why there are no points, levels or rewards anywhere in this app, and why the days you tick are only ever added up, never taken away.",
     cite: "Liu et al., 2025, JAMA Psychiatry",
     url: "https://consensus.app/papers/details/3493cacd60695a7a8a9109ba87fb7825/",
   },
@@ -320,7 +326,7 @@ export const EVIDENCE: EvidenceItem[] = [
     tag: "Stress",
     design: "Meta-analysis · 12 randomised trials · N=785",
     figure: "6 in 10",
-    caption: "Do better on stress with breathwork, a small but real edge",
+    caption: "People without breathwork did worse on stress than the typical one with it: a small, real edge",
     strength: "small",
     finding:
       "Pooling twelve trials, breathwork produced small-to-moderate reductions in stress, anxiety and low mood compared with control groups. Real, but modest, which is exactly why it sits in this app as a one-minute tool rather than a centrepiece.",

@@ -53,7 +53,8 @@ export default function StressGuide() {
           <li>
             <strong>Fix an end time and write tomorrow&apos;s first move in one line.</strong> Naming
             the when and where in advance is the single best-evidenced planning technique there is:
-            across 94 tests, roughly 7 in 10 people did better with an if-then plan than without one.{" "}
+            across 94 tests, the typical person with an if-then plan did better than roughly 7 in 10
+            people without one.{" "}
             <span className="cite-note">(Gollwitzer &amp; Sheeran, 2006)</span> It matters here
             because the open loop is what follows you home.
           </li>

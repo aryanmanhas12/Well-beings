@@ -111,7 +111,7 @@ const MOVE_LIST: Move[] = [
   m("m-onetopic", "Pick the topic that scares me least and start there.", "Jo topic sabse kam darata hai, wahin se shuru.", { smaller: "m-5min" }),
   m("m-askfriend", "Ask one person to explain one topic.", "Kisi ek se ek topic samjhane ko bolo.", {
     smaller: "m-draft",
-    send: { en: "Hey, can you explain one topic to me today? Ten minutes is enough.", hinglish: "Yaar, aaj ek topic samjha sakte ho? Das minute kaafi hain." },
+    send: { en: "Hey, can you explain one topic to me today? Ten minutes is enough.", hinglish: "Yaar, aaj ek topic samjha dena please. Das minute kaafi hain." },
   }),
   m("m-draft", "Type the message. Sending can wait.", "Message type kar lo. Bhejna baad mein."),
   m("m-list3", "Write the next three topics on paper. Only three.", "Agle teen topic paper par likho. Sirf teen.", { smaller: "m-list1" }),
@@ -185,7 +185,7 @@ const MOVE_LIST: Move[] = [
   m("m-oneplace", "Find one place or group to try this week. Only find it.", "Is hafte try karne ke liye ek jagah ya group dhoondo. Sirf dhoondo."),
   m("m-oldfriend", "Message one old friend.", "Ek purane dost ko message karo.", {
     smaller: "m-draft",
-    send: { en: "Remembered you today. How are you?", hinglish: "Aaj tumhari yaad aayi. Kaise ho?" },
+    send: { en: "Remembered you today. How are you?", hinglish: "Aaj tumhari yaad aayi. Kya haal hai?" },
   }),
   m("m-nightplan", "Pick one thing for tonight: a call, a show, or an early sleep.", "Aaj raat ke liye ek cheez chuno: ek call, ek show, ya jaldi neend."),
   m("m-showup", "Say yes to one small thing this week, and show up.", "Is hafte ek chhoti cheez ko haan bolo, aur pahuncho."),
@@ -728,7 +728,7 @@ export const MINUTE_STRINGS: Record<MinuteLang, MinuteStrings> = {
     why: "Aisa ek minute jo galat hai use theek nahi karega. Research kehti hai ki bahut chhoti exercises thodi der ke liye bojh halka karti hain (Elefant et al. 2017), aur jis chhote plan ke saath \"kab\" juda ho, uske hone ke chance kaafi zyada hote hain (Gollwitzer & Sheeran 2006). Kya haath mein hai aur kya nahi, yeh alag karna us problem-solving tareeke ka pehla step hai jo Delhi ke schools mein students ke saath test hua (Michelson et al. 2020).",
     noticeTitle: "Aapke minute kya dikhate hain",
     noticeEmpty: "Teen minute ke baad yahan dikhega ki kya baar baar aata hai, aur usme kitna haath mein hai.",
-    noticeOnly: "Sirf aapke apne taps se bana. Isi phone par rehta hai, sirf aap dekh sakte hain.",
+    noticeOnly: "Sirf aapke apne taps se bana. Isi phone par rehta hai, aur kisi ko nahi dikhta.",
     step: (n, total) => `Step ${n} / ${total}`,
   },
 };

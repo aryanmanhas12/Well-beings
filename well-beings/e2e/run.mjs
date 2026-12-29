@@ -7,7 +7,9 @@
  *
  * Starts the static server, runs each suite in its own process (so one
  * crash cannot hide another suite's result), and exits non-zero if any
- * check failed. Each suite prints ✓/✗ per check and a summary line.
+ * check failed. Each suite prints ✓/✗ per check and a summary line, and
+ * exits non-zero itself. Until December 2026 `layout` and `logo` did
+ * neither: they printed their problems and were counted as passed.
  */
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";

@@ -5,6 +5,7 @@ import type { Haven } from "@/hooks/useHaven";
 import { CUES, HAND, MINUTE_STRINGS, MOVES, TOPICS, TOPIC_ORDER, dealCards, movesFor, say, smallerMove, type CueId, type MinuteLang, type TensionCard, type TopicId } from "@/lib/minute";
 import { sfx } from "@/lib/sfx";
 import { tick } from "@/lib/haptics";
+import { pageZoom } from "@/lib/zoom";
 import { BloomSun } from "../haven/BloomSun";
 import type { GoTo } from "../haven/shared";
 import { Draggable, MOTION_OK, gsap, useGSAP } from "./gsap";
@@ -129,7 +130,7 @@ export function MinuteFlow({
         commit(pile);
         return;
       }
-      const far = window.innerHeight * 0.55;
+      const far = (window.innerHeight / pageZoom()) * 0.55;
       gsap.to(el, { y: pile === "mine" ? far : -far, rotation: pile === "mine" ? 5 : -5, scale: 0.7, duration: calm ? 0.42 : 0.28, ease: "power2.in", onComplete: () => commit(pile) });
     },
     [step, commit, calm],
@@ -143,8 +144,11 @@ export function MinuteFlow({
       mm.add(MOTION_OK, () => {
         const el = wrap.current;
         if (!el || step !== "sort") return;
-        const far = window.innerHeight * 0.55;
-        const reach = Math.min(110, window.innerHeight * 0.14);
+        /* The card moves in the page's pixels, the finger in the screen's:
+           the same push throws it at every text size. */
+        const z = pageZoom();
+        const far = (window.innerHeight / z) * 0.55;
+        const reach = Math.min(110, window.innerHeight * 0.14) / z;
         gsap.fromTo(el.firstElementChild, { scale: 0.86, y: 16 }, { scale: 1, y: 0, duration: calm ? 0.55 : 0.4, ease: calm ? "power2.out" : "back.out(1.7)" });
         const [drag] = Draggable.create(el, {
           type: "y",

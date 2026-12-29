@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { crisisLines, helplineHref } from "@/lib/helplines";
+import { crisisLines, helplineHref, oneWord } from "@/lib/helplines";
 import type { HelplineRegion } from "@/lib/types";
 import type { PlanContact } from "@/lib/haven";
 import { HOME_STRINGS, homeLang } from "@/lib/homeWords";
@@ -60,7 +60,7 @@ export function UrgentCare({
             <>
               <span style={{ minWidth: 0 }}>
                 <span className="call-name">{lineNote(h.name, lang)}</span>
-                <span className="call-number">{lineNote(first, lang)}</span>
+                <span className="call-number">{oneWord(lineNote(first, lang))}</span>
                 <small>{lineSmall(h, lang, rest)}</small>
               </span>
               <span className="call-icon" aria-hidden="true">

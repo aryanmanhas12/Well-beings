@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { hold, release } from "@/lib/ambient";
+import type { SpeechProblem } from "@/lib/words/voice";
 
 /**
  * Speech to text, for the people who find it easier to say a thing than to
@@ -121,7 +122,9 @@ export function useSpeech({ lang, onFinal }: { lang: string; onFinal: (text: str
   const [status, setStatus] = useState<SpeechStatus>("idle");
   const [interim, setInterim] = useState("");
   const [local, setLocal] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  /* What went wrong, not the sentence about it: the button says it in the
+     language of the app (lib/words/voice.ts). */
+  const [error, setError] = useState<SpeechProblem | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const onFinalRef = useRef(onFinal);
   useEffect(() => {
@@ -243,11 +246,7 @@ export function useSpeech({ lang, onFinal }: { lang: string; onFinal: (text: str
         /* "no-speech" and "aborted" are someone pausing or tapping stop, not
            failures worth a message; `end` (or the grace timer) follows. */
         if (e.error === "no-speech" || e.error === "aborted") return;
-        setError(
-          e.error === "not-allowed" || e.error === "service-not-allowed"
-            ? "The microphone is blocked for this site, or dictation is off. You can allow it in the browser's settings (on iPhone and iPad: Settings, then Siri, then allow dictation)."
-            : "Voice stopped working just now. Typing still works, and so does your keyboard's mic key.",
-        );
+        setError(e.error === "not-allowed" || e.error === "service-not-allowed" ? "blocked" : "stopped");
         hardStop(s, "error");
       };
       sessionRef.current = s;
@@ -260,7 +259,7 @@ export function useSpeech({ lang, onFinal }: { lang: string; onFinal: (text: str
       try {
         rec.start();
       } catch {
-        setError("Voice could not start. Typing still works, and so does your keyboard's mic key.");
+        setError("nostart");
         finish(s, "error");
         return;
       }
@@ -314,9 +313,12 @@ export function useSpeech({ lang, onFinal }: { lang: string; onFinal: (text: str
 
 /** The recognition language for the app's UI language. English defaults to
     Indian English because India is this app's default region and its accent
-    is the one most often mis-heard by an en-US model. */
+    is the one most often mis-heard by an en-US model. Hinglish is spoken
+    Hindi: an English model turns it into English words that sound alike. The
+    words come back in Devanagari, which the crisis check and "Sit with me"
+    read as well as Roman letters. */
 export function speechLang(appLang: string): string {
-  if (appLang === "hi") return "hi-IN";
+  if (appLang === "hi" || appLang === "hinglish") return "hi-IN";
   if (typeof navigator !== "undefined" && /^en-(IN|GB|US|AU|NZ|CA)$/i.test(navigator.language)) return navigator.language;
   return "en-IN";
 }

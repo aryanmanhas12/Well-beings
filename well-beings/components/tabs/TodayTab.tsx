@@ -33,7 +33,7 @@ export function TodayTab({ wb }: { wb: Wellbeings }) {
 
   return (
     <div data-screen-label="Today" style={{ display: "flex", flexWrap: "wrap", gap: 26, alignItems: "flex-start" }}>
-      <div style={{ flex: "1 1 440px", minWidth: 300 }}>
+      <div style={{ flex: "1 1 440px", minWidth: "min(100%, 300px)" }}>
         <h2 style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 24, margin: "0 0 2px" }}>
           {"Your " + day + (p.name ? ", " + p.name : "")}
         </h2>
@@ -46,44 +46,45 @@ export function TodayTab({ wb }: { wb: Wellbeings }) {
               </span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 13.5 }}>{s.label}</div>
-                {s.note && <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)" }}>{s.note}</div>}
+                {s.note && <div style={{ fontSize: 12, color: "var(--color-neutral-500)" }}>{s.note}</div>}
               </div>
             </div>
           ))}
         </div>
-        <div style={{ fontSize: 11.5, color: "var(--color-neutral-600)", marginTop: 10 }}>
+        <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginTop: 10 }}>
           Blocks flex around classes and shifts. The anchors that matter most are the wake time, the shutdown,
           and lights-out.
         </div>
       </div>
 
-      <div style={{ flex: "0 1 340px", minWidth: 290, display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ flex: "0 1 340px", minWidth: "min(100%, 290px)", display: "flex", flexDirection: "column", gap: 16 }}>
         <div className="card" data-tour="daily-checkin" style={{ padding: 18 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <span style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 15 }}>Daily check-in</span>
             {checkedInToday && (
-              <span className="tag tag-accent" style={{ fontSize: 10 }}>
+              <span className="tag tag-accent" style={{ fontSize: 12 }}>
                 Logged today
               </span>
             )}
           </div>
           {CHECKIN_ROWS.map((row) => (
             <div key={row.field} style={{ marginBottom: 12 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "var(--color-neutral-500)", marginBottom: 5 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--color-neutral-500)", marginBottom: 5 }}>
                 <span>{row.label}</span>
                 <span>{row.hint}</span>
               </div>
-              <div style={{ display: "flex", gap: 6 }}>
+              <div role="group" aria-label={`${row.label}, 1 to 5, ${row.hint.replace("→", "to")}`} style={{ display: "flex", gap: "clamp(3px, 1.2 * var(--vw), 6px)" }}>
                 {[1, 2, 3, 4, 5].map((v) => {
                   const sel = today[row.field] === v;
                   return (
                     <button
                       key={v}
+                      className="scale-btn"
+                      data-answer="select"
+                      aria-pressed={sel}
                       onClick={() => wb.logCheckin(row.field, v)}
                       style={{
                         flex: 1,
-                        minWidth: 34,
-                        minHeight: 30,
                         borderRadius: "var(--radius-sm)",
                         border: sel ? "1px solid var(--color-accent)" : "1px solid var(--color-divider)",
                         background: sel ? "var(--color-accent-900)" : "transparent",
@@ -99,7 +100,7 @@ export function TodayTab({ wb }: { wb: Wellbeings }) {
               </div>
             </div>
           ))}
-          <div style={{ fontSize: 10.5, color: "var(--color-neutral-600)" }}>
+          <div style={{ fontSize: 12, color: "var(--color-neutral-600)" }}>
             Feeds your burnout radar. 10 seconds, stays on this device.
           </div>
         </div>
@@ -108,60 +109,28 @@ export function TodayTab({ wb }: { wb: Wellbeings }) {
 
         <div className="card" data-tour="habits" style={{ padding: 18 }}>
           <div style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 15, marginBottom: 4 }}>Habit stack</div>
-          <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)", marginBottom: 12 }}>
-            Anchored to things you already do. Missing a day doesn&apos;t reset progress. The research says it
-            doesn&apos;t matter.
+          <div style={{ fontSize: 12, color: "var(--color-neutral-500)", marginBottom: 12 }}>
+            Anchored to things you already do. Miss a day, or ten: the count only ever goes up.
           </div>
           {HABIT_DEFS.map((h) => {
             const done = wb.doneToday(h.id);
-            const n = wb.streakFor(h.id);
-            const streakLabel = calm ? (done ? "✓ today" : "") : n > 0 ? n + "-day streak" : "·";
+            const n = wb.daysDone(h.id);
+            const count = calm ? (done ? "✓ today" : "") : n > 0 ? `${n} ${n === 1 ? "day" : "days"}` : "";
             return (
-              <div key={h.id} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "8px 0", borderTop: "1px solid var(--color-divider)" }}>
-                <button
-                  className="habit-check"
-                  data-done={done}
-                  onClick={() => wb.toggleHabit(h.id)}
-                  aria-pressed={done}
-                  aria-label={(done ? "Un-tick" : "Tick") + " habit: " + h.habit}
-                  style={{
-                    width: 20,
-                    height: 20,
-                    flex: "none",
-                    borderRadius: 6,
-                    border: done ? "1px solid var(--color-accent)" : "1px solid var(--color-neutral-700)",
-                    background: done ? "var(--color-accent-800)" : "transparent",
-                    color: "var(--color-accent-200)",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    padding: 0,
-                    marginTop: 3,
-                  }}
-                >
+              /* The whole row ticks it: the box alone was 20px. */
+              <button key={h.id} type="button" className="habit-row" aria-pressed={done} onClick={() => wb.toggleHabit(h.id)}>
+                <span className="habit-check" data-done={done} aria-hidden="true">
                   {done && <CheckIcon />}
-                </button>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 11, color: "var(--color-neutral-500)" }}>{h.anchor}</div>
-                  <div style={{ fontSize: 13 }}>{h.habit}</div>
-                </div>
-                <span
-                  /* Re-keyed on the streak value so the count animates only
-                     when it actually changes, not on every unrelated render. */
-                  key={h.id + ":" + n}
-                  className={done && n > 0 ? "streak-tick" : undefined}
-                  style={{
-                    fontSize: 11,
-                    color: "var(--color-accent-300)",
-                    whiteSpace: "nowrap",
-                    display: "inline-block",
-                    fontVariantNumeric: "tabular-nums",
-                  }}
-                >
-                  {streakLabel}
                 </span>
-              </div>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontSize: 12, color: "var(--color-neutral-500)" }}>{h.anchor}</span>
+                  <span style={{ display: "block", fontSize: 13 }}>{h.habit}</span>
+                </span>
+                {/* Keyed on the count, so it moves only when it changes. */}
+                <span key={n} className={done && n > 0 ? "habit-count tick" : "habit-count"}>
+                  {count}
+                </span>
+              </button>
             );
           })}
         </div>

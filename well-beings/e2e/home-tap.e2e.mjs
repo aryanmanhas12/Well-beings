@@ -28,4 +28,5 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
   await ctx.close();
 }
 console.log(`${pass} passed, ${fail} failed`);
+if (fail) process.exitCode = 1;
 await b.close();

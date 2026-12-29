@@ -143,4 +143,5 @@ console.log("6. the listener's microphone");
   await ctx.close();
 }
 console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) process.exitCode = 1;
 await browser.close();

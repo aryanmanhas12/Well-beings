@@ -1,6 +1,8 @@
 "use client";
 
 import { speechLang, useSpeech } from "@/hooks/useSpeech";
+import { VOICE } from "@/lib/words/voice";
+import { useWords } from "./lang";
 
 /**
  * A microphone next to a text box. Tap, talk, and the words land in the box
@@ -20,6 +22,7 @@ export function VoiceButton({
   size?: number;
 }) {
   const speech = useSpeech({ lang: speechLang(appLang), onFinal: onText });
+  const w = useWords(VOICE);
 
   if (speech.status === "unsupported") return null;
 
@@ -32,8 +35,8 @@ export function VoiceButton({
         className={`btn voice-btn${listening ? " voice-btn-live" : ""}`}
         onClick={listening ? speech.stop : speech.start}
         aria-pressed={listening}
-        aria-label={listening ? "Stop listening" : "Speak instead of typing"}
-        title={listening ? "Stop listening" : "Speak instead of typing"}
+        aria-label={listening ? w.stop : w.speak}
+        title={listening ? w.stop : w.speak}
         style={{ width: size, height: size }}
       >
         {listening ? (
@@ -55,7 +58,7 @@ export function VoiceButton({
           what has been heard so far, the same feedback a sighted user gets
           from the pulsing button and the grey preview. */}
       <span className="sr-only" aria-live="polite">
-        {listening ? `Listening${speech.local ? " on this device" : ""}. ${speech.interim}` : ""}
+        {listening ? `${speech.local ? w.heardLocal : w.heardCloud} ${speech.interim}` : ""}
       </span>
       {listening && speech.interim && (
         <p className="voice-interim" aria-hidden="true">
@@ -64,24 +67,19 @@ export function VoiceButton({
       )}
       {listening && (
         <p className="voice-note">
-          {speech.local ? "Listening on this phone. Nothing is sent." : "Listening through your browser's speech service."} Tap
-          the square to stop.
+          {speech.local ? w.local : w.cloud} {w.tapStop}
         </p>
       )}
 
       {speech.status === "asking" && (
-        <div className="voice-ask" role="group" aria-label="Before you speak">
-          <p>
-            This browser cannot turn speech into text on the phone itself. If you go ahead, it sends the audio to its
-            own speech service (Google in Chrome, Apple in Safari) to write it out. Arun never receives the audio. Your
-            keyboard&apos;s microphone key is another way to dictate.
-          </p>
+        <div className="voice-ask" role="group" aria-label={w.askLabel}>
+          <p>{w.ask}</p>
           <div className="voice-ask-actions">
             <button type="button" className="btn btn-primary" onClick={speech.allowCloud}>
-              Use voice anyway
+              {w.yes}
             </button>
             <button type="button" className="btn btn-secondary" onClick={speech.declineCloud}>
-              I&apos;ll type
+              {w.no}
             </button>
           </div>
         </div>
@@ -89,7 +87,7 @@ export function VoiceButton({
 
       {speech.status === "error" && speech.error && (
         <p className="voice-note" role="status">
-          {speech.error}
+          {w.problem[speech.error]}
         </p>
       )}
     </div>

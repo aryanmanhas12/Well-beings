@@ -4,34 +4,58 @@
  * Run: node --test scripts/test-ooh.mjs   (part of npm run verify)
  *
  * Ooh talks to people on their worst days. These are the rules its lines
- * must keep, checked across every scene the app can show.
+ * must keep, checked across every scene the app can show, in English and in
+ * Hinglish. (Hindi in Devanagari gets the Hinglish lines; lib/i18n.ts.)
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { allScripts, oohScript, GENTLE_MOODS, pageHeadingLine } from "../lib/oohScript.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import { MOODS, oohSvg } from "../lib/ooh.mjs";
+import { guessesGender, plainAndWhole, promisesNothingFalse } from "./word-rules.mjs";
 
-const lines = allScripts().flatMap((s) => [...s.lines, s.short, ...(s.beats ?? [])].map((l) => ({ ...l, id: s.id })));
+const SPOKEN = ["en", "hinglish"];
+const linesIn = (lang) => allScripts(lang).flatMap((s) => [...s.lines, s.short, ...(s.beats ?? [])].map((l) => ({ ...l, id: s.id, lang })));
+const lines = SPOKEN.flatMap(linesIn);
 
 test("every line fits a phone bubble", () => {
   for (const l of lines) assert.ok(l.text.length <= 120, `${l.id}: ${l.text.length} chars`);
 });
 
-test("no em dashes, like the rest of the copy", () => {
-  for (const l of lines) assert.ok(!/—/.test(l.text), `${l.id}: ${l.text}`);
+test("no em dashes, like the rest of the copy, and nothing in the wrong script", () => {
+  for (const l of lines) plainAndWhole(l.text, l.lang, `${l.id}: ${l.text}`);
+});
+
+test("in Hinglish Ooh says the same things in the same moods, and never guesses who is reading", () => {
+  const en = allScripts("en"), hinglish = allScripts("hinglish");
+  assert.equal(en.length, hinglish.length);
+  en.forEach((s, i) => {
+    const h = hinglish[i];
+    assert.deepEqual([h.id, !!h.quiet, h.lines.map((l) => l.mood), h.short.mood], [s.id, !!s.quiet, s.lines.map((l) => l.mood), s.short.mood], s.id);
+    assert.deepEqual((h.beats ?? []).map((b) => [b.id, b.at, b.mood, b.go?.room]), (s.beats ?? []).map((b) => [b.id, b.at, b.mood, b.go?.room]), s.id);
+    /* The guides, About and the other written pages are in English, and so
+       is what Ooh says on them. Nothing else may be left untranslated. */
+    if (s.id.startsWith("p-")) return;
+    const said = (x) => [...x.lines, x.short, ...(x.beats ?? [])].map((l) => l.text);
+    said(s).forEach((t, j) => assert.notEqual(said(h)[j], t, `${s.id} is still in English: ${t}`));
+  });
+  for (const l of linesIn("hinglish")) assert.equal(guessesGender(l.text, "hinglish"), null, `${l.id}: ${l.text}`);
 });
 
 test("Ooh never implies someone is watching, waiting or coming", () => {
   const bad = /\b(watching|monitor|we('| a)re here|i'?m here for you|i'?ll be here|someone will (call|come|reach)|we'?ll (call|contact|check)|alert(ed)?|notif(y|ied))\b/i;
   for (const l of lines) assert.ok(!bad.test(l.text), `${l.id}: ${l.text}`);
+  /* "You can change it any time" is the plan, not a phone line. */
+  for (const l of lines.filter((x) => x.id !== "plan")) promisesNothingFalse(l.text.replace(/care team[^.]*\. Someone you trust[^.]*\./, ""), `${l.id}: ${l.text}`);
 });
 
 test("on heavy, thoughts and urgent days Ooh is only ever gentle", () => {
-  for (const level of ["heavy", "thoughts", "urgent"]) {
-    for (const returning of [false, true]) {
-      const s = oohScript({ kind: "here", level, returning, hour: 12 });
-      for (const l of [...s.lines, s.short]) assert.ok(GENTLE_MOODS.includes(l.mood), `${level}: "${l.mood}" for "${l.text}"`);
+  for (const lang of SPOKEN) {
+    for (const level of ["heavy", "thoughts", "urgent"]) {
+      for (const returning of [false, true]) {
+        const s = oohScript({ kind: "here", level, returning, hour: 12 }, lang);
+        for (const l of [...s.lines, s.short]) assert.ok(GENTLE_MOODS.includes(l.mood), `${level}: "${l.mood}" for "${l.text}"`);
+      }
     }
   }
 });
@@ -64,9 +88,12 @@ test("remark ids are unique within a page", () => {
 
 test("thoughts and urgent always point at the numbers and the plan", () => {
   for (const level of ["thoughts", "urgent"]) {
-    const s = oohScript({ kind: "here", level, returning: false, hour: 12 });
-    const all = [...s.lines, s.short].map((l) => l.text).join(" ");
-    assert.match(all, /number|line/i);
+    for (const lang of SPOKEN) {
+      const s = oohScript({ kind: "here", level, returning: false, hour: 12 }, lang);
+      const all = [...s.lines, s.short].map((l) => l.text).join(" ");
+      assert.match(all, /number|line/i, `${level}, ${lang}`);
+      assert.match(all, /plan/i, `${level}, ${lang}`);
+    }
   }
 });
 

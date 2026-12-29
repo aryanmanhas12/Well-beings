@@ -55,14 +55,14 @@ export function PlanTab({ wb }: { wb: Wellbeings }) {
             border: "none",
           }}
         >
-          <div style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--color-accent-300)", marginBottom: 8 }}>
+          <div style={{ fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--color-accent-300)", marginBottom: 8 }}>
             Your sleep window
           </div>
           <div style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 28 }}>{sleepWindow}</div>
           <div style={{ fontSize: 12.5, color: "var(--color-accent-200)", marginTop: 6, textWrap: "pretty" }}>{sleepWindowWhy}</div>
         </div>
         <div className="card" style={{ flex: "1 1 300px", padding: 20 }}>
-          <div style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--color-neutral-500)", marginBottom: 8 }}>
+          <div style={{ fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--color-neutral-500)", marginBottom: 8 }}>
             This week&apos;s focus
           </div>
           <div style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 19 }}>{weekFocus}</div>
@@ -72,14 +72,14 @@ export function PlanTab({ wb }: { wb: Wellbeings }) {
 
       <h3 style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 18, margin: "0 0 4px" }}>Your interventions</h3>
       <p style={{ color: "var(--color-neutral-500)", fontSize: 12.5, margin: "0 0 16px" }}>
-        Chosen from your flags. Each one names its evidence. Tap through to the paper in the Library.
+        Picked from your answers. Each one names its evidence, and the papers are in the Evidence tab.
       </p>
-      <div data-tour="interventions" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 14, marginBottom: 34 }}>
+      <div data-tour="interventions" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 14, marginBottom: 34 }}>
         {interventions.map((iv) => (
           <div key={iv.title} className="card" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 9 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
               <div style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 15 }}>{iv.title}</div>
-              <span className="tag tag-outline" style={{ fontSize: 10, flex: "none" }}>
+              <span className="tag tag-outline" style={{ fontSize: 12, flex: "none" }}>
                 {iv.tag}
               </span>
             </div>
@@ -97,7 +97,7 @@ export function PlanTab({ wb }: { wb: Wellbeings }) {
                 Try it now · 1 min
               </button>
             )}
-            <div style={{ fontSize: 10.5, color: "var(--color-neutral-600)", marginTop: "auto" }}>{iv.src}</div>
+            <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginTop: "auto" }}>{iv.src}</div>
           </div>
         ))}
       </div>
@@ -105,14 +105,15 @@ export function PlanTab({ wb }: { wb: Wellbeings }) {
       <h3 style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 18, margin: "0 0 4px" }}>Weekly recovery quota</h3>
       <p style={{ color: "var(--color-neutral-500)", fontSize: 12.5, margin: "0 0 16px" }}>
         Recovery isn&apos;t a reward for finishing. It&apos;s what keeps the engine running. Tick them off
-        through the week.
+        through the week. Every Monday starts a clean one.
       </p>
-      <div data-tour="recovery-quota" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 12 }}>
+      <div data-tour="recovery-quota" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))", gap: 12 }}>
         {WEEKLY_DEFS.map((w) => {
-          const done = !!wb.weeklyDone[w.id];
+          const done = wb.doneThisWeek(w.id);
           return (
             <button
               key={w.id}
+              aria-pressed={done}
               onClick={() => wb.toggleWeekly(w.id)}
               style={{
                 textAlign: "left",
@@ -136,7 +137,7 @@ export function PlanTab({ wb }: { wb: Wellbeings }) {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: 11,
+                    fontSize: 12,
                     border: done ? "1px solid var(--color-accent)" : "1px solid var(--color-neutral-700)",
                     background: done ? "var(--color-accent-700)" : "transparent",
                     color: done ? "var(--color-accent-100)" : "transparent",
@@ -145,7 +146,7 @@ export function PlanTab({ wb }: { wb: Wellbeings }) {
                   ✓
                 </span>
               </div>
-              <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)", textAlign: "left", textWrap: "pretty" }}>{w.desc}</div>
+              <div style={{ fontSize: 12, color: "var(--color-neutral-500)", textAlign: "left", textWrap: "pretty" }}>{w.desc}</div>
             </button>
           );
         })}

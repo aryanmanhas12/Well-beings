@@ -56,6 +56,9 @@ export interface TalkWords {
 
   noteLabel: string;
   noteExample: string;
+  /** Under anything written to a person that sounds like danger. They may
+      read it tomorrow, so it must never be waited for. */
+  noteNow: (name: string) => string;
   exactly: (name: string) => string;
   /** Said only outside English: the summary itself is for a clinician. */
   inEnglish: string;
@@ -127,6 +130,7 @@ export const TALK: Words<TalkWords> = {
 
     noteLabel: "Anything you want to add?",
     noteExample: "e.g. Exams start next week and I’m not sleeping…",
+    noteNow: (name) => `${name || "They"} may not read this today. If you're thinking about ending your life, please don't wait for a reply. Use one of these now.`,
     exactly: (name) => `Exactly what ${name} will see`,
     inEnglish: "",
     preview: "Summary preview",
@@ -196,6 +200,7 @@ export const TALK: Words<TalkWords> = {
 
     noteLabel: "Kuch aur jodna hai?",
     noteExample: "jaise: Agle hafte exams hain aur neend nahi aa rahi…",
+    noteNow: (name) => `Ho sakta hai ${name || "woh"} yeh aaj na padh payein. Agar apni zindagi khatam karne ke khayal aa rahe hain, toh jawab ka intezaar mat karo. Abhi inme se kisi ek se madad lo.`,
     exactly: (name) => `${name} ko bilkul yahi dikhega`,
     inEnglish: "Summary English mein hai, taaki koi bhi doctor ise padh sake.",
     preview: "Summary ka preview",
@@ -265,6 +270,7 @@ export const TALK: Words<TalkWords> = {
 
     noteLabel: "कुछ और जोड़ना है?",
     noteExample: "जैसे: अगले हफ़्ते परीक्षा है और नींद नहीं आ रही…",
+    noteNow: (name) => `हो सकता है ${name || "वे"} यह आज न पढ़ पाएँ। अगर अपनी ज़िंदगी ख़त्म करने के ख़याल आ रहे हैं, तो जवाब का इंतज़ार न करें। अभी इनमें से किसी एक से मदद लें।`,
     exactly: (name) => `${name} को ठीक यही दिखेगा`,
     inEnglish: "सारांश अंग्रेज़ी में है, ताकि कोई भी डॉक्टर इसे पढ़ सके।",
     preview: "सारांश की झलक",

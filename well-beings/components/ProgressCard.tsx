@@ -88,7 +88,7 @@ function DimensionTrends({ checkins }: { checkins: Wellbeings["checkins"] }) {
     <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--color-divider)" }}>
       <div
         style={{
-          fontSize: 10.5,
+          fontSize: 12,
           letterSpacing: ".07em",
           textTransform: "uppercase",
           color: "var(--color-neutral-600)",
@@ -114,7 +114,7 @@ function DimensionTrends({ checkins }: { checkins: Wellbeings["checkins"] }) {
                   display: "block",
                   paddingLeft: 17,
                   color: "var(--color-neutral-500)",
-                  fontSize: 11.5,
+                  fontSize: 12,
                   textWrap: "pretty",
                 }}
               >
@@ -125,7 +125,7 @@ function DimensionTrends({ checkins }: { checkins: Wellbeings["checkins"] }) {
         })}
       </ul>
       {note && (
-        <p style={{ fontSize: 11.5, color: "var(--color-neutral-400)", margin: "12px 0 0", textWrap: "pretty" }}>
+        <p style={{ fontSize: 12, color: "var(--color-neutral-400)", margin: "12px 0 0", textWrap: "pretty" }}>
           {note}
         </p>
       )}
@@ -143,7 +143,7 @@ export function ProgressCard({ wb }: { wb: Wellbeings }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, marginBottom: 2 }}>
         <span style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 15 }}>Your trend</span>
         {p.direction !== "insufficient" && !calm && p.delta != null && (
-          <span style={{ fontSize: 11, color, fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ fontSize: 12, color, fontVariantNumeric: "tabular-nums" }}>
             {(p.delta > 0 ? "+" : "") + p.delta.toFixed(1)} vs last week
           </span>
         )}
@@ -153,13 +153,13 @@ export function ProgressCard({ wb }: { wb: Wellbeings }) {
 
       {p.direction !== "insufficient" && <Sparkline series={p.series} color={color} />}
 
-      <p style={{ fontSize: 11.5, color: "var(--color-neutral-500)", margin: "10px 0 0", textWrap: "pretty" }}>
+      <p style={{ fontSize: 12, color: "var(--color-neutral-500)", margin: "10px 0 0", textWrap: "pretty" }}>
         {p.detail}
       </p>
 
       <DimensionTrends checkins={wb.checkins} />
 
-      <p style={{ fontSize: 10.5, color: "var(--color-neutral-600)", margin: "8px 0 0", textWrap: "pretty" }}>
+      <p style={{ fontSize: 12, color: "var(--color-neutral-600)", margin: "8px 0 0", textWrap: "pretty" }}>
         No points, badges or rewards here. In 79 app trials, the ones without gamification had lower
         dropout, and seeing a real trend is what helps people keep going.
       </p>

@@ -72,7 +72,7 @@ function CrisisBubble({ m, s, lang }: { m: ChatMessage; s: Strings; lang: Lang }
         {s.crisisBody}
       </div>
       <HelplineList lines={m.lines || []} lang={lang} tone="accent" />
-      <div style={{ fontSize: 11.5, color: "var(--color-accent-300)", marginTop: 10 }}>{s.crisisFooter}</div>
+      <div style={{ fontSize: 12, color: "var(--color-accent-300)", marginTop: 10 }}>{s.crisisFooter}</div>
     </div>
   );
 }
@@ -113,16 +113,10 @@ function WhyNote({ why, s }: { why: string; s: Strings }) {
   return (
     <div style={{ marginBottom: 9 }}>
       <button
+        className="text-btn underlined"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        style={{
-          all: "unset",
-          cursor: "pointer",
-          fontSize: 11.5,
-          color: "var(--color-accent-400)",
-          textDecoration: "underline",
-          textUnderlineOffset: 3,
-        }}
+        style={{ fontSize: 12.5, color: "var(--color-accent-400)" }}
       >
         {open ? s.hideWhy : s.whyAsked}
       </button>
@@ -189,7 +183,7 @@ export function ChatScreen({ wb }: { wb: Wellbeings }) {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 4px 10px" }}>
-        <span className="tag tag-accent" style={{ fontSize: 10.5 }}>
+        <span className="tag tag-accent" style={{ fontSize: 12 }}>
           {wb.progSec}
         </span>
         <div
@@ -212,7 +206,7 @@ export function ChatScreen({ wb }: { wb: Wellbeings }) {
             }}
           />
         </div>
-        <span style={{ fontSize: 11, color: "var(--color-neutral-500)", fontVariantNumeric: "tabular-nums" }}>
+        <span style={{ fontSize: 12, color: "var(--color-neutral-500)", fontVariantNumeric: "tabular-nums" }}>
           {wb.progLabel}
         </span>
       </div>
@@ -237,12 +231,12 @@ export function ChatScreen({ wb }: { wb: Wellbeings }) {
         {/* Said once, up front: the chrome follows your language but the
             screener items don't, and that's deliberate — see lib/i18n.ts. */}
         {wb.settings.lang !== "en" && (
-          <div style={{ fontSize: 11, color: "var(--color-neutral-600)", marginBottom: 9, textWrap: "pretty" }}>
+          <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginBottom: 9, textWrap: "pretty" }}>
             {wb.s.screenerItemsEnglish}
           </div>
         )}
         {q?.sub && (
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "var(--color-neutral-500)", marginBottom: 9 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--color-neutral-500)", marginBottom: 9 }}>
             <LockIcon style={{ color: "var(--color-accent-400)" }} />
             {q.sub}
           </div>
@@ -258,7 +252,7 @@ export function ChatScreen({ wb }: { wb: Wellbeings }) {
                 style={{ fontSize: 12.5, flex: "0 1 auto" }}
               >
                 {i < 9 && (
-                  <span aria-hidden="true" style={{ color: "var(--color-neutral-600)", marginRight: 7, fontSize: 11 }}>
+                  <span aria-hidden="true" style={{ color: "var(--color-neutral-600)", marginRight: 7, fontSize: 12 }}>
                     {i + 1}
                   </span>
                 )}
@@ -297,29 +291,18 @@ export function ChatScreen({ wb }: { wb: Wellbeings }) {
         >
           {wb.canGoBack && (
             <button
+              className="text-btn"
               onClick={wb.back}
-              style={{
-                all: "unset",
-                cursor: "pointer",
-                fontSize: 11.5,
-                color: "var(--color-neutral-500)",
-              }}
+              style={{ fontSize: 12.5, color: "var(--color-neutral-500)" }}
             >
               {wb.s.changeLastAnswer}
             </button>
           )}
           <div style={{ flex: 1 }} />
           <button
+            className="text-btn"
             onClick={wb.openHelp}
-            style={{
-              all: "unset",
-              cursor: "pointer",
-              fontSize: 11.5,
-              color: "var(--color-accent-400)",
-              display: "flex",
-              alignItems: "center",
-              gap: 5,
-            }}
+            style={{ fontSize: 13.5, fontWeight: 600, color: "var(--color-accent-300)" }}
           >
             <ShieldIcon style={{ color: "currentColor" }} />
             {wb.s.helpNow}

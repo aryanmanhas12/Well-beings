@@ -32,7 +32,7 @@ export function JournalTab({ wb }: { wb: Wellbeings }) {
 
   return (
     <div data-screen-label="Journal" style={{ display: "flex", flexWrap: "wrap", gap: 26, alignItems: "flex-start" }}>
-      <div style={{ flex: "1 1 460px", minWidth: 300 }}>
+      <div style={{ flex: "1 1 460px", minWidth: "min(100%, 300px)" }}>
         <h2 style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 24, margin: "0 0 4px" }}>
           Write it down
         </h2>
@@ -42,14 +42,15 @@ export function JournalTab({ wb }: { wb: Wellbeings }) {
         </p>
 
         <div className="card" data-tour="journal-write" style={{ padding: 20, marginBottom: 16 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, marginBottom: 10 }}>
-            <span className="tag tag-accent" style={{ fontSize: 10 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 10 }}>
+            <span className="tag tag-accent" style={{ fontSize: 12 }}>
               {KIND_LABEL[prompt.kind]}
             </span>
             <button
+              className="text-btn underlined"
               onClick={() => setShowWhy((v) => !v)}
               aria-expanded={showWhy}
-              style={{ all: "unset", cursor: "pointer", fontSize: 11.5, color: "var(--color-accent-400)", textDecoration: "underline", textUnderlineOffset: 3 }}
+              style={{ fontSize: 12.5, color: "var(--color-accent-400)" }}
             >
               {showWhy ? "Hide" : "Why this prompt?"}
             </button>
@@ -84,7 +85,7 @@ export function JournalTab({ wb }: { wb: Wellbeings }) {
           />
 
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 11.5, color: "var(--color-neutral-600)", fontVariantNumeric: "tabular-nums" }}>
+            <span style={{ fontSize: 12, color: "var(--color-neutral-600)", fontVariantNumeric: "tabular-nums" }}>
               {words} {words === 1 ? "word" : "words"}
             </span>
             <div style={{ flex: 1 }} />
@@ -149,12 +150,12 @@ export function JournalTab({ wb }: { wb: Wellbeings }) {
         )}
       </div>
 
-      <div style={{ flex: "0 1 330px", minWidth: 280, display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ flex: "0 1 330px", minWidth: "min(100%, 280px)", display: "flex", flexDirection: "column", gap: 16 }}>
         <div className="card" data-tour="journal-cadence" style={{ padding: 18 }}>
           <div style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 15, marginBottom: 6 }}>Rhythm</div>
           <p style={{ fontSize: 12.5, color: "var(--color-neutral-400)", margin: 0, textWrap: "pretty" }}>{cadence.message}</p>
           {entries.length > 0 && (
-            <p style={{ fontSize: 11.5, color: "var(--color-neutral-600)", margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
+            <p style={{ fontSize: 12, color: "var(--color-neutral-600)", margin: "10px 0 0", fontVariantNumeric: "tabular-nums" }}>
               {recentWords(entries).toLocaleString()} words in the last 14 days · {entries.length} total{" "}
               {entries.length === 1 ? "entry" : "entries"}
             </p>
@@ -176,22 +177,16 @@ export function JournalTab({ wb }: { wb: Wellbeings }) {
             .map((e) => {
               const open = openEntry === e.at;
               return (
-                <div key={e.at} style={{ borderTop: "1px solid var(--color-divider)", padding: "9px 0" }}>
+                <div key={e.at} style={{ borderTop: "1px solid var(--color-divider)", padding: "4px 0" }}>
                   <button
+                    className="text-btn"
                     onClick={() => setOpenEntry(open ? null : e.at)}
                     aria-expanded={open}
-                    style={{
-                      all: "unset",
-                      cursor: "pointer",
-                      display: "flex",
-                      width: "100%",
-                      alignItems: "baseline",
-                      gap: 8,
-                    }}
+                    style={{ display: "flex", width: "100%", gap: 8 }}
                   >
                     <span style={{ fontSize: 12.5, flex: 1 }}>{fmtDate(e.at)}</span>
-                    <span style={{ fontSize: 10.5, color: "var(--color-neutral-600)" }}>{KIND_LABEL[e.kind]}</span>
-                    <span aria-hidden="true" style={{ fontSize: 10, color: "var(--color-neutral-600)" }}>
+                    <span style={{ fontSize: 12, color: "var(--color-neutral-600)" }}>{KIND_LABEL[e.kind]}</span>
+                    <span aria-hidden="true" style={{ fontSize: 12, color: "var(--color-neutral-600)" }}>
                       {open ? "▾" : "▸"}
                     </span>
                   </button>
@@ -215,7 +210,8 @@ export function JournalTab({ wb }: { wb: Wellbeings }) {
                             setOpenEntry(null);
                           }
                         }}
-                        style={{ all: "unset", cursor: "pointer", fontSize: 11, color: "var(--color-neutral-500)" }}
+                        className="text-btn"
+                        style={{ fontSize: 12.5, color: "var(--color-neutral-500)" }}
                       >
                         Delete this entry
                       </button>

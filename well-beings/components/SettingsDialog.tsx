@@ -4,6 +4,7 @@ import { OOH_SERVER, readOoh, setOohHidden, subscribeOoh } from "@/lib/oohStore"
 import { hapticsWanted, setHapticsWanted, subscribeHaptics } from "@/lib/haptics";
 import { setSfxWanted, sfxWanted, subscribeSfx } from "@/lib/sfx";
 import { InstallRow } from "./InstallApp";
+import { SwitchRow } from "./SwitchRow";
 import { PlanIntensity } from "@/lib/types";
 import { Theme } from "@/lib/storage";
 import { Lang, LANGS } from "@/lib/i18n";
@@ -62,17 +63,6 @@ export function SettingsDialog({
     <div
       className="dialog-backdrop"
       onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(12,7,26,.62)",
-        
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 100,
-        padding: 20,
-      }}
     >
       <div
         ref={ref}
@@ -81,17 +71,6 @@ export function SettingsDialog({
         aria-modal="true"
         aria-label={w.title}
         onClick={(e) => e.stopPropagation()}
-        style={{
-          maxWidth: 440,
-          width: "100%",
-          background: "var(--color-surface)",
-          borderRadius: "var(--radius-lg)",
-          boxShadow: "var(--shadow-lg)",
-          padding: 24,
-          maxHeight: "calc(100dvh - 40px)",
-          overflowY: "auto",
-          overscrollBehavior: "contain",
-        }}
       >
         <div
           style={{
@@ -177,43 +156,43 @@ export function SettingsDialog({
           </Row>
         )}
 
-        <Toggle
+        <SwitchRow
           label={w.contrast}
           hint={w.contrastHint}
           on={wb.settings.contrast}
           onChange={() => wb.setContrast(!wb.settings.contrast)}
         />
-        <Toggle
+        <SwitchRow
           label={w.calm}
           hint={w.calmHint}
           on={wb.settings.calmMode}
           onChange={() => wb.setCalmMode(!wb.settings.calmMode)}
         />
-        <Toggle
+        <SwitchRow
           label={w.music}
           hint={w.musicHint}
           on={music}
           onChange={() => setSoundWanted(!music)}
         />
-        <Toggle
+        <SwitchRow
           label={w.sounds}
           hint={w.soundsHint}
           on={sounds}
           onChange={() => setSfxWanted(!sounds)}
         />
-        <Toggle
+        <SwitchRow
           label={w.ooh}
           hint={w.oohHint}
           on={!ooh.hidden}
           onChange={() => setOohHidden(!ooh.hidden)}
         />
-        <Toggle
+        <SwitchRow
           label={w.vibration}
           hint={w.vibrationHint}
           on={haptics}
           onChange={() => setHapticsWanted(!haptics)}
         />
-        <Toggle
+        <SwitchRow
           label={w.sources}
           hint={w.sourcesHint}
           on={wb.settings.showCitations}
@@ -278,38 +257,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
     <div style={{ marginBottom: 16 }}>
       <div style={{ fontSize: 12.5, color: "var(--color-neutral-400)", marginBottom: 8 }}>{label}</div>
       {children}
-    </div>
-  );
-}
-
-function Toggle({
-  label,
-  hint,
-  on,
-  onChange,
-}: {
-  label: string;
-  hint: string;
-  on: boolean;
-  onChange: () => void;
-}) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-      <button
-        className="switch"
-        role="switch"
-        aria-checked={on}
-        aria-label={label}
-        data-on={on}
-        onClick={onChange}
-        style={{ flex: "none" }}
-      >
-        <span className="switch-knob" />
-      </button>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 500 }}>{label}</div>
-        <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)", textWrap: "pretty" }}>{hint}</div>
-      </div>
     </div>
   );
 }

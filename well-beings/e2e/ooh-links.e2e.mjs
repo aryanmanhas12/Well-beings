@@ -31,4 +31,5 @@ for (const [vp, apple, name] of [[{ width: 390, height: 844 }, true, "iPhone pat
   await ctx.close();
 }
 console.log(`${pass} passed, ${fail} failed`);
+if (fail) process.exitCode = 1;
 await b.close();

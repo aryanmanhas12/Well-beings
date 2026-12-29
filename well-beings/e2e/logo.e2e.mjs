@@ -49,5 +49,6 @@ const p = await ctx.newPage();
 await p.setContent(`<body style="margin:0;background:#ddd;display:flex;gap:12px;padding:12px"><img src="${BASE}icon.svg" width="16"><img src="${BASE}icon.svg" width="32"><img src="${BASE}icon-192.png" width="64"><img src="${BASE}icon-maskable.png" width="64" style="border-radius:50%"></body>`);
 await p.waitForTimeout(500);
 await p.screenshot({ path: `${SHOTS}/logo-icons.png` });
-console.log(fail ? `${fail} FAILED` : "logo checks passed");
+console.log(fail ? `✗ ${fail} failed` : "logo checks passed");
+if (fail) process.exitCode = 1;
 await browser.close();

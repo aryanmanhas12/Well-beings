@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { crisisLines, DEFAULT_REGION, HELPLINES, helplineHref } from "@/lib/helplines";
 import type { Lang } from "@/lib/i18n";
 import { inLang } from "@/lib/words/core";
@@ -65,20 +65,26 @@ export function CrisisStrip({ region }: { region?: HelplineRegion }) {
 
   return (
     <div className="crisis-strip" role="region" aria-label={s.label} lang={lang === "hinglish" ? "hi-Latn" : lang}>
-      <span className="crisis-dot" aria-hidden="true" />
-      <span className="crisis-lead">{s.lead}</span>
-      {lines.map((h, i) => (
-        <span key={h.name} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-          {i > 0 && (
-            <span className="crisis-sep" aria-hidden="true">
-              ·
-            </span>
-          )}
-          <a href={helplineHref(h)} {...(helplineHref(h)?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-            {h.tel ? [lineNote(shortName(h), lang), shortContact(h)].filter(Boolean).join(" ") : h.name}
-          </a>
+      <span className="crisis-fit">
+        <span className="crisis-lead">
+          <span className="crisis-dot" aria-hidden="true" />
+          {s.lead}
         </span>
-      ))}
+        <span className="crisis-lines">
+          {lines.map((h, i) => (
+            <Fragment key={h.name}>
+              {i > 0 && (
+                <span className="crisis-sep" aria-hidden="true">
+                  ·
+                </span>
+              )}
+              <a href={helplineHref(h)} {...(helplineHref(h)?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                {h.tel ? [lineNote(shortName(h), lang), shortContact(h)].filter(Boolean).join(" ") : h.name}
+              </a>
+            </Fragment>
+          ))}
+        </span>
+      </span>
     </div>
   );
 }

@@ -8,6 +8,11 @@ export type Situation = "School" | "University" | "Working" | "Between things" |
 export type Section = "Basics" | "Sleep" | "Rhythm" | "Life" | "Mood" | "Stress" | "Habits";
 export type PlanIntensity = "gentle" | "balanced" | "driven";
 
+/** Who a line for being hurt by somebody else is for: anyone it names, a
+    student being ragged, or someone abused for their caste. The last two are
+    shown under a reply only when that is what was said. */
+export type HarmKind = "any" | "campus" | "caste";
+
 export interface HelplineEntry {
   name: string;
   /** What to show — "116 123", "Text SHOUT to 85258", "Call or text 988". */
@@ -26,6 +31,11 @@ export interface HelplineEntry {
   who?: string;
   /** Belongs on a crisis surface, where a long list is a failure mode. */
   primary?: boolean;
+  /** For someone being hurt by somebody else, at home or outside. */
+  harm?: HarmKind;
+  /** A `harm` line that is there for everything else too. A whole list has
+      two parts, and this one stands in both. */
+  general?: boolean;
 }
 
 /** A place worth browsing, as opposed to a number to ring right now. */

@@ -36,7 +36,9 @@ import { tick } from "@/lib/haptics";
 import { unlockSfx } from "@/lib/sfx";
 import { setMusicMood } from "@/lib/ambient";
 import { moodForHour } from "@/lib/ambient-core.mjs";
+import { useBelowStrip } from "@/hooks/useBelowStrip";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { boxOf, pageZoom } from "@/lib/zoom";
 
 /**
  * Scoops & Snowballs, the game: a screen over the safe place, below the
@@ -205,7 +207,7 @@ export function ScoopsGame({ onClose, openUrgent }: { onClose: () => void; openU
   const [over, setOver] = useState(false);
   /* Only ever rendered after a tap on Play, so the window is there. */
   const [touch] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches);
-  const [top, setTop] = useState(0);
+  const top = useBelowStrip();
 
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -250,14 +252,10 @@ export function ScoopsGame({ onClose, openUrgent }: { onClose: () => void; openU
      urgent screen. The page under the game does not scroll. */
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    const measure = () => setTop(document.querySelector(".crisis-strip")?.getBoundingClientRect().bottom ?? 0);
-    measure();
-    window.addEventListener("resize", measure);
     document.documentElement.classList.add("game-open");
     root.current?.focus();
     const uncover = coverRoom(root.current);
     return () => {
-      window.removeEventListener("resize", measure);
       document.documentElement.classList.remove("game-open");
       setMusicMood(null);
       uncover();
@@ -410,12 +408,15 @@ export function ScoopsGame({ onClose, openUrgent }: { onClose: () => void; openU
     setPaused(false);
     setOver(false);
     setPlace(null);
+    /* The city is drawn in the screen's pixels, so it shows as much of
+       itself at every text size (lib/zoom.ts). */
     const fit = () => {
-      const rect = c.getBoundingClientRect();
-      r.resize(rect.width, rect.height, window.devicePixelRatio || 1);
-      const bars = root.current?.querySelector(".game-top")?.getBoundingClientRect();
-      const pad = root.current?.querySelector(".game-pad")?.getBoundingClientRect();
-      r.setInsets(bars ? bars.bottom - rect.top : 0, pad ? rect.bottom - pad.top : 0);
+      const z = pageZoom();
+      const box = boxOf(c);
+      r.resize(box.width * z, box.height * z, window.devicePixelRatio || 1);
+      const bars = root.current?.querySelector(".game-top");
+      const pad = root.current?.querySelector(".game-pad");
+      r.setInsets(bars ? (boxOf(bars).bottom - box.top) * z : 0, pad ? (box.bottom - boxOf(pad).top) * z : 0);
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -792,9 +793,10 @@ export function ScoopsGame({ onClose, openUrgent }: { onClose: () => void; openU
   /* ── touch and mouse on the city ─────────────────────────────────── */
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (screen !== "play" || pausedRef.current) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const z = pageZoom();
+    const box = boxOf(e.currentTarget);
+    const x = e.clientX - box.left * z;
+    const y = e.clientY - box.top * z;
     const r = rendRef.current;
     if (e.pointerType === "mouse") {
       if (e.button === 2) {
@@ -807,7 +809,7 @@ export function ScoopsGame({ onClose, openUrgent }: { onClose: () => void; openU
       }
       return;
     }
-    if (x < rect.width * 0.5 && !stick.current) {
+    if (x < box.width * z * 0.5 && !stick.current) {
       /* Left half: a stick appears under the thumb. */
       /* Capture keeps the stick when the thumb slides off the canvas; it can
          throw for a pointer the browser no longer tracks, and the stick
@@ -819,7 +821,7 @@ export function ScoopsGame({ onClose, openUrgent }: { onClose: () => void; openU
       }
       stick.current = { id: e.pointerId, ox: x, oy: y, x, y };
       if (base.current) {
-        base.current.style.transform = `translate(${x - 46}px, ${y - 46}px)`;
+        base.current.style.transform = `translate(calc(${x / z}px - 50%), calc(${y / z}px - 50%))`;
         base.current.classList.add("is-on");
       }
       if (knob.current) knob.current.style.transform = "translate(0px, 0px)";
@@ -832,14 +834,15 @@ export function ScoopsGame({ onClose, openUrgent }: { onClose: () => void; openU
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const st = stick.current;
     if (!st || st.id !== e.pointerId) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    st.x = e.clientX - rect.left;
-    st.y = e.clientY - rect.top;
+    const z = pageZoom();
+    const box = boxOf(e.currentTarget);
+    st.x = e.clientX - box.left * z;
+    st.y = e.clientY - box.top * z;
     const dx = st.x - st.ox;
     const dy = st.y - st.oy;
     const len = Math.hypot(dx, dy);
     const m = Math.min(len, 40) / (len || 1);
-    if (knob.current) knob.current.style.transform = `translate(${dx * m}px, ${dy * m}px)`;
+    if (knob.current) knob.current.style.transform = `translate(${(dx * m) / z}px, ${(dy * m) / z}px)`;
   };
   const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (stick.current?.id !== e.pointerId) return;
@@ -935,69 +938,73 @@ export function ScoopsGame({ onClose, openUrgent }: { onClose: () => void; openU
         onContextMenu={(e) => e.preventDefault()}
       />
 
-      <div className="game-top">
-        <button type="button" className="game-chip" onClick={leave}>
-          <span aria-hidden="true">←</span> Back
-        </button>
-        {screen === "play" && (
-          <div className="game-bars">
-            {bar("me", me.name, LEADER[team], 1)}
-            {bar("rival", rival.name, LEADER[rivalTeam], -1)}
+      {/* What lies over the city, in rows (.game-hud), so that the street sign
+          is never over a bar nor a splat over the sign, whatever the text. */}
+      <div className="game-hud">
+        <div className="game-top">
+          <button type="button" className="game-chip" onClick={leave}>
+            <span aria-hidden="true">←</span> Back
+          </button>
+          {screen === "play" && (
+            <div className="game-bars">
+              {bar("me", me.name, LEADER[team], 1)}
+              {bar("rival", rival.name, LEADER[rivalTeam], -1)}
+            </div>
+          )}
+          <div className="game-top-end">
+            {screen === "play" && !over && (
+              <button type="button" className="game-chip" onClick={() => setPaused(true)} aria-label="Pause">
+                <span aria-hidden="true">❚❚</span>
+              </button>
+            )}
+            <button type="button" className="game-chip game-help" onClick={help}>
+              Help now
+            </button>
+          </div>
+        </div>
+
+        {/* Gone once someone is splatted out: at the ending everybody comes
+            over, pals included, and the row lit up as if they had been found
+            in play while the card said "0 of 2 pals". */}
+        {screen === "play" && !over && (
+          <div className="game-side">
+            <p className="game-team-row">
+              <span className="sr-only">{`Pals found: ${hud.pals} of 2.${hud.army ? ` ${hud.army} friends from the army with you.` : ""}`}</span>
+              <span aria-hidden="true">Pals</span>
+              {[0, 1].map((i) => (
+                <span key={i} className={`game-paw${i < hud.pals ? " is-on" : ""}`} aria-hidden="true" />
+              ))}
+              {hud.army > 0 && (
+                <span className="game-army" aria-hidden="true">
+                  +{hud.army}
+                </span>
+              )}
+            </p>
+            {hud.chips.length > 0 && (
+              <ul className="game-powers" aria-label="What's on you">
+                {hud.chips.map((p) => (
+                  <li key={p.kind} className={p.kind === "trapped" || p.kind === "pied" || p.kind === "chilly" ? "is-state" : undefined}>
+                    {p.kind === "trapped" || p.kind === "pied" || p.kind === "chilly" ? <span className="game-state-dot" aria-hidden="true" /> : <PowerChip kind={p.kind} />}
+                    <span>{p.kind === "trapped" || p.kind === "pied" || p.kind === "chilly" ? p.label : `${POWER_NAMES[p.kind]} ${p.label}`}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
-        <div className="game-top-end">
-          {screen === "play" && !over && (
-            <button type="button" className="game-chip" onClick={() => setPaused(true)} aria-label="Pause">
-              <span aria-hidden="true">❚❚</span>
-            </button>
-          )}
-          <button type="button" className="game-chip game-help" onClick={help}>
-            Help now
-          </button>
-        </div>
-      </div>
 
-      {/* Gone once someone is splatted out: at the ending everybody comes
-          over, pals included, and the row lit up as if they had been found
-          in play while the card said "0 of 2 pals". */}
-      {screen === "play" && !over && (
-        <div className="game-side">
-          <p className="game-team-row">
-            <span className="sr-only">{`Pals found: ${hud.pals} of 2.${hud.army ? ` ${hud.army} friends from the army with you.` : ""}`}</span>
-            <span aria-hidden="true">Pals</span>
-            {[0, 1].map((i) => (
-              <span key={i} className={`game-paw${i < hud.pals ? " is-on" : ""}`} aria-hidden="true" />
-            ))}
-            {hud.army > 0 && (
-              <span className="game-army" aria-hidden="true">
-                +{hud.army}
-              </span>
-            )}
-          </p>
-          {hud.chips.length > 0 && (
-            <ul className="game-powers" aria-label="What's on you">
-              {hud.chips.map((p) => (
-                <li key={p.kind} className={p.kind === "trapped" || p.kind === "pied" || p.kind === "chilly" ? "is-state" : undefined}>
-                  {p.kind === "trapped" || p.kind === "pied" || p.kind === "chilly" ? <span className="game-state-dot" aria-hidden="true" /> : <PowerChip kind={p.kind} />}
-                  <span>{p.kind === "trapped" || p.kind === "pied" || p.kind === "chilly" ? p.label : `${POWER_NAMES[p.kind]} ${p.label}`}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+        {place && screen === "play" && (
+          <div className="game-place" key={place.n} aria-hidden="true">
+            <strong>{place.name}</strong>
+            <span>{place.blurb}</span>
+          </div>
+        )}
 
-      {place && screen === "play" && (
-        <div className="game-place" key={place.n} aria-hidden="true">
-          <strong>{place.name}</strong>
-          <span>{place.blurb}</span>
+        <div className="game-combo" ref={comboRef} data-on="false" aria-hidden="true">
+          <b>x2</b>
+          <span>combo</span>
         </div>
-      )}
-
-      <div className="game-toast" ref={toast} aria-hidden="true" />
-      <div className="game-combo" ref={comboRef} data-on="false" aria-hidden="true">
-        <b>x2</b>
-        <span>combo</span>
+        <div className="game-toast" ref={toast} aria-hidden="true" />
       </div>
       <p className="sr-only" aria-live="polite">
         {say}

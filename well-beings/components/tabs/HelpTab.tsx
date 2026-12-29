@@ -3,10 +3,12 @@ import { Theme } from "@/lib/storage";
 import { Wellbeings } from "@/hooks/useWellbeings";
 import { ronakLink } from "@/lib/bridge";
 import { GLOBAL_LINKS } from "@/lib/helplines";
-import { Lang, LANGS } from "@/lib/i18n";
-import { HelplineList } from "../HelplineList";
+import { Lang, LANGS, htmlLang } from "@/lib/i18n";
+import { HelplineGroups } from "../HelplineList";
 import { InstallApp } from "../InstallApp";
+import { SwitchRow } from "../SwitchRow";
 import { COMPANION_NAME } from "@/lib/site";
+import { lineNote } from "@/lib/words/safety";
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: "auto", label: "Auto" },
@@ -22,10 +24,12 @@ const SIZES: { value: number; label: string; preview: number }[] = [
   { value: 1.35, label: "A", preview: 17 },
 ];
 
-const INTENSITIES: { value: PlanIntensity; label: string; desc: string }[] = [
-  { value: "gentle", label: "Gentle", desc: "recovery-first" },
-  { value: "balanced", label: "Balanced", desc: "the default" },
-  { value: "driven", label: "Driven", desc: "maximum deep work" },
+/* The sentence over them says what each one does. It was said again inside
+   each button, which ran the third one off the side of a phone. */
+const INTENSITIES: { value: PlanIntensity; label: string }[] = [
+  { value: "gentle", label: "Gentle" },
+  { value: "balanced", label: "Balanced" },
+  { value: "driven", label: "Driven" },
 ];
 
 export function HelpTab({ wb, onReplayTour }: { wb: Wellbeings; onReplayTour: () => void }) {
@@ -45,11 +49,11 @@ export function HelpTab({ wb, onReplayTour }: { wb: Wellbeings; onReplayTour: ()
       </p>
 
       <div className="card" style={{ padding: 20, marginBottom: 18 }}>
-        <div style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--color-neutral-500)", marginBottom: 10 }}>
+        <div style={{ fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--color-neutral-500)", marginBottom: 10 }}>
           {"Helplines · " + region.label}
         </div>
-        <HelplineList lines={region.lines} lang={wb.settings.lang} />
-        <div style={{ fontSize: 11.5, color: "var(--color-neutral-600)", marginTop: 10 }}>{s.emergencyNote}</div>
+        <HelplineGroups region={region} lang={wb.settings.lang} />
+        <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginTop: 10 }}>{s.emergencyNote}</div>
       </div>
 
       <div className="card" style={{ padding: 20, marginBottom: 18 }}>
@@ -66,7 +70,7 @@ export function HelpTab({ wb, onReplayTour }: { wb: Wellbeings; onReplayTour: ()
               <a href={l.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13 }}>
                 {l.name} ↗
               </a>
-              <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)", textWrap: "pretty" }}>{l.note}</div>
+              <div lang={htmlLang(wb.settings.lang)} style={{ fontSize: 12, color: "var(--color-neutral-500)", textWrap: "pretty" }}>{lineNote(l.note, wb.settings.lang)}</div>
             </div>
           ))}
         </div>
@@ -132,7 +136,7 @@ export function HelpTab({ wb, onReplayTour }: { wb: Wellbeings; onReplayTour: ()
               </button>
             ))}
           </div>
-          <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)", marginTop: 8, textWrap: "pretty" }}>
+          <div style={{ fontSize: 12, color: "var(--color-neutral-500)", marginTop: 8, textWrap: "pretty" }}>
             {s.checkinEnglishOnly}
           </div>
         </div>
@@ -174,51 +178,26 @@ export function HelpTab({ wb, onReplayTour }: { wb: Wellbeings; onReplayTour: ()
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-          <button
-            className="switch"
-            role="switch"
-            aria-checked={wb.settings.contrast}
-            aria-label="High contrast"
-            data-on={wb.settings.contrast}
-            onClick={() => wb.setContrast(!wb.settings.contrast)}
-          >
-            <span className="switch-knob" />
-          </button>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500 }}>High contrast</div>
-            <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)" }}>
-              Maximum separation between text and background, with solid borders.
-            </div>
-          </div>
-        </div>
+        <SwitchRow
+          label="High contrast"
+          hint="Maximum separation between text and background, with solid borders."
+          on={wb.settings.contrast}
+          onChange={() => wb.setContrast(!wb.settings.contrast)}
+        />
 
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button
-            className="switch"
-            role="switch"
-            aria-checked={wb.settings.showCitations}
-            aria-label="Always show sources"
-            data-on={wb.settings.showCitations}
-            onClick={() => wb.setShowCitations(!wb.settings.showCitations)}
-          >
-            <span className="switch-knob" />
-          </button>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500 }}>Always show sources</div>
-            <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)", textWrap: "pretty" }}>
-              Off by default: a citation under every card turns into noise people stop reading. Sources are always
-              one tap away, and the Evidence tab keeps all of them in full.
-            </div>
-          </div>
-        </div>
+        <SwitchRow
+          label="Always show sources"
+          hint="Off by default: a citation under every card turns into noise people stop reading. Sources are always one tap away, and the Evidence tab keeps all of them in full."
+          on={wb.settings.showCitations}
+          onChange={() => wb.setShowCitations(!wb.settings.showCitations)}
+        />
       </div>
 
       <div className="card" style={{ padding: 20, marginBottom: 18 }}>
         <div style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 15, marginBottom: 8 }}>Your system</div>
         <div style={{ marginBottom: 16 }}>
           <div style={{ fontSize: 12.5, color: "var(--color-neutral-400)", marginBottom: 8 }}>
-            Plan intensity. Reshapes your daily schedule: recovery-first, balanced, or maximum deep-work blocks.
+            Plan intensity. Reshapes your daily schedule: Gentle puts recovery first, Balanced is the default, Driven has the most deep work.
           </div>
           <div className="seg" role="radiogroup" aria-label="Plan intensity">
             {INTENSITIES.map((it) => (
@@ -231,29 +210,16 @@ export function HelpTab({ wb, onReplayTour }: { wb: Wellbeings; onReplayTour: ()
                 onClick={() => wb.setPlanIntensity(it.value)}
               >
                 {it.label}
-                <span style={{ fontSize: 10.5, color: "var(--color-neutral-600)" }}>{it.desc}</span>
               </button>
             ))}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button
-            className="switch"
-            role="switch"
-            aria-checked={wb.settings.calmMode}
-            aria-label="Calm mode"
-            data-on={wb.settings.calmMode}
-            onClick={() => wb.setCalmMode(!wb.settings.calmMode)}
-          >
-            <span className="switch-knob" />
-          </button>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500 }}>Calm mode</div>
-            <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)" }}>
-              Low-stimulation mode: scores and streak numbers become words, for anxiety-sensitive users.
-            </div>
-          </div>
-        </div>
+        <SwitchRow
+          label="Calm mode"
+          hint="Scores and counts become words, for anyone numbers make anxious."
+          on={wb.settings.calmMode}
+          onChange={() => wb.setCalmMode(!wb.settings.calmMode)}
+        />
         <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--color-divider)" }}>
           <button className="btn btn-secondary" onClick={onReplayTour} style={{ fontSize: 12.5 }}>
             Show me around →

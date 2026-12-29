@@ -245,4 +245,5 @@ async function axe(p, label) {
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) process.exitCode = 1;
 await b.close();

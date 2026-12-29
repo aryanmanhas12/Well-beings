@@ -110,4 +110,5 @@ console.log("6. manifest");
   await ctx.close();
 }
 console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) process.exitCode = 1;
 await browser.close();

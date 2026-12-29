@@ -1,4 +1,4 @@
-import { chromium, BASE, LAUNCH, goRoom } from "./lib.mjs";
+import { auditor as look, chromium, BASE, LAUNCH, goRoom } from "./lib.mjs";
 const browser = await chromium.launch({ executablePath: LAUNCH.executablePath, args: ["--no-sandbox"] });
 
 /* The sunrise now plays once per session. Tests start past it, unless a
@@ -16,36 +16,16 @@ const seed = { introSeen: true, region: "in", arrivals: [{ at: new Date(Date.now
 /* An okay day, for the pages a heavy one does not show: the tension tiles,
    the minute and the reel. */
 const steady = { introSeen: true, region: "in", arrivals: [{ at: new Date(Date.now() - 600e3).toISOString(), mood: 4, hope: 4 }], minutes: [{ at: new Date(Date.now() - 86400e3).toISOString(), topic: "studies", mine: ["s-hour"], notMine: ["s-result", "s-log"], move: { id: "m-askfriend", cue: "now", status: "open" } }] };
-const problems = [];
-let checks = 0;
-for (const width of [320, 360, 390, 414, 768, 1024, 1440]) {
+/* Somebody who has done the wellbeing check, for the daily plan it builds. */
+const checked = { profile: { depth: "quick", move: 3, meals: 2, social: 3, recovery: 2, name: "Asha", age: "19-25", region: "in", situation: "Working", sleepHours: 8.5, sleepReg: 2, sleepQual: 3, sleepLatency: 2, sleepScreens: 3, wake: 7, workload: 2, phq: [3, 2], phqExpanded: false, gad: [3, 2], gadExpanded: false, bo: [3, 2, 3], audit: [], goal: "", phqScore: 5, gadScore: 5, boScore: 8, need: 8, sleepScore: 5, moodFlag: false, moodWatch: true, anxFlag: false, anxWatch: true, sleepBad: true, sleepWatch: true, boHigh: true, boWatch: true, overloaded: true, auditScore: 0, auditWatch: false, auditFlag: false }, checkins: {}, habitsDone: {}, weeklyDone: {}, journal: [{ at: new Date(Date.now() - 86400e3).toISOString(), promptId: "x", kind: "gratitude", text: "Chai with Didi", words: 3 }], crisis: false };
+const problems = [], tally = { checks: 0 };
+const auditor = (page, width) => look(page, width, problems, tally);
+const WIDTHS = [320, 360, 390, 414, 768, 1024, 1440];
+async function rooms(width) {
   const ctx = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce", hasTouch: width < 768, isMobile: width < 768 });
   let p = await ctx.newPage();
   await p.addInitScript((s) => localStorage.setItem("wellbeings-safe-v1", JSON.stringify(s)), seed);
-  const audit = async (label) => {
-    checks++;
-    const r = await p.evaluate(() => {
-      const doc = document.documentElement;
-      const over = doc.scrollWidth - doc.clientWidth;
-      const offenders = [];
-      if (over > 0) for (const el of document.querySelectorAll("body *")) { const b = el.getBoundingClientRect(); if (b.right > doc.clientWidth + 1 && getComputedStyle(el).position !== "fixed" && b.width > 0) offenders.push(el.tagName + "." + [...el.classList].join(".")); }
-      const small = [];
-      /* The stage is a fixed layer, so the page's own width says nothing
-         about it: anything of its that carries words or can be pressed
-         must sit inside the screen. */
-      for (const el of document.querySelectorAll(".stage button, .stage p, .stage h2, .stage blockquote, .stage summary")) { const b = el.getBoundingClientRect(); if (b.width > 0 && (b.right > doc.clientWidth + 1 || b.left < -1)) offenders.push("stage " + el.tagName + "." + [...el.classList].join(".")); }
-      for (const el of document.querySelectorAll("main button, main a.btn, .tabbar button, .nav button, .call-btn, .stage button")) {
-        const b = el.getBoundingClientRect(); if (!b.width || getComputedStyle(el).visibility === "hidden") continue;
-        if (b.height < 40 || b.width < 40) small.push(`${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 24)} ${Math.round(b.width)}x${Math.round(b.height)}`);
-      }
-      const tiny = [];
-      for (const el of document.querySelectorAll("main *, .stage *")) { if (!el.childNodes.length || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue; const fs = parseFloat(getComputedStyle(el).fontSize); if (fs < 12) tiny.push(`${el.textContent.trim().slice(0, 20)} ${fs}px`); }
-      return { over, offenders: offenders.slice(0, 5), small: [...new Set(small)].slice(0, 8), tiny: [...new Set(tiny)].slice(0, 5) };
-    });
-    if (r.over > 0 || r.offenders.length) problems.push(`${width}px ${label}: horizontal overflow ${r.over}px ${r.offenders.join(", ")}`);
-    if (r.small.length && width < 768) problems.push(`${width}px ${label}: small targets ${r.small.join(" | ")}`);
-    if (r.tiny.length) problems.push(`${width}px ${label}: text under 12px ${r.tiny.join(" | ")}`);
-  };
+  const audit = auditor(() => p, () => width);
   await p.goto(BASE); await p.waitForTimeout(500);
   await audit("here");
   for (const t of ["watch", "me", "hope", "plan", "reach"]) { await goRoom(p, t); await p.waitForTimeout(350); await audit(t); }
@@ -87,6 +67,79 @@ for (const width of [320, 360, 390, 414, 768, 1024, 1440]) {
     await c2.close();
   }
 }
+
+/* What is behind the rooms: the wellbeing check, its results, each part of
+   the daily plan it builds, Help, Settings and the urgent screen. Nothing
+   looked at these until December 2026, and 72 pieces of their small print
+   were 10 to 11.5px. One page of each, looked at at every width, because
+   the check takes a while to fill in. */
+const behind = async (storage) => {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce", hasTouch: true, isMobile: true, timezoneId: "Asia/Kolkata" });
+  const p = await ctx.newPage();
+  await p.addInitScript((st) => { for (const [k, v] of Object.entries(st)) if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(v)); }, storage);
+  let width = 320;
+  const audit = auditor(() => p, () => width);
+  const every = async (label) => {
+    await p.evaluate(() => document.querySelectorAll("main details, .dialog details").forEach((d) => (d.open = true)));
+    for (width of WIDTHS) { await p.setViewportSize({ width, height: 800 }); await p.waitForTimeout(80); await audit(label); }
+    width = 320;
+    await p.setViewportSize({ width, height: 800 });
+  };
+  await p.goto(BASE); await p.waitForTimeout(500);
+  return { ctx, p, every };
+};
+async function check() {
+  const { ctx, p, every } = await behind({ "wellbeings-safe-v1": steady });
+  await goRoom(p, "me");
+  await p.locator(".me .tool-row", { hasText: "A wellbeing check" }).click();
+  await p.locator("main .btn").first().waitFor(); await p.waitForTimeout(500);
+  await every("the check, before a question");
+  let asked = 0;
+  for (let i = 0; i < 70; i++) {
+    await p.waitForTimeout(400);
+    if (await p.locator(".app-measure-results").isVisible().catch(() => false)) break;
+    const opt = p.locator("main .btn.btn-secondary"), n = await opt.count(), input = p.locator("main input.input");
+    if (n && ++asked === 6) await every("the check, half way");
+    if (n) await opt.nth(Math.min(n - 1, 3)).click();
+    else if (await input.isVisible().catch(() => false)) { await input.fill("Asha"); await p.locator("main .btn.btn-primary").last().click(); }
+  }
+  if (await p.locator(".app-measure-results").isVisible().catch(() => false)) await every("its results");
+  else problems.push("the check never reached its results");
+  await ctx.close();
+}
+async function plan() {
+  const { ctx, p, every } = await behind({ "wellbeings-safe-v1": steady, "wellbeings-v1": { ...checked, settings: { lang: "en", showCitations: true } } });
+  await goRoom(p, "me");
+  await p.locator(".me .tool-row", { hasText: "My daily plan" }).click();
+  await p.locator('[role="tab"]').first().waitFor();
+  const tour = p.getByRole("dialog", { name: "Guided tour" });
+  await tour.waitFor({ timeout: 4000 }).catch(() => problems.push("the daily plan opened without its tour"));
+  await every("daily plan, the tour");
+  await p.keyboard.press("Escape"); await tour.waitFor({ state: "detached", timeout: 4000 });
+  for (const name of await p.locator('[role="tab"]').allTextContents()) {
+    await p.getByRole("tab", { name, exact: true }).click(); await p.waitForTimeout(200);
+    await every(`daily plan, ${name}`);
+  }
+  await ctx.close();
+}
+async function screens() {
+  for (const lang of ["en", "hinglish", "hi"]) {
+    const { ctx, p, every } = await behind({ "wellbeings-safe-v1": steady, "wellbeings-v1": { settings: { lang } } });
+    await p.locator("header .btn").last().click(); await p.locator(".dialog[role=dialog]").waitFor(); await p.waitForTimeout(150);
+    await every(`${lang} Help now`);
+    await p.keyboard.press("Escape"); await p.waitForTimeout(150);
+    await p.locator("header .btn-icon").last().click(); await p.locator(".dialog[role=dialog]").waitFor(); await p.waitForTimeout(150);
+    await every(`${lang} Settings`);
+    await ctx.close();
+  }
+}
+
+/* Side by side, three at a time: one after another this suite alone took
+   two minutes. */
+const jobs = [check, plan, screens, ...WIDTHS.map((w) => () => rooms(w))];
+const run = (job) => job().catch((e) => problems.push(`could not finish: ${e.message.split("\n").slice(0, 3).join(" ")} ${(e.stack.match(/layout\.e2e\.mjs:\d+/) || [""])[0]}`));
+await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await run(jobs.shift()); }));
 await browser.close();
-console.log(problems.length ? problems.join("\n") : "no problems");
-console.log(`${checks} layout checks`);
+console.log(problems.length ? problems.map((t) => `✗ ${t}`).join("\n") : "no problems");
+console.log(`${tally.checks} layout checks, ${problems.length} problems`);
+if (problems.length) process.exitCode = 1;

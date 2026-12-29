@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { tick, type TickKind } from "@/lib/haptics";
 import { sfx, unlockSfx, type Sfx } from "@/lib/sfx";
+import { boxOf, pageZoom } from "@/lib/zoom";
 
 /**
  * Feedback you can see, hear and (where the phone allows) feel, on every
@@ -119,18 +120,31 @@ function answer(t: Element): { sound: Sfx | null; feel: TickKind | null } | null
 export function Feedback() {
   const barRef = useRef<HTMLDivElement | null>(null);
   const layerRef = useRef<HTMLDivElement | null>(null);
+  /* The lights that lie on the page and scroll with it. They have a layer
+     that cuts off whatever passes its sides, so that a light, wherever it
+     is put, can never make the page wider than the phone. */
+  const lightsRef = useRef<HTMLDivElement | null>(null);
 
   /* Taps: a ring on the way down; sound and tick on the click itself (a
      click is what browsers count as permission to sound and vibrate). */
   useEffect(() => {
     let rings = 0;
-    const ring = (x: number, y: number, strong: boolean) => {
+    /* Lights are placed in the page's pixels; a finger lands on the
+       screen's (lib/zoom.ts). */
+    const place = (el: HTMLElement, x: number, y: number) => {
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+    };
+    const point = (e: MouseEvent) => {
+      const z = pageZoom();
+      return [e.clientX / z, e.clientY / z] as const;
+    };
+    const ring = ([x, y]: readonly [number, number], strong: boolean) => {
       const layer = layerRef.current;
       if (!layer || rings >= MAX_RINGS) return;
       const r = document.createElement("span");
       r.className = strong ? "fx-ring strong" : "fx-ring";
-      r.style.left = `${x}px`;
-      r.style.top = `${y}px`;
+      place(r, x, y);
       layer.append(r);
       rings++;
       let gone = false;
@@ -152,13 +166,12 @@ export function Feedback() {
         done();
       }, ms);
     };
-    const sparkle = (x: number, y: number) => {
+    const sparkle = ([x, y]: readonly [number, number]) => {
       const layer = layerRef.current;
       if (!layer || bursts >= MAX_BURSTS) return;
       const s = document.createElement("span");
       s.className = "fx-sparkles at-tap";
-      s.style.left = `${x}px`;
-      s.style.top = `${y}px`;
+      place(s, x, y);
       for (let i = 0; i < 8; i++) {
         const k = document.createElement("span");
         k.style.setProperty("--i", String(i));
@@ -168,13 +181,12 @@ export function Feedback() {
       bursts++;
       light(s, 1400, () => bursts--);
     };
-    const meteor = (x: number, y: number) => {
+    const meteor = ([x, y]: readonly [number, number]) => {
       const layer = layerRef.current;
       if (!layer || meteors >= MAX_METEORS) return;
       const m = document.createElement("span");
       m.className = "fx-meteor";
-      m.style.left = `${x}px`;
-      m.style.top = `${y}px`;
+      place(m, x, y);
       m.append(document.createElement("span"), document.createElement("span"));
       layer.append(m);
       meteors++;
@@ -186,11 +198,11 @@ export function Feedback() {
       const t = el?.closest?.(TAPPABLE);
       /* The sky itself, not a button on it: a shooting star. */
       if (!t && el?.closest?.(".sky")) {
-        meteor(e.clientX, e.clientY);
+        meteor(point(e));
         return;
       }
       if (!t || t.closest(".haptic-switch, .urgent")) return;
-      ring(e.clientX, e.clientY, !!t.closest(STRONG));
+      ring(point(e), !!t.closest(STRONG));
     };
     const onClick = (e: MouseEvent) => {
       const t = (e.target as Element | null)?.closest?.(TAPPABLE);
@@ -202,9 +214,9 @@ export function Feedback() {
       if (a.sound === "success") {
         /* A click from the keyboard has no position: use the button's middle. */
         if (e.detail === 0) {
-          const r = t.getBoundingClientRect();
-          sparkle(r.left + r.width / 2, r.top + r.height / 2);
-        } else sparkle(e.clientX, e.clientY);
+          const r = boxOf(t);
+          sparkle([r.left + r.width / 2, r.top + r.height / 2]);
+        } else sparkle(point(e));
       }
     };
     /* The first touch anywhere is the permission to make sound at all. */
@@ -244,15 +256,16 @@ export function Feedback() {
         spot = document.createElement("span");
         spot.className = "fx-spot";
         spot.setAttribute("aria-hidden", "true");
-        document.body.append(spot);
+        lightsRef.current?.append(spot);
       }
-      const r = el.getBoundingClientRect();
+      const r = boxOf(el);
+      const z = pageZoom();
       if (el !== target) {
         target = el;
-        spot.style.cssText = `left:${r.left + window.scrollX}px;top:${r.top + window.scrollY}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius || "18px"}`;
+        spot.style.cssText = `left:${r.left + window.scrollX / z}px;top:${r.top + window.scrollY / z}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius || "18px"}`;
       }
-      spot.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      spot.style.setProperty("--my", `${e.clientY - r.top}px`);
+      spot.style.setProperty("--mx", `${e.clientX / z - r.left}px`);
+      spot.style.setProperty("--my", `${e.clientY / z - r.top}px`);
       spot.dataset.on = "true";
     };
     const onMove = (e: PointerEvent) => {
@@ -307,21 +320,22 @@ export function Feedback() {
       /* The dock: only where the bar is a row of icons with words (720px
          and up); on a phone the bar is under a thumb, not a mouse. */
       const nb = window.innerWidth >= 720 ? (t?.closest?.<HTMLElement>(".tabbar") ?? null) : null;
+      const z = pageZoom();
       if (nb !== bar) {
         dropBar();
         if (nb) {
           bar = nb;
-          const left = nb.getBoundingClientRect().left;
+          const left = boxOf(nb).left;
           icons = [...nb.querySelectorAll<HTMLElement>(".tab-ico")].map((el) => {
-            const r = el.getBoundingClientRect();
+            const r = boxOf(el);
             return { el, x: r.left + r.width / 2 - left };
           });
         }
       }
       if (bar) {
-        const left = bar.getBoundingClientRect().left;
+        const left = boxOf(bar).left;
         for (const i of icons) {
-          const d = Math.abs(e.clientX - (left + i.x));
+          const d = Math.abs(e.clientX / z - (left + i.x));
           const s = 1 + 0.3 * Math.max(0, 1 - d / 130) ** 2;
           i.el.style.transform = s > 1.002 ? `translateY(${(-(s - 1) * 5).toFixed(2)}px) scale(${s.toFixed(3)})` : "";
         }
@@ -330,9 +344,9 @@ export function Feedback() {
       if (nt !== tilted) dropTilt();
       tilted = nt;
       if (nt) {
-        const r = nt.getBoundingClientRect();
-        const px = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
-        const py = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
+        const r = boxOf(nt);
+        const px = Math.max(-0.5, Math.min(0.5, (e.clientX / z - r.left) / r.width - 0.5));
+        const py = Math.max(-0.5, Math.min(0.5, (e.clientY / z - r.top) / r.height - 0.5));
         nt.style.setProperty("--ry", `${(px * 8).toFixed(2)}deg`);
         nt.style.setProperty("--rx", `${(-py * 8).toFixed(2)}deg`);
         nt.dataset.tilting = "true";
@@ -416,12 +430,17 @@ export function Feedback() {
     const seen = new WeakSet<Element>();
     const lastGlow = new WeakMap<Element, number>();
     let glows = 0;
-    let lastScroll = 0;
-    let lastTick = 0;
+    /* Never yet. Zero is the moment the page was asked for, and on a quick
+       phone that is under half a second ago: the cards lit up by themselves
+       as Home opened, the sky at the height it had before it knew whether
+       to ask. */
+    let lastScroll = -Infinity;
+    let lastTick = -Infinity;
 
     const glow = (el: HTMLElement, gliding: boolean) => {
       if (glows >= MAX_GLOWS) return;
-      const r = el.getBoundingClientRect();
+      const r = boxOf(el);
+      const z = pageZoom();
       /* A gliding card is caught mid-glide, shifted down 26px and scaled
          to 0.975 about its centre (see revealUp). The glow is laid where
          the card will land, at its real size, and runs the same glide, so
@@ -431,10 +450,13 @@ export function Feedback() {
       const left = r.left + r.width / 2 - w / 2;
       const top = r.top + r.height / 2 - h / 2 - (gliding ? 26 : 0);
       if (w < 40 || h < 24) return;
+      /* A heading or a callout on a written page has no edge of its own, so
+         the light stands clear of its words. */
+      const out = el.closest(".prose") ? 8 : 0;
       const g = document.createElement("span");
       g.className = gliding ? "fx-glow gliding" : "fx-glow";
-      g.style.cssText = `left:${left + window.scrollX}px;top:${top + window.scrollY}px;width:${w}px;height:${h}px;border-radius:${getComputedStyle(el).borderRadius || "18px"}`;
-      document.body.append(g);
+      g.style.cssText = `left:${left + window.scrollX / z - out}px;top:${top + window.scrollY / z}px;width:${w + out * 2}px;height:${h}px;border-radius:${getComputedStyle(el).borderRadius || "18px"}`;
+      lightsRef.current?.append(g);
       glows++;
       let gone = false;
       const end = () => {
@@ -509,6 +531,7 @@ export function Feedback() {
     <>
       <div className="scroll-dawn" ref={barRef} aria-hidden="true" />
       <div className="tap-layer" ref={layerRef} aria-hidden="true" />
+      <div className="lights" ref={lightsRef} aria-hidden="true" />
     </>
   );
 }

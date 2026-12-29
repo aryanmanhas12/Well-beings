@@ -1,4 +1,5 @@
-import { Intervention, PlanIntensity, Profile, RawAnswers, ScheduleBlock } from "./types";
+import type { Intervention, PlanIntensity, Profile, RawAnswers, ScheduleBlock } from "./types";
+import { localDateKey } from "./care.ts";
 
 export const SCALE: [string, number][] = [
   ["Not at all", 0],
@@ -66,14 +67,21 @@ export function fmt(h: number): string {
   const hh = Math.floor(h);
   const ap = hh >= 12 ? "pm" : "am";
   const h12 = ((hh + 11) % 12) + 1;
-  return h12 + (m ? ":" + String(m).padStart(2, "0") : ":00") + " " + ap;
+  /* A space that does not break, so "am" never starts a line of its own. */
+  return h12 + (m ? ":" + String(m).padStart(2, "0") : ":00") + "\u00a0" + ap;
 }
 
-/** Local-date key (YYYY-MM-DD) offset by `offset` days from today. */
-export function dateKey(offset = 0): string {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
-  return d.toISOString().slice(0, 10);
+/** Local-date key (YYYY-MM-DD) offset by `offset` days from today. Local for
+    real: it was cut out of toISOString() until December 2026, which is the
+    date in London, so in India everything logged between midnight and half
+    past five went under the day before. */
+export function dateKey(offset = 0, from: Date = new Date()): string {
+  return localDateKey(new Date(from.getFullYear(), from.getMonth(), from.getDate() + offset));
+}
+
+/** The Monday this week began, as a date key: the name of a week. */
+export function weekKey(from: Date = new Date()): string {
+  return dateKey(-((from.getDay() + 6) % 7), from);
 }
 
 export function buildSchedule(p: Profile, intensity: PlanIntensity): ScheduleBlock[] {
@@ -161,7 +169,7 @@ export function buildInterventions(p: Profile): Intervention[] {
     iv.push({
       title: "Movement as mood medicine",
       tag: "Mood",
-      why: "In trials with 12-25 year olds, exercise lifted low mood by about as much as front-line treatments do. Roughly 8 in 10 young people who moved regularly did better than those who didn't.",
+      why: "In trials with 12-25 year olds, exercise lifted low mood by about as much as front-line treatments do. The typical young person who moved regularly did better than about 8 in 10 of those who didn't.",
       steps: [
         "30 min, moderate: brisk walk, cycle, gym, sport, dance",
         "3× a week minimum; scheduled, not \"when I feel like it\"",
@@ -230,7 +238,7 @@ export function buildInterventions(p: Profile): Intervention[] {
   iv.push({
     title: "If-then your first block",
     tag: "Focus",
-    why: "Deciding the exact when and where in advance beats deciding in the moment. Across 94 studies, about 7 in 10 people did better with a plan than without. It works even better when mood is low, because the plan removes the decision.",
+    why: "Deciding the exact when and where in advance beats deciding in the moment. Across 94 tests, the typical person with a plan did better than about 7 in 10 of those without one. It works even better when mood is low, because the plan removes the decision.",
     steps: [
       "Tonight: \"If it’s [time] and I’m at [place], then I open [exact task]\"",
       "One line, absurdly specific, rehearse it once",

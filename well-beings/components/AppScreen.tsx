@@ -87,7 +87,7 @@ export function AppScreen({ wb, embedded = false }: { wb: Wellbeings; embedded?:
         {wb.settings.lang !== "en" && (
           <div
             style={{
-              fontSize: 11.5,
+              fontSize: 12,
               color: "var(--color-neutral-600)",
               marginBottom: 18,
               paddingBottom: 14,

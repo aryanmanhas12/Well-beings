@@ -35,8 +35,8 @@ export default function HabitsGuide() {
         <p>
           The best-evidenced technique for actually starting something is unglamorous: write a single
           sentence specifying the trigger and the action. &quot;If it is 9am and I am at my desk,
-          then I open the draft.&quot; Across 94 separate tests, about 7 in 10 people did better with
-          a plan in that form than without one.{" "}
+          then I open the draft.&quot; Across 94 separate tests, the typical person with a
+          plan in that form did better than about 7 in 10 of those without one.{" "}
           <span className="cite-note">(Gollwitzer &amp; Sheeran, 2006, Adv. Exp. Soc. Psych.)</span>
         </p>
         <p>

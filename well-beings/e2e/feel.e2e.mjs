@@ -24,7 +24,9 @@ function probe({ safe = { introSeen: true }, local = {}, session = {}, vibrate =
     if (vibrate === "real") {}
     else if (vibrate) navigator.vibrate = (p) => { window.__ticks.push(p); return true; };
     else { try { Object.defineProperty(Navigator.prototype, "vibrate", { value: undefined, configurable: true }); } catch {} }
-    const watch = () => { if (!document.documentElement) return setTimeout(watch, 0); new MutationObserver(() => {
+    /* Every light that ever outlined a card, to know if one came by itself. */
+    window.__lights = 0;
+    const watch = () => { if (!document.documentElement) return setTimeout(watch, 0); new MutationObserver((rs) => { for (const r of rs) for (const n of r.addedNodes) if (n.classList?.contains("fx-glow")) window.__lights++; }).observe(document, { childList: true, subtree: true }); new MutationObserver(() => {
       const r = document.documentElement;
       if (r.dataset.intro === "pending" && !r.hasAttribute("data-intro-gate") && window.__roseAt === undefined && window.__gated) {
         window.__roseAt = performance.now();
@@ -45,6 +47,9 @@ async function open(opts = {}, ctxOpts = {}) {
   return { ctx, p, errs };
 }
 const attr = (p, a) => p.evaluate((a) => document.documentElement.getAttribute(a), a);
+/* The opening is written into the page in all three languages, and the style
+   shows one, so what it says can only be read once it is on the screen. */
+const greeting = async (p) => { const l = p.locator(".intro-line").first(); await l.waitFor({ timeout: 4000 }); return (await l.innerText()).trim(); };
 
 console.log("1. the sunrise, every time Arun is opened, with the music in step");
 {
@@ -91,8 +96,8 @@ console.log("1. the sunrise, every time Arun is opened, with the music in step")
 }
 {
   const { ctx, p } = await open();
-  ok(await p.locator(".intro-line").first().innerText() === "Welcome back.", "someone who has been before is welcomed back");
   await p.getByRole("button", { name: "Without music" }).click();
+  ok(await greeting(p) === "Welcome back.", "someone who has been before is welcomed back");
   await p.waitForTimeout(600);
   ok(await attr(p, "data-intro-gate") === null, "“Without music” wakes the sun too");
   ok(await p.evaluate(() => localStorage.getItem("arun-sound-v1")) === "off", "and turns the music off");
@@ -102,7 +107,14 @@ console.log("1. the sunrise, every time Arun is opened, with the music in step")
 }
 {
   const { ctx, p } = await open({ safe: {} });
-  ok(await p.locator(".intro-line").first().innerText() === "You made it here.", "a first visit gets the first-visit words");
+  await p.getByRole("button", { name: "Without music" }).click();
+  ok(await greeting(p) === "You made it here.", "a first visit gets the first-visit words");
+  await ctx.close();
+}
+for (const [lang, words] of [["hinglish", "Phir se swagat hai."], ["hi", "फिर से स्वागत है।"]]) {
+  const { ctx, p } = await open({ local: { "arun-sound-v1": "off", "wellbeings-v1": JSON.stringify({ settings: { lang } }) } });
+  const says = await greeting(p);
+  ok(says === words, `in ${lang} from the first word: "${says}"`);
   await ctx.close();
 }
 {
@@ -286,6 +298,7 @@ console.log("4. Ronak's feel: sounds, sweep, glow, and Ooh alive");
   }
   const { ctx, p, errs } = await open({ session: { "arun-intro-session": "e2e" } });
   ok(await p.evaluate(() => window.__sfx.length) === 0, "and no sound player before the first tap");
+  ok(await p.evaluate(() => window.__lights) === 0, "nor does a card light up by itself as Home opens");
   await p.evaluate(() => window.scrollTo(0, 0));
   await tabTo(p, "Me");
   ok(await p.locator(".fx-sweep").count() === 1, "another room: a sweep of light down the screen");
@@ -362,4 +375,5 @@ for (const w of [320, 390, 1280]) {
   await ctx.close();
 }
 console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) process.exitCode = 1;
 await b.close();

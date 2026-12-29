@@ -1,4 +1,4 @@
-import { DirectoryLink, HelplineRegion, Region } from "./types";
+import type { DirectoryLink, HarmKind, HelplineRegion, Region } from "./types";
 
 /**
  * Real numbers, real links — every entry here was checked against the
@@ -19,6 +19,33 @@ import { DirectoryLink, HelplineRegion, Region } from "./types";
  * `primary` marks the two or three lines that belong on a crisis surface,
  * where a long list is a failure mode. Everything else surfaces in Help,
  * where browsing is the point.
+ *
+ * `harm` marks the lines for someone being hurt by somebody else. Until
+ * December 2026 there were none: One minute and Sit with me both sent such a
+ * person to Talk, and Talk had only lines about their mood. Checked 27
+ * December 2026 through a search index of the operators' own pages, because
+ * the sites could not be opened from where this was written:
+ *   - India, Women Helpline 181: toll free, 24 hours, for women affected by
+ *     violence (Ministry of Women and Child Development; pib.gov.in, PRID
+ *     2296048 and 1910101).
+ *   - India, Child Helpline 1098: toll free, 24x7, for a child or an adult
+ *     worried about one (missionvatsalya.wcd.gov.in; pib.gov.in, PRID
+ *     2148451 and 1942873).
+ *   - India, Anti-Ragging Helpline 1800 180 5522: toll free, 24x7, run for
+ *     the University Grants Commission (ugc.gov.in/page/Helpline.aspx and
+ *     antiragging.in; checked 29 December 2026 the same way).
+ *   - India, 14566: the National Helpline Against Atrocities on SCs/STs,
+ *     since renamed SAMBAL. Toll free, day and night, in Hindi, English and
+ *     the state's language (pib.gov.in, PRID 2317515 and 1780979; checked 29
+ *     December 2026).
+ *   - United States: 1-800-799-7233, or text START to 88788, free, 24/7
+ *     (thehotline.org).
+ *   - United Kingdom: 0808 2000 247, free, 24 hours (refuge.org.uk), and
+ *     Childline 0800 1111, free, any time (childline.org.uk).
+ *   - Canada has no single national line; canada.ca keeps the list by
+ *     province, and Kids Help Phone writes about family abuse itself.
+ *   - Australia: 1800 737 732, free, 24 hours (1800respect.org.au).
+ *   - New Zealand: 0800 733 843, free, 24 hours (womensrefuge.org.nz).
  */
 
 /**
@@ -99,6 +126,14 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
         url: "https://www.samhsa.gov/find-help/helplines/national-helpline",
         who: "Free treatment referrals for mental health and substance use",
       },
+      {
+        name: "Domestic Violence Hotline",
+        contact: "1-800-799-7233",
+        tel: "+18007997233",
+        url: "https://www.thehotline.org",
+        who: "If a partner or family member is hurting you · or text START to 88788",
+        harm: "any",
+      },
       { name: "Emergency", contact: "911", tel: "911", primary: true },
     ],
     links: [
@@ -157,6 +192,23 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
         hours: "Mon-Fri, 9am-6pm",
         who: "Information rather than crisis support",
       },
+      {
+        name: "Domestic Abuse Helpline",
+        contact: "0808 2000 247",
+        tel: "+448082000247",
+        url: "https://www.nationaldahelpline.org.uk",
+        who: "For women, and anyone worried about one · run by Refuge",
+        harm: "any",
+      },
+      {
+        name: "Childline",
+        contact: "0800 1111",
+        tel: "08001111",
+        url: "https://www.childline.org.uk",
+        who: "Under 19, about anything at all",
+        harm: "any",
+        general: true,
+      },
       { name: "Emergency", contact: "999", tel: "999", primary: true },
     ],
     links: [
@@ -191,6 +243,8 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
         url: "https://kidshelpphone.ca",
         who: "Young people · or text CONNECT to 686868",
         primary: true,
+        harm: "any",
+        general: true,
       },
       {
         name: "Hope for Wellness Help Line",
@@ -198,6 +252,13 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
         tel: "+18552423310",
         url: "https://www.hopeforwellness.ca",
         who: "All Indigenous peoples across Canada · counselling in Cree, Ojibway and Inuktitut on request",
+      },
+      {
+        name: "Family violence lines",
+        contact: "Find your province",
+        url: "https://www.canada.ca/en/public-health/services/health-promotion/stop-family-violence/services.html",
+        who: "Every province and territory, listed by the Government of Canada",
+        harm: "any",
       },
       { name: "Emergency", contact: "911", tel: "911", primary: true },
     ],
@@ -234,6 +295,8 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
         tel: "1800551800",
         url: "https://kidshelpline.com.au",
         who: "Ages 5-25",
+        harm: "any",
+        general: true,
       },
       {
         name: "13YARN",
@@ -241,6 +304,14 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
         tel: "139276",
         url: "https://www.13yarn.org.au",
         who: "Aboriginal and Torres Strait Islander people, yarn with a Lifeline-trained mob",
+      },
+      {
+        name: "1800RESPECT",
+        contact: "1800 737 732",
+        tel: "1800737732",
+        url: "https://1800respect.org.au",
+        who: "Domestic, family and sexual violence · or text 0458 737 732",
+        harm: "any",
       },
       { name: "Emergency", contact: "000", tel: "000", primary: true },
     ],
@@ -313,6 +384,42 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
         hours: "Mon-Sat, 10am-8pm",
         who: "Counselling by phone, email and chat",
       },
+      {
+        name: "Women Helpline",
+        contact: "181",
+        tel: "181",
+        url: "https://wcd.gov.in",
+        hours: "Day and night",
+        who: "For women: violence or harassment, at home or outside",
+        harm: "any",
+      },
+      {
+        name: "Child Helpline",
+        contact: "1098",
+        tel: "1098",
+        url: "https://missionvatsalya.wcd.gov.in",
+        hours: "Day and night",
+        who: "Under 18, or worried about a child",
+        harm: "any",
+      },
+      {
+        name: "Anti-Ragging Helpline",
+        contact: "1800 180 5522",
+        tel: "18001805522",
+        url: "https://www.antiragging.in",
+        hours: "Day and night",
+        who: "College students: ragging or bullying on campus",
+        harm: "campus",
+      },
+      {
+        name: "SC/ST Helpline",
+        contact: "14566",
+        tel: "14566",
+        url: "https://nhapoa.gov.in",
+        hours: "Day and night",
+        who: "Caste abuse or violence · Hindi, English and your state's language",
+        harm: "caste",
+      },
       { name: "Emergency", contact: "112", tel: "112", primary: true },
     ],
     links: [
@@ -358,6 +465,14 @@ export const HELPLINES: Record<Region, HelplineRegion> = {
            2026), so the shorter hours are the ones printed. */
         who: "Ages 12-24 · or text 234, 8am-midnight",
       },
+      {
+        name: "Women's Refuge",
+        contact: "0800 733 843",
+        tel: "0800733843",
+        url: "https://womensrefuge.org.nz",
+        who: "Women and children facing violence at home",
+        harm: "any",
+      },
       { name: "Emergency", contact: "111", tel: "111", primary: true },
     ],
     links: [
@@ -401,6 +516,59 @@ export function crisisLines(region: HelplineRegion) {
   const primary = region.lines.filter((l) => l.primary);
   return primary.length ? primary : region.lines.slice(0, 3);
 }
+
+const isEmergency = (l: { name: string }) => l.name === "Emergency";
+
+/**
+ * The lines for someone who says another person is hurting them, and the
+ * emergency number after them. A line for ragging or caste abuse comes first
+ * when that is what was said, and stays off the card when it was not: a card
+ * under a reply is a crisis surface, and three rows is what fits a small
+ * phone. Where a region has none, its crisis lines: `exact` says which it
+ * was, so the words above the list can be true.
+ */
+export function harmLines(region: HelplineRegion, about: HarmKind = "any") {
+  const harm = [...(about === "any" ? [] : region.lines.filter((l) => l.harm === about)), ...region.lines.filter((l) => l.harm === "any")];
+  return harm.length ? { exact: true, lines: [...harm, ...region.lines.filter(isEmergency)] } : { exact: false, lines: crisisLines(region) };
+}
+
+/** The crisis lines without the emergency number, for a person who wants to
+    talk and is not in danger. The strip above has that number anyway. */
+export function talkLines(region: HelplineRegion) {
+  return crisisLines(region).filter((l) => !isEmergency(l));
+}
+
+/** For panic, or a chest that hurts. Nobody can tell the two apart from a
+    sentence, so the emergency number comes first here and nowhere else. */
+export function bodyLines(region: HelplineRegion) {
+  return [...region.lines.filter(isEmergency), ...talkLines(region)];
+}
+
+/** A region's whole list, in the two parts it is shown in: the lines for a
+    heavy mind and the emergency number, then the lines for being hurt. */
+export function lineGroups(region: HelplineRegion) {
+  return { open: region.lines.filter((l) => !l.harm || l.general), hurt: region.lines.filter((l) => l.harm) };
+}
+
+/** The lines for a plain statement of wanting to die or not feeling safe.
+    When the person has also said that somebody is hurting them, the lines for
+    that stand between the crisis lines and the emergency number. */
+export function nowLines(region: HelplineRegion, harmed: HarmKind | null) {
+  if (!harmed) return crisisLines(region);
+  const harm = harmLines(region, harmed);
+  if (!harm.exact) return crisisLines(region);
+  const first = talkLines(region);
+  return [...first, ...harm.lines.filter((l) => !first.includes(l))];
+}
+
+/** Whether a list has a number to press. Outside the countries listed here
+    it is two directories to look in, and the words above it have to say so. */
+export function hasNumbers(lines: { tel?: string; sms?: string }[]) {
+  return lines.some((l) => l.tel || l.sms);
+}
+
+/** A phone number is one word: it may start a new line and never breaks. */
+export const oneWord = (contact: string) => contact.replace(/(\d) (?=\d)/g, "$1\u00a0");
 
 /** The best single href for an entry: dial it, text it, or open its site. */
 export function helplineHref(h: {

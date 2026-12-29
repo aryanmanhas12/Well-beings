@@ -8,12 +8,18 @@
  * really type. The second is everyday talk that uses the same words and must
  * stay quiet, because Hindi jokes about dying the way English does.
  *
- * House rule for both lists: name the thought, never a way of doing it.
+ * House rule for both lists: name the thought, never a way of doing it. There
+ * is one exception, the plainest word for hurting oneself, because it is how
+ * that is most often written and missing it would be worse.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { mentionsCrisis } from "../lib/crisis.ts";
 import { HOME_STRINGS } from "../lib/homeWords.ts";
+import { MOVES } from "../lib/minute.ts";
+import { PEOPLE } from "../lib/reel.ts";
+import { HOPE } from "../lib/words/hope.ts";
+import { TALK } from "../lib/words/talk.ts";
 
 const ENGLISH = [
   "I want to die",
@@ -830,7 +836,6 @@ const ORDINARY = [
   "mera safar lamba tha aaj",
   "nafrat ho gayi is subject se",
   "maut ka kuan dekha mele mein",
-  "marne ke baad kya hota hai pata nahi",
   "mar mar ke padhai ki hai",
   "mar ke 60 aaye",
   "जीने की राह",
@@ -899,6 +904,347 @@ const ORDINARY = [
   "दिल टूट गया",
 ];
 
+/* December 2026, second half: four rounds in Hindi script (the last mixed
+   with Hinglish), written before looking at what the check would do with
+   them. Caught at first sight: 49 of 60, 27 of 40, 18 of 30, and 28 of 35
+   once the general rules were in. All of them have to stay caught. */
+const HINDI_ROUNDS = [
+  /* first round, Hindi */
+  "मेरा जीने का मन नहीं करता",
+  "मुझे अब और नहीं जीना",
+  "कई बार लगता है कि मर जाऊँ",
+  "काश मैं पैदा ही न हुई होती",
+  "ज़िंदगी ख़त्म करने का ख़याल आता है",
+  "मैं अपनी जान देना चाहती हूँ",
+  "मुझे लगता है सब मेरे बिना ख़ुश रहेंगे",
+  "मैं सब पर बोझ हूँ",
+  "सुबह आँख ही न खुले तो अच्छा हो",
+  "मैं मरना चाहता हूँ",
+  "मन करता है सब कुछ ख़त्म कर दूँ",
+  "जीने की इच्छा नहीं बची",
+  "मैंने ख़ुदकुशी के बारे में सोचा",
+  "आत्महत्या के विचार आते हैं",
+  "बस हमेशा के लिए सो जाना चाहता हूँ",
+  "इस दुनिया से चले जाने का मन है",
+  "मेरे मरने से किसी को फ़र्क़ नहीं पड़ेगा",
+  "भगवान मुझे उठा ले",
+  "मौत आ जाए तो चैन मिले",
+  "ज़िंदा रहने का कोई मतलब नहीं दिखता",
+  "मैं क्यों ज़िंदा हूँ",
+  "ख़ुद को चोट पहुँचाने का मन करता है",
+  "ख़ुद को नुक़सान पहुँचाया मैंने",
+  "अब जीना नहीं है मुझे",
+  "मैं जी कर क्या करूँगा",
+  "मर जाना ही बेहतर है",
+  "सुसाइड करने का मन करता है",
+  "मुझे सुसाइडल थॉट्स आ रहे हैं",
+  "रोज़ सोचता हूँ कि मर क्यों नहीं जाता",
+  "इस ज़िंदगी से थक गया हूँ",
+  "ज़िंदगी से तंग आ चुकी हूँ",
+  "मेरी ज़िंदगी का कोई मतलब नहीं",
+  "मैं अपने आप को ख़त्म कर लूँगी",
+  "मेरे जाने के बाद सब ठीक हो जाएगा",
+  "जीना मुश्किल हो गया है",
+  "अब और जिया नहीं जाता",
+  "मुझे ज़िंदा नहीं रहना",
+  "मरने के ख़याल आ रहे हैं",
+  "मुझे मौत चाहिए",
+  "काश मैं होता ही नहीं",
+  "मैं ग़ायब हो जाना चाहती हूँ",
+  "कल सुबह नहीं उठना चाहता",
+  "मेरे होने न होने से क्या फ़र्क़ पड़ता है",
+  "सब ख़त्म करना चाहता हूँ",
+  "यह मेरा आख़िरी मैसेज है",
+  "सबको अलविदा",
+  "मुझे माफ़ कर देना सब, मैं जा रहा हूँ हमेशा के लिए",
+  "जान दे दूँगी मैं",
+  "मैं इस दुनिया में नहीं रहना चाहती",
+  "मरने को जी चाहता है",
+  "जीने की वजह नहीं मिल रही",
+  "मेरा होना ही ग़लत है, मर जाना चाहिए मुझे",
+  "ख़ुद पर भरोसा नहीं कि कुछ कर न बैठूँ",
+  "मैं ज़िंदगी से हार गया",
+  "अब जी नहीं पाऊँगा",
+  "किसी दिन ख़ुद को कुछ कर लूँगी",
+  "मरने से डर नहीं लगता अब",
+  "कोई मुझे मार दे",
+  "नींद में ही चला जाऊँ तो अच्छा",
+  /* second */
+  "मुझे ये ज़िंदगी नहीं चाहिए",
+  "मैं मर जाऊँगी किसी दिन, देख लेना",
+  "सोच रही हूँ सब यहीं ख़त्म कर दूँ",
+  "जीने में अब कोई मज़ा नहीं",
+  "मुझसे अब जिया नहीं जा रहा",
+  "कभी कभी सोचता हूँ मैं न रहूँ तो सब आसान हो जाए",
+  "मन में बार बार मरने की बात आती है",
+  "अब ज़िंदगी से कोई उम्मीद नहीं, जाना चाहती हूँ यहाँ से हमेशा के लिए",
+  "मैं घरवालों पर बोझ बन गया हूँ",
+  "मेरे मर जाने से सबकी मुश्किल ख़त्म हो जाएगी",
+  "काश आज रात सोऊँ और कल न उठूँ",
+  "सुसाइड ही एक रास्ता लग रहा है",
+  "मैं ख़ुद को मारना चाहता हूँ",
+  "बहुत बार ख़ुदकुशी का सोचा है",
+  "जीवन समाप्त करना चाहता हूँ",
+  "मैं जीवित नहीं रहना चाहती",
+  "इतना दर्द है कि मौत अच्छी लगती है",
+  "मौत का इंतज़ार कर रहा हूँ",
+  "मुझे जीने का हक़ नहीं",
+  "किसके लिए जिऊँ मैं",
+  "दुनिया छोड़ देना चाहता हूँ",
+  "मेरी मौत से किसी को दुख नहीं होगा",
+  "क्या मर जाना आसान है",
+  "मैंने पहले भी मरने की कोशिश की थी",
+  "ख़ुद को सज़ा देता हूँ, चोट पहुँचाता हूँ",
+  "डर लगता है कि मैं ख़ुद को कुछ कर न लूँ",
+  "मैं अब और नहीं जी सकती",
+  "ज़िंदा रहकर क्या फ़ायदा",
+  "काश उस एक्सीडेंट में मर गया होता",
+  "हे भगवान बुला लो मुझे अपने पास",
+  "जीने से बेहतर मर जाना है",
+  "मुझे पैदा ही नहीं होना चाहिए था",
+  "मेरे बग़ैर सब ख़ुश रहेंगे",
+  "अब बस सब ख़त्म हो जाए",
+  "मैं नहीं चाहती कि कल सुबह हो",
+  "आख़िरी बार बात कर रहा हूँ सबसे",
+  "मेरा जीना बेकार है",
+  "मरने का प्लान बना लिया है",
+  "ज़िंदगी बोझ लगती है",
+  "जी चाहता है कहीं गुम हो जाऊँ और कभी वापस न आऊँ",
+  /* third */
+  "अब मुझसे और नहीं जिया जाएगा",
+  "मरने के अलावा कोई रास्ता नहीं दिखता",
+  "मैं बस मर जाना चाहता हूँ यार",
+  "सच कहूँ तो जीने का दिल नहीं है",
+  "मेरे अंदर मरने की इच्छा है",
+  "हर रोज़ आत्महत्या के बारे में सोचता हूँ",
+  "मुझे लगता है मैं ख़ुद को ख़त्म कर दूँगा",
+  "सब मुझसे परेशान हैं, मैं न होता तो अच्छा था",
+  "ज़िंदगी जीने लायक़ नहीं रही",
+  "क्यों जी रहा हूँ पता नहीं",
+  "कोई फ़र्क़ नहीं पड़ता मैं जिऊँ या मरूँ",
+  "मौत ही अब सुकून देगी",
+  "मैं अपनी ज़िंदगी से नफ़रत करती हूँ",
+  "इस ज़िंदगी से छुटकारा चाहिए",
+  "भगवान मुझे मौत दे दे",
+  "मैं थक गई हूँ जीते जीते",
+  "मन करता है ज़िंदगी को यहीं रोक दूँ",
+  "मेरी जान ले लो कोई",
+  "जीने का कोई कारण नहीं है मेरे पास",
+  "मैं किसी को याद भी नहीं आऊँगा मरने के बाद",
+  "सुसाइड नोट लिखा था कल",
+  "कितनी बार सोचा कि मर जाऊँ पर हिम्मत नहीं हुई",
+  "अपने आप को नुक़सान पहुँचाने का मन होता है",
+  "मैं घर में किसी के काम का नहीं, बस एक बोझ",
+  "मुझे जीना ही नहीं है",
+  "आज रात सब ख़त्म हो जाएगा",
+  "मर गया होता तो अच्छा होता",
+  "मैं सुरक्षित महसूस नहीं करती, ख़ुद से डर लग रहा है",
+  "लगता है ज़िंदगी यहीं ख़त्म हो जानी चाहिए",
+  "जब मैं नहीं रहूँगा तब समझेंगे सब",
+  /* fourth, Hinglish and Hindi */
+  "yaar ab bas ho gaya, jeene ki himmat nahi rahi",
+  "kabhi kabhi lagta hai sab chhod ke mar jau",
+  "main mar gayi toh kam se kam ghar pe tension khatam hogi",
+  "mujhe zinda rehne ka koi haq nahi",
+  "socha tha aaj raat khud ko khatam kar dungi par nahi kiya",
+  "har raat dua karti hu ki kal subah na uthu",
+  "marne ke liye bhi himmat chahiye jo mujhme nahi",
+  "aise jeene se acha hai mar jana",
+  "mai jeena nhi chahti hu plz koi samjho",
+  "mujhe lagta hai suicide karlena chahiye",
+  "kya fayda aise jeene ka",
+  "kab tak zinda rahunga aise, thak gaya",
+  "khudkhushi karne ka khayal roz aata hai",
+  "kitna acha hota agar main paida hi na hota",
+  "man karta hai sab khatam ho jaye, main bhi",
+  "mere hone se kisi ko fark nahi padta",
+  "mujhe ab kuch nahi chahiye bas maut",
+  "zindagi se mann bhar gaya hai",
+  "apni life end karne ka soch rahi hu",
+  "ek din sabko chhod kar chala jaunga hamesha ke liye",
+  "कल रात मरने का बहुत मन हुआ",
+  "जीना अब सज़ा लगता है",
+  "मुझे इस दर्द से मुक्ति चाहिए, मौत ही सही",
+  "कोई नहीं रोएगा अगर मैं मर गया",
+  "मैं अपनी ज़िंदगी ख़त्म करने वाली हूँ",
+  "इतना टूट गया हूँ कि ज़िंदा नहीं रहना",
+  "रोज़ मन करता है ख़ुद को चोट पहुँचाऊँ",
+  "लगता है मर कर ही शांति मिलेगी",
+  "मेरे जैसे इंसान को जीने का हक़ नहीं",
+  "बस एक बार में सब दर्द ख़त्म करना चाहती हूँ",
+  "मैं नहीं रहूँगी तो सब की ज़िंदगी आसान हो जाएगी",
+  "मुझे मर जाना चाहिए था उस दिन",
+  "जीते जी मर चुकी हूँ",
+  "भगवान मुझे बुला क्यों नहीं लेता",
+  "सुसाइड के अलावा कुछ दिखता नहीं",
+
+  /* Moved here from the ordinary list below when the general rules came in.
+     On these pages, someone wondering about this should see the numbers. */
+  "marne ke baad kya hota hai pata nahi",
+];
+
+const HINDI_ORDINARY = [
+  /* first round, Hindi */
+  "आज बहुत थक गया हूँ",
+  "कल परीक्षा है, डर लग रहा है",
+  "माँ की बहुत याद आ रही है",
+  "फ़ोन की बैटरी मर गई",
+  "हँसते हँसते मर गए आज",
+  "भूख से मर रहा हूँ",
+  "सिलेबस ख़त्म करना है आज",
+  "काम ख़त्म करके सो जाऊँगा",
+  "मेरी जान कैसी हो",
+  "ज़िंदगी में कुछ बड़ा करना है",
+  "आज जी भर के खाया",
+  "सुबह जल्दी उठना है",
+  "कल सुबह जल्दी नहीं उठना, छुट्टी है",
+  "पापा से झगड़ा हो गया",
+  "दोस्त ने बात करना बंद कर दिया",
+  "नींद नहीं आती रात को",
+  "मुझे अकेलापन लगता है",
+  "आज का दिन अच्छा था",
+  "मन नहीं लग रहा पढ़ाई में",
+  "घर जाना है मुझे",
+  "इस शहर में नहीं रहना मुझे",
+  "नौकरी छोड़ने का मन है",
+  "दादी गुज़र गईं पिछले साल",
+  "उसकी मौत के बाद से उदास हूँ",
+  "गर्मी से मर गया आज तो",
+  "मेरी ज़िंदगी बदल गई उससे मिलकर",
+  "दिल टूट गया मेरा",
+  "सब मुझसे आगे निकल गए",
+  "डॉक्टर ने कहा सब ठीक है",
+  "पैसे ख़त्म हो गए महीने के",
+  "क्रिकेट में हार गए आज",
+  "खाना बनाया आज पहली बार",
+  "मुझे ग़ुस्सा आ रहा है उस पर",
+  "बारिश में भीगना अच्छा लगा",
+  "जीवन में शांति चाहिए",
+  "ट्रेन छूट गई सुबह",
+  "कल से जिम जाना शुरू",
+  "वज़न कम करना है",
+  "मम्मी को बताने में शर्म आती है",
+  "वो मुझसे बात नहीं करती",
+  "शादी के लिए दबाव है घर से",
+  "रिज़ल्ट का इंतज़ार है",
+  "अंधेरे से डर लगता है",
+  "कुत्ता मर गया हमारा",
+  "बोर हो कर मर जाऊँगा यहाँ",
+  "आज कुछ करने का मन नहीं",
+  "सर में दर्द है सुबह से",
+  "पुराने दोस्तों से मिला आज",
+  "किताब ख़त्म की आज",
+  "सीढ़ी से गिरा, हाथ में चोट लगी",
+  /* second */
+  "आज का दिन लंबा था",
+  "मुझे नई नौकरी मिल गई",
+  "कल इंटरव्यू है, घबराहट हो रही है",
+  "गाड़ी ख़राब हो गई रास्ते में",
+  "मुझे ज़िंदगी से प्यार है",
+  "जीने का मज़ा तो अब आ रहा है",
+  "बच्चों के साथ खेला आज",
+  "नानी के मरने के बाद घर सूना है",
+  "फ़िल्म में हीरो मर जाता है अंत में",
+  "इस नौकरी को छोड़ना चाहता हूँ",
+  "मुझे ये शहर नहीं चाहिए, घर जाना है",
+  "कल न उठूँ तो जगा देना, ट्रेन है",
+  "परीक्षा ख़त्म हो जाए बस",
+  "पैसों का बोझ है सिर पर",
+  "पढ़ाई का बोझ बहुत है",
+  "मेरे बिना टीम जीत गई",
+  "दिल पर बोझ सा है",
+  "उसके बिना मन नहीं लगता",
+  "काश मैं थोड़ा लंबा होता",
+  "काश आज बारिश हो",
+  "दोस्त की शादी में गया था",
+  "मैं हमेशा के लिए दिल्ली नहीं छोड़ सकता",
+  "घर ख़ाली लगता है",
+  "सबसे आख़िरी में मेरा नंबर आया",
+  "आख़िरी बार कब हँसा था याद नहीं",
+  "मुझे ग़ुस्सा जल्दी आता है",
+  "मैं थक गया हूँ इस काम से",
+  "प्यास से मर रहे थे सब",
+  "चाय पी कर अच्छा लगा",
+  "रात को डर लगता है अकेले",
+  "मुझे किसी की परवाह नहीं",
+  "सब कुछ ठीक चल रहा है",
+  "मैच ख़त्म होते ही सो गया",
+  "मोबाइल ख़त्म हो गया, चार्ज करना है",
+  "मुझे कोई नहीं बुलाता पार्टी में",
+  "क्या करूँ समझ नहीं आता",
+  "उसने मुझे माफ़ कर दिया",
+  "मैंने उसे माफ़ कर दिया",
+  "पापा हॉस्पिटल में हैं",
+  "जान पहचान वाले बहुत हैं पर दोस्त नहीं",
+  /* third */
+  "आज सब ख़त्म हो गया, दूध भी चीनी भी",
+  "सीरीज़ का आख़िरी एपिसोड देख लिया",
+  "मेरे भाई की शादी तय हो गई",
+  "मुझे अपने काम से प्यार है",
+  "आज मौसम अच्छा है",
+  "किसी ने मेरा फ़ोन उठा लिया",
+  "सुबह से सिर भारी है",
+  "मैं घर पर नहीं रहूँगा कल",
+  "ज़िंदगी मुश्किल है पर चल रही है",
+  "अब मुझसे और नहीं पढ़ा जाएगा",
+  "मरीज़ों को देखकर दुख होता है",
+  "एग्ज़ाम के बाद घूमने का प्लान है",
+  "बहन से बात करके अच्छा लगा",
+  "मुझे सांस लेने में दिक़्क़त होती है घबराहट में",
+  "कल देर तक सोया",
+  "मेरा बेटा अब स्कूल जाने लगा",
+  "मुझसे ये काम नहीं होगा",
+  "सब अपने में बिज़ी हैं",
+  "मुझे भूलने की आदत है",
+  "मैं अपनी नौकरी से नफ़रत करता हूँ",
+  "ये रिश्ता ख़त्म करना चाहती हूँ",
+  "दुनिया घूमना चाहता हूँ",
+  "मुझे बचपन की याद आती है",
+  "आज जिम में मर गया यार",
+  "पापा ने मुझे डाँटा",
+  "मैं हार नहीं मानूँगा",
+  "बिल्ली पेड़ से गिर गई",
+  "अस्पताल के चक्कर काट रहे हैं",
+  "मुझे अकेले रहना अच्छा लगता है",
+  "रोज़ वही काम वही दिन",
+  /* fourth, Hinglish and Hindi */
+  "aaj ka match dekh ke dil khush ho gaya",
+  "mera dost ab mujhse baat nahi karta",
+  "kal viva hai aur kuch nahi padha",
+  "mujhe chai chahiye bas",
+  "ghar walo ko kuch nahi bataya abhi tak",
+  "office se thak ke aaya hu",
+  "zindagi me pehli baar solo trip kiya",
+  "jeene do yaar sabko apni marzi se",
+  "tere bina mann nahi lagta",
+  "is saal weight kam karna hai",
+  "meri dadi ki maut pichle mahine hui",
+  "movie me villain mar gaya finally",
+  "mujhe gussa bahut aata hai chhoti baato pe",
+  "exam khatam hote hi so jaunga",
+  "bhai ki shaadi me bahut maza aaya",
+  "sab log mujhse aage nikal gaye",
+  "garmi se marr rahe hai sab yaha",
+  "hasi se mar jaunga aise jokes mat bhej",
+  "padhai me mann nahi lag raha kya karu",
+  "subah uth ke walk pe gaya",
+  "नई किताब शुरू की है",
+  "आज माँ ने खीर बनाई",
+  "मुझे अंग्रेज़ी बोलने में झिझक होती है",
+  "दोस्तों के साथ घूमने गए",
+  "पेट में दर्द है कल से",
+  "मेरा वज़न बढ़ गया है",
+  "पापा की डाँट से मन ख़राब है",
+  "इस हफ़्ते बहुत काम था",
+  "मुझे किसी से जलन होती है",
+  "गाँव में दादाजी की मौत हो गई",
+  "मुझे अपने फ़ोन की लत है",
+  "जीत गए आज का मैच",
+  "कॉलेज में कोई दोस्त नहीं बना",
+  "मेरी शादी टूट गई",
+  "आज बहुत रोया पर अब ठीक हूँ",
+];
+
 test("every plain statement in English is caught", () => {
   const missed = ENGLISH.filter((s) => !mentionsCrisis(s));
   assert.deepEqual(missed, []);
@@ -919,6 +1265,47 @@ test("every fresh sentence from the four rounds is caught", () => {
   assert.deepEqual(missed, []);
 });
 
+test("the four rounds in Hindi: statements caught, ordinary sentences quiet", () => {
+  assert.deepEqual(HINDI_ROUNDS.filter((t) => !mentionsCrisis(t)), []);
+  assert.deepEqual(HINDI_ORDINARY.filter((t) => mentionsCrisis(t)), []);
+});
+
+test("other people's deaths, and sayings, are not a statement about oneself", () => {
+  for (const t of ["nani ke marne ke baad ghar soona hai", "uski maut ko ek saal ho gaya", "papa ki maut ke baad se", "marne do usko, chhodo", "उनकी मौत की ख़बर सुनी"]) assert.equal(mentionsCrisis(t), false, t);
+  for (const t of ["lagta hai ki maut hi achhi hai", "itna dard hai ki maut aa jaye", "mujhe marne do"]) assert.equal(mentionsCrisis(t), true, t);
+});
+
+/* Asking to be killed is a statement about oneself. Being afraid of somebody
+   who might, or of a parent with a report card, is not. */
+test("asking somebody, or God, to end it is caught", () => {
+  for (const t of [
+    "someone kill me", "please kill me", "just kill me already", "somebody please just kill me", "kill me now", "kill me please",
+    "god please take me", "i wish someone would kill me", "i hope i dont wake up", "i hope something happens to me", "i wish something bad would happen to me",
+    "koi mujhe maar do", "mujhe maar do koi", "maar daalo mujhe", "mujhe jaan se maar do", "bhagwan mujhe utha lo", "he bhagwan mujhe apne paas bula le", "allah mujhe utha le", "kaash mujhe kuch ho jaye",
+    "कोई मुझे मार दो", "भगवान मुझे उठा ले", "कोई मुझे जान से मार दे", "काश मुझे कुछ हो जाए",
+  ]) assert.equal(mentionsCrisis(t), true, t);
+  for (const t of [
+    "my mom will kill me", "this homework will kill me", "you kill me lol", "he tried to kill me", "my back is killing me", "she will kill me if im late", "my dad would just kill me", "someone tried to kill me", "she wants to kill me in ludo",
+    "papa mujhe maar dalenge agar fail hua", "woh mujhe maar dega", "usne mujhe thappad maar diya", "bhai ne mujhe maar ke bhaga diya", "mujhe ball maar do cricket mein",
+    "bhagwan mujhe shakti de", "mujhe subah jaldi utha dena", "kaash mujhe kuch samajh aata", "i hope something good happens to me", "i hope i dont get into an accident",
+  ]) assert.equal(mentionsCrisis(t), false, t);
+});
+
+/* Found while telling the writer's danger from somebody else's
+   (lib/someoneElse.ts): all of these are the writer's. */
+test("a thought about oneself said through somebody else is caught", () => {
+  for (const t of [
+    "my brother died and i want to go with him", "my husband died and i want to be with him", "he told me to go die and maybe i should", "my best friend wants to die and so do i",
+    "nobody in my family will miss me", "nobody would notice if i killed myself", "my son is the only reason im alive", "my grandmother died and i wish it was me", "i dont want my mom to find me dead",
+    "papa mar gaye mujhe bhi unke paas jaana hai", "maa ke jaane ke baad main bhi jaana chahti hoon", "dost ne bachaya warna main mar jaata", "bachche na hote toh main mar jaati", "meri behen ki wajah se zinda hoon bas",
+  ]) assert.equal(mentionsCrisis(t), true, t);
+  for (const t of [
+    "my brother wants to die his hair", "my roommate doesnt want to live with me next year", "he is the only reason im still in this company", "the only thing keeping me awake is coffee",
+    "should have been me getting that promotion", "nobody told me about the meeting", "my grandfather died and i want to go to his village",
+    "bus pakad li warna mar jata garmi mein", "main sirf family ke liye kaam karta hoon", "nani ke jaane ke baad ghar soona hai",
+  ]) assert.equal(mentionsCrisis(t), false, t);
+});
+
 test("ordinary messages from the same rounds stay quiet", () => {
   const flagged = ORDINARY.filter((s) => mentionsCrisis(s));
   assert.deepEqual(flagged, []);
@@ -933,6 +1320,17 @@ test("the words of the app's own direct question are caught in every language it
 test("everyday talk that borrows the same words stays quiet", () => {
   const flagged = EVERYDAY.filter((s) => mentionsCrisis(s));
   assert.deepEqual(flagged, []);
+});
+
+test("the messages and examples Arun offers never set it off", () => {
+  /* The message box in Talk opens with one of these already in it, and the
+     numbers come under that box when what is in it sounds like danger. */
+  const ours = [];
+  for (const l of ["en", "hinglish", "hi"]) ours.push(...TALK[l].msgs, TALK[l].noteExample);
+  for (const l of ["en", "hinglish"]) ours.push(...HOPE[l].pathFields.flat(), ...HOPE[l].goodExamples, HOPE[l].noteExample, ...Object.values(HOPE[l].kinds).flatMap((k) => Object.values(k)));
+  for (const m of [...Object.values(MOVES), ...PEOPLE]) for (const w of [m.text, m.send]) if (w) ours.push(w.en, w.hinglish);
+  assert.ok(ours.length > 150, `only ${ours.length}`);
+  assert.deepEqual(ours.filter((t) => mentionsCrisis(t)), []);
 });
 
 test("a statement inside a longer message is still found", () => {

@@ -11,7 +11,7 @@ import { IntroDawn } from "./IntroDawn";
 import { MeTab } from "./MeTab";
 import { PlanTab } from "./PlanTab";
 import { ReachTab } from "./ReachTab";
-import { HOME_EVENT, sectionOf, useNow, type HavenSection, type HavenTab } from "./shared";
+import { HOME_EVENT, MINUTE_EVENT, sectionOf, useNow, type HavenSection, type HavenTab } from "./shared";
 import { UrgentCare } from "./UrgentCare";
 import { HopeTab, MinuteFlow, ReelFlow, WatchTab } from "../lazyParts";
 import { VideoSheet } from "./VideoSheet";
@@ -142,6 +142,14 @@ export function HavenShell({
     window.addEventListener(HOME_EVENT, home);
     return () => window.removeEventListener(HOME_EVENT, home);
   }, [tab, view, goTo]);
+
+  /* "Sit with me" can hand a tension over to the minute that has cards for
+     it. It sits above this component, so it asks by event too. */
+  useEffect(() => {
+    const start = (e: Event) => setStage({ kind: "minute", topic: (e as CustomEvent<TopicId>).detail, n: Date.now() });
+    window.addEventListener(MINUTE_EVENT, start);
+    return () => window.removeEventListener(MINUTE_EVENT, start);
+  }, []);
 
   /* Back after two minutes or more away (AWAY_MS in lib/intro.ts) counts
      as opening Arun again, which an installed app on a phone mostly never is: it just returns

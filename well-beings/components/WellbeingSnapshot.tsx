@@ -88,7 +88,7 @@ export function WellbeingSnapshot({ profile }: { profile: Profile }) {
                   <span style={{ fontWeight: 600, fontSize: 16 }}>{r.label}</span>
                   {/* Strain is named in words as well as ranked, so the meaning
                       never depends on position or colour alone. */}
-                  <span style={{ fontSize: 11.5, color: "var(--color-neutral-500)", marginLeft: "auto" }}>
+                  <span style={{ fontSize: 12, color: "var(--color-neutral-500)", marginLeft: "auto" }}>
                     {r.strain >= 3 ? "loudest signal" : r.strain === 2 ? "under strain" : "worth a look"}
                   </span>
                 </div>
@@ -107,7 +107,7 @@ export function WellbeingSnapshot({ profile }: { profile: Profile }) {
             Three areas, three timescales. Deliberately not twenty suggestions: the research on
             changing behaviour is consistent that one thing at a time is what actually holds.
           </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 14 }}>
             <Horizon
               title="Next 24 hours"
               note="Small enough that a bad day cannot stop it."
@@ -195,7 +195,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     <div style={{ marginBottom: 10 }}>
       <div
         style={{
-          fontSize: 10.5,
+          fontSize: 12,
           letterSpacing: ".07em",
           textTransform: "uppercase",
           color: "var(--color-neutral-600)",
@@ -221,7 +221,7 @@ function Horizon({
   return (
     <div className="card" style={{ padding: 18, gap: 0 }}>
       <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 2 }}>{title}</div>
-      <div style={{ fontSize: 11.5, color: "var(--color-neutral-600)", marginBottom: 12, textWrap: "pretty" }}>
+      <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginBottom: 12, textWrap: "pretty" }}>
         {note}
       </div>
       <ul style={{ margin: 0, paddingLeft: 16, display: "grid", gap: 9 }}>

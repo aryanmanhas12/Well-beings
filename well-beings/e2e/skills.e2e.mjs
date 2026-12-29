@@ -255,4 +255,5 @@ console.log("8. the effects from the skills answer the person, and never fire on
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) process.exitCode = 1;
 await b.close();

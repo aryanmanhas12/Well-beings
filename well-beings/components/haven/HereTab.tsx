@@ -305,7 +305,7 @@ export function HereTab({
               <button type="button" className="btn btn-soft" onClick={() => goTo("reach")}>
                 {h.textSomeone}
               </button>
-              <button type="button" className="btn btn-quiet" onClick={openListener}>
+              <button type="button" className="btn btn-quiet" onClick={openListener} onPointerDown={() => preloadRoom("listener")}>
                 {h.sit}
               </button>
               {level === "urgent" && (
@@ -446,7 +446,7 @@ export function HereTab({
               <strong>{h.watch}</strong>
               <small>{h.watchSub}</small>
             </button>
-            <button type="button" className="door" onClick={openListener}>
+            <button type="button" className="door" onClick={openListener} onPointerDown={() => preloadRoom("listener")}>
               <span className="tool-glyph glyph-leaf" aria-hidden="true">
                 <ReachIcon />
               </span>

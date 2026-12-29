@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useWellbeings } from "@/hooks/useWellbeings";
 import { useHaven } from "@/hooks/useHaven";
+import { minuteOffer } from "@/lib/care";
 import { DEFAULT_REGION, HELPLINES } from "@/lib/helplines";
 import type { Region } from "@/lib/types";
 import { Header } from "./Header";
@@ -57,10 +58,10 @@ export function WellbeingsApp() {
 
   return (
     <LangProvider value={wb.settings.lang}>
-    <ListenerProvider lang={wb.settings.lang} region={region}>
+    <ListenerProvider lang={wb.settings.lang} region={region} minute={minuteOffer(haven.level) === "open"}>
     <div
       style={{
-        minHeight: "100dvh",
+        minHeight: "calc(100 * var(--dvh))",
         display: "flex",
         flexDirection: "column",
         background: "var(--color-bg)",
@@ -147,7 +148,7 @@ export function WellbeingsApp() {
           flexWrap: "wrap",
           justifyContent: "space-between",
           alignItems: "baseline",
-          fontSize: 11.5,
+          fontSize: 12,
           color: "var(--color-neutral-600)",
         }}
       >

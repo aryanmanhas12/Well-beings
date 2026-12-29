@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Haven } from "@/hooks/useHaven";
-import { GLOBAL_LINKS, HELPLINES } from "@/lib/helplines";
+import { GLOBAL_LINKS, HELPLINES, crisisLines } from "@/lib/helplines";
+import { mentionsCrisis } from "@/lib/crisis";
 import type { HelplineRegion, Region } from "@/lib/types";
 import { buildCareSummary, careSummaryText } from "@/lib/care";
 import { planIsWritten, type CareRole, type CareTeam } from "@/lib/haven";
@@ -10,7 +11,7 @@ import { ronakLink } from "@/lib/bridge";
 import { COMPANION_NAME } from "@/lib/site";
 import { lineNote } from "@/lib/words/safety";
 import { TALK } from "@/lib/words/talk";
-import { HelplineList } from "../HelplineList";
+import { HelplineGroups, HelplineList } from "../HelplineList";
 import { useEnglishTag, useLang, useWords } from "../lang";
 import { GoTo, Why } from "./shared";
 
@@ -78,7 +79,7 @@ export function ReachTab({
             </option>
           ))}
         </select>
-        <HelplineList lines={region.lines} lang={lang} />
+        <HelplineGroups region={region} lang={lang} />
         <details className="why" style={{ marginTop: 14 }}>
           <summary>{w.more}</summary>
           <ul style={{ paddingLeft: 18, margin: "8px 0 0" }}>
@@ -94,9 +95,9 @@ export function ReachTab({
         </details>
       </section>
 
-      <MessageSomeone onSent={() => haven.markStep("reach")} />
+      <MessageSomeone region={region} onSent={() => haven.markStep("reach")} />
 
-      <CareTeamPanel haven={haven} />
+      <CareTeamPanel haven={haven} region={region} />
 
       <section className="panel" aria-labelledby="ronak-title">
         <h2 id="ronak-title">{w.ronakTitle}</h2>
@@ -113,7 +114,29 @@ export function ReachTab({
   );
 }
 
-function MessageSomeone({ onSent }: { onSent: () => void }) {
+/**
+ * Under a box whose words go to a person. "I want to die", written to a
+ * friend or a therapist, may be read tomorrow, and waiting for the answer is
+ * the danger, so the numbers come here too. Once said they stay, even if the
+ * words are taken back.
+ */
+function DoNotWait({ text, name = "", region }: { text: string; name?: string; region: HelplineRegion }) {
+  const [now, setNow] = useState(false);
+  const lang = useLang();
+  const w = useWords(TALK);
+  if (!now) {
+    if (mentionsCrisis(text)) setNow(true);
+    return null;
+  }
+  return (
+    <div role="alert" className="note-now">
+      <p>{w.noteNow(name)}</p>
+      <HelplineList lines={crisisLines(region)} lang={lang} />
+    </div>
+  );
+}
+
+function MessageSomeone({ region, onSent }: { region: HelplineRegion; onSent: () => void }) {
   const w = useWords(TALK);
   /* What they wrote, or the first idea. Kept apart so that changing the
      language changes an untouched message and never a written one. */
@@ -151,6 +174,7 @@ function MessageSomeone({ onSent }: { onSent: () => void }) {
         {w.msgLabel}
       </label>
       <textarea id="msg" name="message" autoComplete="off" className="textarea" value={msg} onChange={(e) => setOwn(e.target.value)} maxLength={500} style={{ marginTop: 8 }} />
+      <DoNotWait text={msg} region={region} />
       <div className="btn-row" style={{ marginTop: 8 }}>
         <button type="button" className="btn btn-sun" onClick={share}>
           {w.send}
@@ -172,7 +196,7 @@ function MessageSomeone({ onSent }: { onSent: () => void }) {
 
 const ROLES: CareRole[] = ["therapist", "doctor", "trusted"];
 
-function CareTeamPanel({ haven }: { haven: Haven }) {
+function CareTeamPanel({ haven, region }: { haven: Haven; region: HelplineRegion }) {
   const care = haven.state.care;
   const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -224,7 +248,7 @@ function CareTeamPanel({ haven }: { haven: Haven }) {
             </span>
             <span>{w.nudge}</span>
           </button>
-          {preview && <SummarySender haven={haven} care={care} />}
+          {preview && <SummarySender haven={haven} care={care} region={region} />}
         </>
       )}
       <p className="why" style={{ marginTop: 14 }}>
@@ -299,7 +323,7 @@ function CareForm({ initial, onSave, onCancel }: { initial: CareTeam | null; onS
   );
 }
 
-function SummarySender({ haven, care }: { haven: Haven; care: CareTeam }) {
+function SummarySender({ haven, care, region }: { haven: Haven; care: CareTeam; region: HelplineRegion }) {
   const [note, setNote] = useState("");
   const [status, setStatus] = useState<"sent" | "copiedSummary" | "savedFile" | null>(null);
   const w = useWords(TALK);
@@ -351,7 +375,17 @@ function SummarySender({ haven, care }: { haven: Haven; care: CareTeam }) {
       <label className="field-label" htmlFor="care-note">
         {w.noteLabel} <span style={{ fontWeight: 400, color: "var(--color-neutral-600)" }}>{w.optional}</span>
       </label>
-      <textarea id="care-note" name="care-note" autoComplete="off" className="textarea" value={note} onChange={(e) => setNote(e.target.value)} maxLength={600} placeholder={w.noteExample} />
+      <textarea
+        id="care-note"
+        name="care-note"
+        autoComplete="off"
+        className="textarea"
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        maxLength={600}
+        placeholder={w.noteExample}
+      />
+      <DoNotWait text={note} name={care.name} region={region} />
       <p className="eyebrow" style={{ marginTop: 12 }}>
         {w.exactly(care.name)}
       </p>

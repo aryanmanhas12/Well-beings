@@ -6,6 +6,7 @@ import { say, type MinuteLang } from "@/lib/minute";
 import { REEL_STRINGS, buildReel, reelKey, type ReelCard, type ReelLevel } from "@/lib/reel";
 import { sfx } from "@/lib/sfx";
 import { tick } from "@/lib/haptics";
+import { pageZoom } from "@/lib/zoom";
 import { BloomSun } from "../haven/BloomSun";
 import { BREATHE } from "@/lib/words/breathe";
 import { Breathe } from "../haven/Breathe";
@@ -118,8 +119,9 @@ export function ReelFlow({
         if (!el) return;
         gsap.fromTo(el, { yPercent: 105 * from.current }, { yPercent: 0, duration: calm ? 0.6 : 0.42, ease: "power3.out" });
         if (ended) return;
-        const far = window.innerHeight;
-        const reach = Math.min(96, window.innerHeight * 0.12);
+        const z = pageZoom();
+        const far = window.innerHeight / z;
+        const reach = Math.min(96, window.innerHeight * 0.12) / z;
         const [drag] = Draggable.create(el, {
           type: "y",
           inertia: true,

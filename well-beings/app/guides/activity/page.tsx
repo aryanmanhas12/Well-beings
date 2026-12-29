@@ -22,8 +22,8 @@ export default function ActivityGuide() {
         <h2>What the evidence supports</h2>
         <p>
           In trials with 12 to 25 year olds, exercise lifted low mood by roughly as much as
-          front-line treatments do. About 8 in 10 young people who moved regularly did better than
-          those who did not.{" "}
+          front-line treatments do. The typical young person who moved regularly did better than
+          about 8 in 10 of those who did not.{" "}
           <span className="cite-note">(Bailey et al., 2017, Psychological Medicine · Singh et al., 2025, JAACAP)</span>
         </p>
         <p>

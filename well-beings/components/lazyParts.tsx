@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { type ComponentType, type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import { SHELL } from "@/lib/words/shell";
 import { useWords } from "./lang";
@@ -8,8 +9,8 @@ import { useWords } from "./lang";
 /**
  * The parts of Arun that are not on the first screen, loaded as their own
  * files (Vercel's bundle-dynamic-imports rule): the wellbeing check and its
- * results, the Watch and Hope rooms, the daily plan, the game, and the
- * stage for One minute and the reel.
+ * results, the Watch and Hope rooms, the daily plan, the game, the stage for
+ * One minute and the reel, and "Sit with me".
  * Less script to read before the first screen answers a tap. (Settings
  * stays in: it is on every screen, holds "Delete all my data", and must
  * open the instant it is tapped. So does the video sheet: small, and it
@@ -27,21 +28,28 @@ import { useWords } from "./lang";
  * (offline before it ever loaded), the place says so honestly and offers
  * to try again, instead of waiting for ever.
  */
-const load = {
-  chat: () => import("./ChatScreen"),
-  results: () => import("./ResultsScreen"),
-  watch: () => import("./haven/WatchTab"),
-  hope: () => import("./haven/HopeTab"),
-  daily: () => import("./AppScreen"),
-  game: () => import("./game/ScoopsGame"),
-  minute: () => import("./minute/MinuteFlow"),
-  reel: () => import("./minute/ReelFlow"),
-};
+function part<P extends object>(get: () => Promise<ComponentType<P>>, loading: () => ReactNode, offline: ComponentType<P>) {
+  let here: ComponentType<P> | null = null;
+  const fetchPart = () => get().then((C) => (here = C));
+  const Waiting = dynamic<P>(() => fetchPart().catch(() => offline), { loading });
+  /* A part that has arrived is drawn at once, without going through
+     `dynamic` at all. That always shows its placeholder first, if only for
+     an instant, and once React has shown a placeholder it holds the real
+     thing back for 300 ms so that nothing flickers. So every one of these
+     took a third of a second longer to open than it had to, the first time,
+     on a phone that already had it. Chosen when it opens and not on every
+     render, so it can never swap halfway through a conversation. */
+  function Part(props: P) {
+    const [Now] = useState(() => here);
+    return Now ? <Now {...props} /> : <Waiting {...props} />;
+  }
+  return Object.assign(Part, { fetchPart });
+}
 
-function Loading({ tall = false }: { tall?: boolean }) {
+function Loading() {
   const w = useWords(SHELL);
   return (
-    <div className="part-loading" aria-busy="true" style={{ minHeight: tall ? 420 : 160 }}>
+    <div className="part-loading" aria-busy="true" style={{ minHeight: 420 }}>
       <span className="sr-only">{w.loading}</span>
     </div>
   );
@@ -63,13 +71,14 @@ function Unavailable() {
     </section>
   );
 }
-const or = <T,>(p: Promise<T>) => p.catch(() => Unavailable as unknown as T);
+const room = () => <Loading />;
 
-export const ChatScreen = dynamic(() => or(load.chat().then((m) => m.ChatScreen)), { loading: () => <Loading tall /> });
-export const ResultsScreen = dynamic(() => or(load.results().then((m) => m.ResultsScreen)), { loading: () => <Loading tall /> });
-export const WatchTab = dynamic(() => or(load.watch().then((m) => m.WatchTab)), { loading: () => <Loading tall /> });
-export const HopeTab = dynamic(() => or(load.hope().then((m) => m.HopeTab)), { loading: () => <Loading tall /> });
-export const AppScreen = dynamic(() => or(load.daily().then((m) => m.AppScreen)), { loading: () => <Loading tall /> });
+export const ChatScreen = part(() => import("./ChatScreen").then((m) => m.ChatScreen), room, Unavailable);
+export const ResultsScreen = part(() => import("./ResultsScreen").then((m) => m.ResultsScreen), room, Unavailable);
+export const WatchTab = part(() => import("./haven/WatchTab").then((m) => m.WatchTab), room, Unavailable);
+export const HopeTab = part(() => import("./haven/HopeTab").then((m) => m.HopeTab), room, Unavailable);
+export const AppScreen = part(() => import("./AppScreen").then((m) => m.AppScreen), room, Unavailable);
+
 /* The game is the biggest part by far and only for those who tap Play;
    it is fetched when idle like the rest, so it works offline once seen.
    If it cannot arrive, the same honest message, over the screen. */
@@ -82,7 +91,7 @@ function GameLoading() {
     document.body,
   );
 }
-function GameOffline({ onClose }: { onClose: () => void; openUrgent: () => void }) {
+function GameOffline({ onClose }: { onClose: () => void }) {
   const w = useWords(SHELL);
   return createPortal(
     <div className="game-loading" role="status">
@@ -96,14 +105,7 @@ function GameOffline({ onClose }: { onClose: () => void; openUrgent: () => void 
     document.body,
   );
 }
-export const ScoopsGame = dynamic(
-  () =>
-    load
-      .game()
-      .then((m) => m.ScoopsGame)
-      .catch(() => GameOffline),
-  { loading: () => <GameLoading /> },
-);
+export const ScoopsGame = part(() => import("./game/ScoopsGame").then((m) => m.ScoopsGame), () => <GameLoading />, GameOffline);
 
 /* One minute and the reel. Their tiles and door are on Home, which is
    never split; what is split is the stage they open (and GSAP with it).
@@ -133,22 +135,19 @@ function StageOffline({ onClose }: { onClose: () => void }) {
     document.body,
   );
 }
-export const MinuteFlow = dynamic(
-  () =>
-    load
-      .minute()
-      .then((m) => m.MinuteFlow)
-      .catch(() => StageOffline as unknown as typeof import("./minute/MinuteFlow").MinuteFlow),
-  { loading: () => <StageLoading /> },
-);
-export const ReelFlow = dynamic(
-  () =>
-    load
-      .reel()
-      .then((m) => m.ReelFlow)
-      .catch(() => StageOffline as unknown as typeof import("./minute/ReelFlow").ReelFlow),
-  { loading: () => <StageLoading /> },
-);
+const stage = () => <StageLoading />;
+
+export const MinuteFlow = part(() => import("./minute/MinuteFlow").then((m) => m.MinuteFlow), stage, StageOffline);
+export const ReelFlow = part(() => import("./minute/ReelFlow").then((m) => m.ReelFlow), stage, StageOffline);
+
+/* "Sit with me" shows helplines when it hears something that needs them, so
+   it is close to being one of the parts that must never wait. It can be a
+   file of its own because the numbers do not wait with it: it opens under
+   the crisis strip, and so do its two stand-ins. */
+export const ListenerDialog = part(() => import("./ListenerDialog").then((m) => m.ListenerDialog), stage, StageOffline);
+
+/** Fetched ahead of the tap. If it cannot be, the place itself will say so. */
+const ahead = (p: { fetchPart: () => Promise<unknown> }) => p.fetchPart().catch(() => {});
 
 let preloaded = false;
 /** Fetch every split part once the phone is idle (bundle-preload, js-request-idle-callback). */
@@ -169,22 +168,13 @@ export function preloadParts() {
      first visit, which is what makes it work offline afterwards. */
   /* One at a time, each in its own idle moment: together they were a
      single task of about 100 ms on that slowed phone. */
-  const stage = () => {
-    void load
-      .minute()
-      .catch(() => {})
-      .then(() => idle(() => void load.reel().catch(() => {}), 2000));
-  };
-  idle(() => {
-    for (const [name, f] of Object.entries(load)) if (name !== "minute" && name !== "reel") void f().catch(() => {});
-  }, 1000);
-  setTimeout(() => idle(stage, 3000), 3500);
+  const later = () => void ahead(MinuteFlow).then(() => idle(() => void ahead(ReelFlow), 2000));
+  idle(() => [ChatScreen, ResultsScreen, WatchTab, HopeTab, AppScreen, ScoopsGame, ListenerDialog].forEach((p) => void ahead(p)), 1000);
+  setTimeout(() => idle(later, 3000), 3500);
 }
 
 /** A finger on a room's tab: fetch that room now (bundle-preload, on intent). */
-export function preloadRoom(room: string) {
-  if (room === "watch") void load.watch().catch(() => {});
-  else if (room === "hope") void load.hope().catch(() => {});
-  else if (room === "minute") void load.minute().catch(() => {});
-  else if (room === "reel") void load.reel().catch(() => {});
+export function preloadRoom(name: string) {
+  const p = { watch: WatchTab, hope: HopeTab, minute: MinuteFlow, reel: ReelFlow, listener: ListenerDialog }[name];
+  if (p) void ahead(p);
 }

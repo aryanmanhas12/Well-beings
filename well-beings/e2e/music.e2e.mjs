@@ -62,4 +62,5 @@ for (const mood of ["morning", "day", "night"]) {
 /* Night is the softest version: no birds, and the piano low. */
 ok(bright.night < bright.morning, `night is darker than morning (${bright.night.toFixed(4)} < ${bright.morning.toFixed(4)})`);
 console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) process.exitCode = 1;
 await b.close();

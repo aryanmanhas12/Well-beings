@@ -22,19 +22,7 @@ export function Header({
 }) {
   const w = useWords(SHELL);
   return (
-    <header
-      className="nav"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 14,
-        padding: "10px 22px",
-        /* Not sticky any more: the crisis strip above is the pinned thing,
-           and two pinned bars would take a sixth of a phone screen. */
-        position: "relative",
-        zIndex: 2,
-      }}
-    >
+    <header className="nav">
       {/* The wordmark doubles as the way home from the wellbeing check,
           which is a full screen of its own with no tab bar. */}
       <button
@@ -42,23 +30,18 @@ export function Header({
         className="nav-brand"
         onClick={onHome}
         aria-label={w.goHome}
-        style={{ display: "flex", alignItems: "center", gap: 9, background: "none", border: "none", padding: 0, minHeight: 44, minWidth: 44, color: "inherit", cursor: "pointer" }}
       >
         <ArunMark width={40} />
-        <span
-          className="nav-wordmark arun-wordmark"
-          translate="no"
-          style={{ fontSize: 27, whiteSpace: "nowrap" }}
-        >
+        <span className="nav-wordmark arun-wordmark" translate="no">
           arun
         </span>
       </button>
-      {/* Hidden below 520px via .nav-privacy-tag — at phone widths it wrapped
-          to two cramped lines between the logo and Help now. The same
-          promise already lives in the footer and throughout the app, so
-          hiding it here loses nothing, not just moves the wrap elsewhere. */}
-      <span className="tag tag-neutral nav-privacy-tag" style={{ fontSize: 10.5, whiteSpace: "nowrap" }}>
-        {s.brandTag}
+      {/* Not on a phone (.nav-privacy-tag), and gone on a tablet too when the
+          text is larger and the row is full: it is the first thing to give
+          way, before the wordmark. The same promise is in the footer and
+          throughout the app, so nothing is lost with it. */}
+      <span className="nav-privacy-tag">
+        <span className="tag tag-neutral">{s.brandTag}</span>
       </span>
       <div style={{ flex: 1 }} />
 
@@ -95,13 +78,13 @@ export function Header({
       </select>
 
       <SoundToggle />
-      <button className="btn btn-ghost btn-icon" onClick={onSettings} aria-label={w.settings} title={w.settings} style={{ width: 44, height: 44 }}>
+      <button className="btn btn-ghost btn-icon" onClick={onSettings} aria-label={w.settings} title={w.settings}>
         <GearIcon style={{ color: "currentColor" }} />
       </button>
 
       {/* Help is the one control that is never more than one tap away, on
           every screen, so it gets the only filled button in the header. */}
-      <button className="btn btn-sun" data-tour="help-now" onClick={onHelp} style={{ fontSize: 13, minHeight: 44, padding: "8px 12px" }}>
+      <button className="btn btn-sun" data-tour="help-now" onClick={onHelp}>
         <span className="nav-shield" aria-hidden="true" style={{ display: "inline-flex", marginRight: 6 }}>
           <ShieldIcon style={{ color: "currentColor" }} />
         </span>

@@ -323,7 +323,7 @@ export const ASKS: AskCard[] = [
     o("most", w("Most of it", "Zyadatar"), w("Then there's something to do. Pick the smallest piece and start there.", "Toh kuch kiya ja sakta hai. Sabse chhota hissa chuno aur wahin se shuru karo.")),
     o("half", w("About half", "Kareeb aadha"), w("Then half can be set down. Which half were you carrying today?", "Toh aadha neeche rakha ja sakta hai. Aaj kaun sa aadha utha rakha tha?")),
     o("little", w("A little", "Thoda sa"), w("Then do the little, and let the rest be heavy without it being your job.", "Toh thoda sa karo, aur baaki ko bhaari rehne do. Woh aapka kaam nahi.")),
-    o("none", w("None of it", "Kuch bhi nahi"), w("Then it's a day for support, not for effort. Who could you tell?", "Toh aaj mehnat ka nahi, saath lene ka din hai. Kise bata sakte ho?")),
+    o("none", w("None of it", "Kuch bhi nahi"), w("Then it's a day for support, not for effort. Who could you tell?", "Toh aaj mehnat ka nahi, saath lene ka din hai. Koi ek insaan hai jise bata sako?")),
   ),
   q(
     "a-sleep",
@@ -390,7 +390,7 @@ export const PEOPLE: PersonCard[] = [
   p(
     "p-stay",
     w("Ask someone to stay with you for a while, on a call or in the room.", "Kisi se bolo ki thodi der saath rahe, call par ya kamre mein."),
-    w("Could you stay on the phone with me for a bit? I don't want to be alone right now.", "Thodi der mere saath phone par reh sakte ho? Abhi akele nahi rehna."),
+    w("Could you stay on the phone with me for a bit? I don't want to be alone right now.", "Thodi der phone par mere saath raho na. Abhi akele nahi rehna."),
     true,
   ),
 ];

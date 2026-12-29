@@ -49,7 +49,7 @@ export function BurnoutTab({ wb }: { wb: Wellbeings }) {
 
   return (
     <div data-screen-label="Burnout radar" style={{ display: "flex", flexWrap: "wrap", gap: 26, alignItems: "flex-start" }}>
-      <div style={{ flex: "1 1 400px", minWidth: 300 }}>
+      <div style={{ flex: "1 1 400px", minWidth: "min(100%, 300px)" }}>
         <div className="card" data-tour="radar" style={{ padding: 22, marginBottom: 18 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
             <div
@@ -61,8 +61,9 @@ export function BurnoutTab({ wb }: { wb: Wellbeings }) {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                background: `conic-gradient(var(--color-accent-500) ${pct}%, var(--color-neutral-900) 0)`,
-                boxShadow: "inset 0 0 0 6px var(--color-bg)",
+                /* A ring, so the number always sits on the card. As a full
+                   pie the fill ran under it: berry on berry, on paper. */
+                background: `radial-gradient(closest-side, var(--color-surface) 80%, transparent 81%), conic-gradient(var(--color-accent-500) ${pct}%, var(--color-neutral-900) 0)`,
                 border: "1px solid var(--color-divider)",
                 color: rBand[1],
               }}
@@ -74,7 +75,11 @@ export function BurnoutTab({ wb }: { wb: Wellbeings }) {
               <div style={{ fontSize: 12.5, color: "var(--color-neutral-400)", textWrap: "pretty" }}>{radarText}</div>
             </div>
           </div>
-          <div style={{ display: "flex", gap: 3, marginTop: 16, alignItems: "flex-end", height: 44 }}>
+          <div
+            role="img"
+            aria-label={`Drain per day over the last 14 days, ${logged.length} of them logged.`}
+            style={{ display: "flex", gap: 3, marginTop: 16, alignItems: "flex-end", height: 44 }}
+          >
             {days.map((v, i) => (
               <div
                 key={i}
@@ -88,7 +93,7 @@ export function BurnoutTab({ wb }: { wb: Wellbeings }) {
               />
             ))}
           </div>
-          <div style={{ fontSize: 10.5, color: "var(--color-neutral-600)", marginTop: 6 }}>
+          <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginTop: 6 }}>
             Last 14 days of check-ins · drain level per day. Log daily on the Today tab to sharpen this.
           </div>
         </div>
@@ -104,25 +109,25 @@ export function BurnoutTab({ wb }: { wb: Wellbeings }) {
               <span>{ws}</span>
             </div>
           ))}
-          <div style={{ fontSize: 11, color: "var(--color-neutral-600)", marginTop: 10 }}>
+          <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginTop: 10 }}>
             Two or more, most days, for two weeks → shrink commitments and raise recovery. That pattern predicts
             exhaustion in longitudinal studies.
           </div>
         </div>
       </div>
 
-      <div style={{ flex: "1 1 380px", minWidth: 300 }}>
+      <div style={{ flex: "1 1 380px", minWidth: "min(100%, 300px)" }}>
         <h3 style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 16, margin: "0 0 4px" }}>The four recovery channels</h3>
         <p style={{ fontSize: 12.5, color: "var(--color-neutral-500)", margin: "0 0 14px", textWrap: "pretty" }}>
           A meta-analysis of 99,329 people found four distinct experiences that refill you. Cover all four across
           a week, and they&apos;re not interchangeable.
         </p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: 12 }}>
           {RECOVERY_CARDS.map((rc) => (
             <div key={rc.name} className="card" style={{ padding: 16 }}>
               <div style={{ fontWeight: 500, fontSize: 13.5, marginBottom: 4, color: "var(--color-accent-300)" }}>{rc.name}</div>
               <div style={{ fontSize: 12, color: "var(--color-neutral-400)", marginBottom: 8, textWrap: "pretty" }}>{rc.what}</div>
-              <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)" }}>e.g. {rc.eg}</div>
+              <div style={{ fontSize: 12, color: "var(--color-neutral-500)" }}>e.g. {rc.eg}</div>
             </div>
           ))}
         </div>

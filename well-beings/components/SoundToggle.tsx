@@ -23,7 +23,6 @@ export function SoundToggle() {
       aria-label={w.music}
       title={on ? w.musicOn : w.musicOff}
       onClick={() => setSoundWanted(!on)}
-      style={{ width: 44, height: 44 }}
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fillOpacity="0.18" />

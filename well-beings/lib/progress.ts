@@ -1,5 +1,5 @@
-import { CheckinEntry } from "./types";
-import { dateKey } from "./scoring";
+import type { CheckinEntry } from "./types";
+import { dateKey } from "./scoring.ts";
 
 /**
  * The retention question, answered from evidence rather than instinct.

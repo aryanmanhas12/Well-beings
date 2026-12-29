@@ -18,7 +18,9 @@ export interface StripWords {
 
 export const STRIP: Words<StripWords> = {
   en: { lead: "Need to talk now?", label: "Crisis lines" },
-  hinglish: { lead: "Abhi baat karni hai?", label: "Crisis lines" },
+  /* Not "Abhi baat karni hai?": 14px too wide for an iPhone, and what ran
+     off the edge was the emergency number. */
+  hinglish: { lead: "Baat karni hai?", label: "Crisis lines" },
   hi: { lead: "अभी बात करनी है?", label: "मुश्किल घड़ी की हेल्पलाइन" },
 };
 
@@ -92,6 +94,26 @@ export const LINE_NOTES: Record<string, { hinglish: string; hi: string }> = {
   "Call or WhatsApp · 11 languages": { hinglish: "Call ya WhatsApp · 11 bhashayein", hi: "फ़ोन या वॉट्सऐप · 11 भाषाएँ" },
   "Mon-Sat, 10am-8pm": { hinglish: "Somvaar se shanivaar, subah 10 se raat 8", hi: "सोमवार से शनिवार, सुबह 10 से रात 8" },
   "Counselling by phone, email and chat": { hinglish: "Phone, email aur chat par counselling", hi: "फ़ोन, ईमेल और चैट पर काउंसलिंग" },
+  "Women Helpline": { hinglish: "Women Helpline", hi: "महिला हेल्पलाइन" },
+  "For women: violence or harassment, at home or outside": {
+    hinglish: "Mahilaon ke liye: hinsa ya harassment, ghar mein ya bahar",
+    hi: "महिलाओं के लिए: हिंसा या उत्पीड़न, घर में या बाहर",
+  },
+  "Child Helpline": { hinglish: "Child Helpline", hi: "चाइल्ड हेल्पलाइन" },
+  "Under 18, or worried about a child": {
+    hinglish: "18 se kam umar, ya kisi bachche ki fikar ho toh",
+    hi: "18 से कम उम्र, या किसी बच्चे की फ़िक्र हो तो",
+  },
+  "Anti-Ragging Helpline": { hinglish: "Anti-Ragging Helpline", hi: "एंटी-रैगिंग हेल्पलाइन" },
+  "College students: ragging or bullying on campus": {
+    hinglish: "College students ke liye: campus par ragging ya bullying",
+    hi: "कॉलेज के छात्रों के लिए: कैंपस में रैगिंग या बुलिंग",
+  },
+  "SC/ST Helpline": { hinglish: "SC/ST Helpline", hi: "SC/ST हेल्पलाइन" },
+  "Caste abuse or violence · Hindi, English and your state's language": {
+    hinglish: "Jaati ke naam par gaali ya hinsa · Hindi, English aur aapke rajya ki bhasha",
+    hi: "जाति के नाम पर गाली या हिंसा · हिंदी, अंग्रेज़ी और आपके राज्य की भाषा",
+  },
   "Your local number": { hinglish: "Aapke desh ka number", hi: "आपके देश का नंबर" },
   "Verified lines in 130+ countries": { hinglish: "130 se zyada deshon ki jaanchi hui lines", hi: "130 से ज़्यादा देशों की जाँची हुई लाइनें" },
   "Verified lines in 130+ countries, filtered by what you're going through.": {
@@ -118,6 +140,13 @@ export const LINE_NOTES: Record<string, { hinglish: string; hi: string }> = {
     hinglish: "India ka national mental health institute: services aur sabke liye jaankari.",
     hi: "भारत का राष्ट्रीय मानसिक स्वास्थ्य संस्थान: सेवाएँ और सबके लिए जानकारी।",
   },
+};
+
+/** Over the second part of a whole list (components/HelplineList.tsx). */
+export const HURT_LINES: Record<Lang, string> = {
+  en: "If someone is hurting you",
+  hinglish: "Agar koi aapko hurt kar raha hai",
+  hi: "अगर कोई आपको चोट पहुँचा रहा है",
 };
 
 /** A note in the reader's language, or as it stands. */

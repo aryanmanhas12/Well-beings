@@ -8,7 +8,7 @@ import { answerLabel, clearDraft, loadDraft, replayFlow, saveDraft } from "@/lib
 import { InboundHandoff, readInboundHandoff } from "@/lib/bridge";
 import { crisisLines, DEFAULT_REGION, HELPLINES } from "@/lib/helplines";
 import { PERSONAS } from "@/lib/personas";
-import { buildProfile, dateKey } from "@/lib/scoring";
+import { buildProfile, dateKey, weekKey } from "@/lib/scoring";
 import { applyDisplayPrefs, DEFAULT_SETTINGS, loadState, PersistedState, saveState, clearState, Settings, Theme } from "@/lib/storage";
 import { mentionsCrisis } from "@/lib/crisis";
 import { JournalEntry, countWords } from "@/lib/journal";
@@ -24,18 +24,11 @@ export type Tab = "today" | "journal" | "plan" | "burnout" | "library" | "help";
 let msgSeq = 0;
 const nextMsgId = () => "m" + msgSeq++;
 
-function computeStreak(habitsDone: Record<string, string[]>, id: string): number {
-  const done = new Set(habitsDone[id] || []);
-  let n = 0;
-  let misses = 0;
-  for (let i = 0; i < 60; i++) {
-    if (done.has(dateKey(-i))) n++;
-    else {
-      misses++;
-      if (misses > 1) break;
-    }
-  }
-  return n;
+/* How many days, ever. This was a streak that forgave one missed day and
+   fell to nothing after two, which is the thing this app says it does not
+   do (AGENTS.md: no streaks that can be broken). A count cannot be lost. */
+function daysDone(habitsDone: Record<string, string[]>, id: string): number {
+  return new Set(habitsDone[id] || []).size;
 }
 
 export function useWellbeings() {
@@ -65,7 +58,7 @@ export function useWellbeings() {
   const [demoProfile, setDemoProfile] = useState<Profile | null>(null);
   const [checkins, setCheckins] = useState<Record<string, CheckinEntry>>({});
   const [habitsDone, setHabitsDone] = useState<Record<string, string[]>>({});
-  const [weeklyDone, setWeeklyDone] = useState<Record<string, boolean>>({});
+  const [weeklyDone, setWeeklyDone] = useState<Record<string, string>>({});
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [crisis, setCrisis] = useState(false);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
@@ -455,8 +448,9 @@ export function useWellbeings() {
   }
 
   function toggleWeekly(id: string) {
+    const week = weekKey();
     setWeeklyDone((prev) => {
-      const next = { ...prev, [id]: !prev[id] };
+      const next = { ...prev, [id]: prev[id] === week ? "" : week };
       persist({ weeklyDone: next });
       return next;
     });
@@ -597,9 +591,9 @@ export function useWellbeings() {
     logCheckin,
     habitsDone,
     toggleHabit,
-    streakFor: (id: string) => computeStreak(habitsDone, id),
+    daysDone: (id: string) => daysDone(habitsDone, id),
     doneToday: (id: string) => (habitsDone[id] || []).includes(todayKey),
-    weeklyDone,
+    doneThisWeek: (id: string) => weeklyDone[id] === weekKey(),
     toggleWeekly,
     settings,
     setPlanIntensity,

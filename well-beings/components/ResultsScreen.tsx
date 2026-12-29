@@ -20,7 +20,7 @@ interface ResultCard {
 }
 
 function bandTag(level: number, calm: boolean): CSSProperties {
-  const base: CSSProperties = { fontSize: 10, display: calm ? "none" : undefined };
+  const base: CSSProperties = { fontSize: 12, display: calm ? "none" : undefined };
   if (level === 2) return { ...base, background: "var(--color-accent-800)", color: "var(--color-accent-200)" };
   if (level === 1) return { ...base, background: "var(--color-neutral-800)", color: "var(--color-neutral-300)" };
   return { ...base, background: "transparent", border: "1px solid var(--color-divider)", color: "var(--color-neutral-400)" };
@@ -163,20 +163,13 @@ export function buildResultCards(p: Profile, calm: boolean): ResultCard[] {
 function InstrumentNote({ src, always, label }: { src: string; always: boolean; label: string }) {
   const [open, setOpen] = useState(false);
   if (always || open) {
-    return <div style={{ fontSize: 10.5, color: "var(--color-neutral-600)", marginTop: "auto" }}>{src}</div>;
+    return <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginTop: "auto" }}>{src}</div>;
   }
   return (
     <button
+      className="text-btn underlined"
       onClick={() => setOpen(true)}
-      style={{
-        all: "unset",
-        cursor: "pointer",
-        marginTop: "auto",
-        fontSize: 10.5,
-        color: "var(--color-neutral-600)",
-        textDecoration: "underline",
-        textUnderlineOffset: 2,
-      }}
+      style={{ marginTop: "auto", alignSelf: "flex-start", fontSize: 12.5, color: "var(--color-neutral-600)" }}
     >
       {label}
     </button>
@@ -221,7 +214,7 @@ export function ResultsScreen({
           fontFamily: "var(--font-display)",
           letterSpacing: "var(--font-display-tracking)",
           fontWeight: "var(--font-display-weight)",
-          fontSize: "clamp(28px,4vw,40px)",
+          fontSize: "clamp(28px, 4 * var(--vw), 40px)",
           lineHeight: 1.08,
           margin: "0 0 8px",
         }}
@@ -261,7 +254,7 @@ export function ResultsScreen({
           <div style={{ maxWidth: 560 }}>
             <HelplineList lines={crisisLines(region)} lang={lang} tone="accent" />
           </div>
-          <div style={{ fontSize: 11.5, color: "var(--color-accent-300)", marginTop: 8 }}>{s.emergencyNote}</div>
+          <div style={{ fontSize: 12, color: "var(--color-accent-300)", marginTop: 8 }}>{s.emergencyNote}</div>
         </div>
       )}
 
@@ -326,7 +319,7 @@ export function ResultsScreen({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(235px,1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 235px), 1fr))",
           gap: 14,
           marginBottom: 30,
         }}
@@ -334,7 +327,7 @@ export function ResultsScreen({
         {cards.map((r) => (
           <div key={r.domain} className="card" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 8, minHeight: 150 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-              <span style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--color-neutral-500)" }}>
+              <span style={{ fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--color-neutral-500)" }}>
                 {r.domain}
               </span>
               <span className="tag" style={r.tagStyle}>

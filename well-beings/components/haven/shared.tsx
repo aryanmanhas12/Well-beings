@@ -29,6 +29,10 @@ export type GoTo = (tab: HavenTab, view?: string) => void;
 /** Sent by the header's "arun" wordmark: back to Here, from any room. */
 export const HOME_EVENT = "arun:home";
 
+/** "Take one minute" pressed in "Sit with me", which lives above the shell:
+    the topic is in `detail`, and the shell opens the stage. */
+export const MINUTE_EVENT = "arun:minute";
+
 /**
  * The time, but only after mount.
  *

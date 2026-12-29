@@ -284,4 +284,5 @@ async function scrollTo(p, sel, at = 0.4) {
   await ctx.close();
 }
 console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) process.exitCode = 1;
 await b.close();

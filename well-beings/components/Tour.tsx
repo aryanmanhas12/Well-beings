@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Tab } from "@/hooks/useWellbeings";
 import { TourStep, TOUR_DWELL_MS } from "@/lib/tour";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { boxOf, pageZoom } from "@/lib/zoom";
+import { useEnglishTag } from "./lang";
 
 interface Rect {
   top: number;
@@ -90,7 +93,7 @@ export function Tour({
           el.scrollIntoView({ behavior: "smooth", block: "center" });
           scrolledOnce = true;
         }
-        const r = el.getBoundingClientRect();
+        const r = boxOf(el);
         setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
       } else {
         misses++;
@@ -173,26 +176,19 @@ export function Tour({
     }
   }
 
-  /* The text-size control zooms the document root, and zoom splits the two
-     coordinate systems this component straddles: getBoundingClientRect
-     reports SCREEN pixels, while a CSS `left` set on a fixed child is
-     multiplied by zoom when painted. Measured directly, the spotlight
-     landed 224px off its target at 1.35. Dividing measurements (and the
-     viewport used for clamping) by the zoom factor puts every number in
-     the same space the styles are interpreted in. */
-  const zoom =
-    typeof window !== "undefined"
-      ? parseFloat(getComputedStyle(document.documentElement).zoom || "1") || 1
-      : 1;
+  /* Everything here is in the page's own pixels, the ones a style is
+     written in (lib/zoom.ts). Measured in the screen's, the spotlight
+     landed 224px off its target at the largest text size. */
+  const zoom = typeof window !== "undefined" ? pageZoom() : 1;
   const vw = (typeof window !== "undefined" ? window.innerWidth : 1280) / zoom;
   const vh = (typeof window !== "undefined" ? window.innerHeight : 800) / zoom;
 
   const spot = rect
     ? {
-        top: rect.top / zoom - PAD,
-        left: rect.left / zoom - PAD,
-        width: rect.width / zoom + PAD * 2,
-        height: rect.height / zoom + PAD * 2,
+        top: rect.top - PAD,
+        left: rect.left - PAD,
+        width: rect.width + PAD * 2,
+        height: rect.height + PAD * 2,
       }
     : null;
 
@@ -241,6 +237,7 @@ export function Tour({
 
   /* Docked to the bottom edge, the controls would otherwise sit under the
      iOS home indicator. */
+  const english = useEnglishTag();
   const bottomStyle =
     bubbleBottom === undefined
       ? undefined
@@ -248,12 +245,16 @@ export function Tour({
         ? `calc(${bubbleBottom}px + env(safe-area-inset-bottom, 0px))`
         : bubbleBottom;
 
-  return (
+  /* Into the body: it stands over the whole screen, and the room it is
+     opened from is a container, which older browsers make the frame of
+     anything fixed inside it. */
+  return createPortal(
     <div
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Guided tour"
+      lang={english}
       tabIndex={-1}
       onKeyDown={onKeyDown}
       style={{ position: "fixed", inset: 0, zIndex: 200, outline: "none" }}
@@ -345,7 +346,7 @@ export function Tour({
             >
               {step.title}
             </span>
-            <span style={{ fontSize: 11, color: "var(--color-neutral-500)", flex: "none" }}>
+            <span style={{ fontSize: 12, color: "var(--color-neutral-500)", flex: "none" }}>
               <span className="sr-only">step </span>
               {index + 1} / {steps.length}
             </span>
@@ -369,7 +370,7 @@ export function Tour({
             className="deck-ctl"
             onClick={() => setPaused((v) => !v)}
             aria-pressed={paused}
-            style={{ fontSize: 11, color: "var(--color-neutral-500)", marginBottom: 6 }}
+            style={{ fontSize: 12, color: "var(--color-neutral-500)", marginBottom: 6 }}
           >
             {paused ? "▶ Resume" : "❚❚ Pause"}
           </button>
@@ -391,6 +392,7 @@ export function Tour({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

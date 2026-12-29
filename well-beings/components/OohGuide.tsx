@@ -11,6 +11,7 @@ import { chime } from "@/lib/ambient";
 import { tick } from "@/lib/haptics";
 import { sfx } from "@/lib/sfx";
 import { OOH } from "@/lib/words/ooh";
+import { boxOf, pageZoom } from "@/lib/zoom";
 import { useLang, useWords } from "./lang";
 
 /**
@@ -234,8 +235,9 @@ function OohRun({
     const el = stripRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     /* Behind the tab bar is not on screen. */
-    const bar = document.querySelector(".tabbar")?.getBoundingClientRect();
-    const hidden = bar && bar.top > window.innerHeight / 2 ? Math.round(window.innerHeight - bar.top) : 0;
+    const bar = document.querySelector(".tabbar");
+    const barTop = bar ? boxOf(bar).top * pageZoom() : 0;
+    const hidden = barTop > window.innerHeight / 2 ? Math.round(window.innerHeight - barTop) : 0;
     const io = new IntersectionObserver(
       ([e]) => setStripInView(e.isIntersecting),
       { threshold: 0, rootMargin: `0px 0px -${hidden}px 0px` },
@@ -308,13 +310,15 @@ function OohRun({
        into place, the page resizing. */
     const place = () => {
       const y = window.scrollY;
+      /* In the screen's pixels, which is what a scroll is measured in. */
+      const z = pageZoom();
       for (const p of parts) {
-        const r = p.el.getBoundingClientRect();
+        const r = boxOf(p.el);
         p.shown = !!(r.width || r.height);
         /* A card still waiting to glide in sits 26px low (Feedback.tsx). */
         const waiting = p.el.closest("[data-reveal='pending']") ? 26 : 0;
-        p.top = r.top + y - waiting;
-        p.bottom = r.bottom + y - waiting;
+        p.top = (r.top - waiting) * z + y;
+        p.bottom = (r.bottom - waiting) * z + y;
       }
     };
 
@@ -504,7 +508,8 @@ function OohRun({
       timer = null;
       io?.disconnect();
       under.clear();
-      const b = me.getBoundingClientRect();
+      const z = pageZoom();
+      const b = boxOf(me);
       const w = document.documentElement.clientWidth;
       const h = window.innerHeight;
       io = new IntersectionObserver(
@@ -515,7 +520,7 @@ function OohRun({
           }
           setAside(under.size > 0);
         },
-        { rootMargin: `${-Math.floor(b.top)}px ${-Math.floor(w - b.right)}px ${-Math.floor(h - b.bottom)}px ${-Math.floor(b.left)}px` },
+        { rootMargin: `${-Math.floor(b.top * z)}px ${-Math.floor(w - b.right * z)}px ${-Math.floor(h - b.bottom * z)}px ${-Math.floor(b.left * z)}px` },
       );
       document.querySelectorAll(CALLS).forEach((el) => io!.observe(el));
     };

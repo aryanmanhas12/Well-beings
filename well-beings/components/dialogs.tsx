@@ -3,7 +3,7 @@ import { HelplineRegion } from "@/lib/types";
 import { GLOBAL_LINKS } from "@/lib/helplines";
 import { Lang, t } from "@/lib/i18n";
 import { lineNote } from "@/lib/words/safety";
-import { HelplineList } from "./HelplineList";
+import { HelplineGroups } from "./HelplineList";
 import { coverRoom } from "./cover";
 
 /**
@@ -72,17 +72,6 @@ export function HelpDialog({
     <div
       className="dialog-backdrop"
       onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(12,7,26,.62)",
-        
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 100,
-        padding: 20,
-      }}
     >
       <div
         ref={ref}
@@ -91,17 +80,6 @@ export function HelpDialog({
         aria-modal="true"
         aria-label={s.helpTitle}
         onClick={(e) => e.stopPropagation()}
-        style={{
-          maxWidth: 440,
-          width: "100%",
-          background: "var(--color-surface)",
-          borderRadius: "var(--radius-lg)",
-          boxShadow: "var(--shadow-lg)",
-          padding: 24,
-          maxHeight: "calc(100dvh - 40px)",
-          overflowY: "auto",
-          overscrollBehavior: "contain",
-        }}
       >
         <div
           style={{
@@ -116,11 +94,11 @@ export function HelpDialog({
           {s.helpTitle}
         </div>
         <div style={{ fontSize: 12.5, color: "var(--color-neutral-400)", marginBottom: 6 }}>{s.helpSub}</div>
-        <div style={{ fontSize: 11, color: "var(--color-neutral-600)", marginBottom: 8 }}>{lineNote(region.label, lang)}</div>
+        <div style={{ fontSize: 12.5, color: "var(--color-neutral-600)", marginBottom: 8 }}>{lineNote(region.label, lang)}</div>
 
-        <HelplineList lines={region.lines} lang={lang} />
+        <HelplineGroups region={region} lang={lang} />
 
-        <div style={{ fontSize: 11.5, color: "var(--color-neutral-600)", margin: "12px 0 6px" }}>
+        <div style={{ fontSize: 12.5, color: "var(--color-neutral-600)", margin: "12px 0 6px" }}>
           {s.emergencyNote}
         </div>
 
@@ -135,7 +113,7 @@ export function HelpDialog({
                   <a href={l.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12.5 }}>
                     {l.name} ↗
                   </a>
-                  <div style={{ fontSize: 11.5, color: "var(--color-neutral-500)", textWrap: "pretty" }}>{lineNote(l.note, lang)}</div>
+                  <div style={{ fontSize: 12.5, color: "var(--color-neutral-500)", textWrap: "pretty" }}>{lineNote(l.note, lang)}</div>
                 </div>
               ))}
             </div>
@@ -156,16 +134,6 @@ export function BreathDialog({ onClose }: { onClose: () => void }) {
     <div
       className="dialog-backdrop"
       onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(12,7,26,.74)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 100,
-        padding: 20,
-      }}
     >
       <div
         ref={ref}
@@ -174,18 +142,7 @@ export function BreathDialog({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-label="Cyclic sighing"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          maxWidth: 400,
-          width: "100%",
-          background: "var(--color-surface)",
-          borderRadius: "var(--radius-lg)",
-          boxShadow: "var(--shadow-lg)",
-          padding: 28,
-          textAlign: "center",
-          maxHeight: "calc(100dvh - 40px)",
-          overflowY: "auto",
-          overscrollBehavior: "contain",
-        }}
+        style={{ maxWidth: 400, textAlign: "center" }}
       >
         <div style={{ fontFamily: "var(--font-heading)", fontWeight: 500, fontSize: 17, marginBottom: 2 }}>
           Cyclic sighing

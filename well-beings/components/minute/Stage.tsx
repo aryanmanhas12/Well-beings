@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useBelowStrip } from "@/hooks/useBelowStrip";
 import { coverRoom } from "../cover";
 
 export type StageEnergy = "bright" | "calm";
@@ -42,7 +43,7 @@ export function Stage({
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const [top, setTop] = useState(0);
+  const top = useBelowStrip();
   const close = useRef(onClose);
   useEffect(() => {
     close.current = onClose;
@@ -50,9 +51,6 @@ export function Stage({
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    const measure = () => setTop(document.querySelector(".crisis-strip")?.getBoundingClientRect().bottom ?? 0);
-    measure();
-    window.addEventListener("resize", measure);
     /* The same lock as the game: only the root, so the sticky crisis strip
        stays where it is. */
     document.documentElement.classList.add("game-open");
@@ -83,7 +81,6 @@ export function Stage({
     };
     document.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("resize", measure);
       document.removeEventListener("keydown", onKey);
       document.documentElement.classList.remove("game-open");
       uncover();

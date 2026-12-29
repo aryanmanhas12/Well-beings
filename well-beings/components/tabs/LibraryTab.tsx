@@ -22,18 +22,10 @@ function EffectScaleNote() {
   return (
     <div className="card" data-tour="effect-scale" style={{ padding: 16, marginBottom: 20 }}>
       <button
+        className="text-btn"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        style={{
-          all: "unset",
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          fontSize: 13,
-          fontWeight: 500,
-          color: "var(--color-accent-300)",
-        }}
+        style={{ gap: 8, fontSize: 13, fontWeight: 500, color: "var(--color-accent-300)" }}
       >
         <span aria-hidden="true" style={{ transform: open ? "rotate(90deg)" : "none", transition: "transform .15s" }}>
           ▸
@@ -59,14 +51,14 @@ function EffectScaleNote() {
                   borderRadius: "var(--radius-sm)",
                 }}
               >
-                <span style={{ fontSize: 11.5, color: "var(--color-neutral-500)", whiteSpace: "nowrap" }}>{r.band}</span>
+                <span style={{ fontSize: 12, color: "var(--color-neutral-500)", whiteSpace: "nowrap" }}>{r.band}</span>
                 <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--color-accent-300)" }}>{r.word}</span>
                 <span />
                 <span style={{ fontSize: 12, color: "var(--color-neutral-400)", textWrap: "pretty" }}>{r.plain}</span>
               </div>
             ))}
           </div>
-          <p style={{ fontSize: 11.5, color: "var(--color-neutral-500)", margin: "12px 0 0", textWrap: "pretty" }}>
+          <p style={{ fontSize: 12, color: "var(--color-neutral-500)", margin: "12px 0 0", textWrap: "pretty" }}>
             {EFFECT_SCALE.note}
           </p>
         </div>
@@ -89,14 +81,14 @@ export function LibraryTab() {
 
       <EffectScaleNote />
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(310px,1fr))", gap: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 310px), 1fr))", gap: 14 }}>
         {EVIDENCE.map((ev) => (
           <div key={ev.cite} className="card" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              <span className="tag tag-accent" style={{ fontSize: 10 }}>
+              <span className="tag tag-accent" style={{ fontSize: 12 }}>
                 {ev.tag}
               </span>
-              <span className="tag tag-neutral" style={{ fontSize: 10 }}>
+              <span className="tag tag-neutral" style={{ fontSize: 12 }}>
                 {STRENGTH_LABEL[ev.strength]}
               </span>
             </div>
@@ -117,7 +109,7 @@ export function LibraryTab() {
               </div>
               <div
                 style={{
-                  fontSize: 11,
+                  fontSize: 12,
                   letterSpacing: ".05em",
                   textTransform: "uppercase",
                   color: "var(--color-neutral-500)",
@@ -135,7 +127,7 @@ export function LibraryTab() {
               <div
                 className="aside-note"
                 style={{
-                  fontSize: 11.5,
+                  fontSize: 12,
                   color: "var(--color-neutral-500)",
                   textWrap: "pretty",
                 }}
@@ -145,8 +137,8 @@ export function LibraryTab() {
             )}
 
             <div style={{ fontSize: 12, color: "var(--color-neutral-500)" }}>In Arun: {ev.use}</div>
-            <div style={{ fontSize: 11, color: "var(--color-neutral-600)", marginTop: "auto" }}>{ev.design}</div>
-            <a href={ev.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11.5 }}>
+            <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginTop: "auto" }}>{ev.design}</div>
+            <a href={ev.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12 }}>
               {ev.cite} ↗
             </a>
           </div>

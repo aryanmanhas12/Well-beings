@@ -32,6 +32,7 @@ import {
   saysTension,
   smallerMove,
 } from "../lib/minute.ts";
+import { guessesGender } from "./word-rules.mjs";
 import { ASKS, BREATH, FACTS, GENTLE_LINES, NOWS, PEOPLE, REEL_LENGTH, REEL_STRINGS, SPARKS, allReelWords, buildReel, reelKey, reelNumber, reelPart } from "../lib/reel.ts";
 
 const words = [...allMinuteWords().map((w) => ({ ...w, from: "minute" })), ...allReelWords().map((w) => ({ ...w, from: "reel" }))];
@@ -74,9 +75,9 @@ test("no diagnosis and no promise: the words never say what a person is or will 
 test("Hinglish is in Roman script, and does not guess anyone's gender", () => {
   for (const w of words) {
     assert.ok(!/[ऀ-ॿ]/.test(w.hinglish), `Devanagari in ${w.hinglish}`);
-    /* Second-person future and habitual endings are the ones that pick a
-       gender in Hindi (karoge/karogi, sakta/sakti hoon). */
-    assert.ok(!/\b(\w+oge|\w+ogi|sakta hoon|sakti hoon|raha hoon|rahi hoon|jaunga|jaungi|karunga|karungi)\b/i.test(w.hinglish), `gendered: ${w.hinglish}`);
+    /* A message to send is somebody's own words, to somebody: neither of
+       them is guessed ("samjha sakte ho?" is what one asks a man). */
+    assert.equal(guessesGender(w.hinglish, "hinglish"), null, `gendered: ${w.hinglish}`);
   }
 });
 

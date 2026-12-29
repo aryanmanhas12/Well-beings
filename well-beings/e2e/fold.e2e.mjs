@@ -54,6 +54,34 @@ const SIZES = [
   [390, 844, "installed"],
 ];
 
+/* The numbers always win over the words before them: "Need to talk now?" is
+   there whole, or not there. With larger text 112 once ran off the edge, so
+   this holds the three sizes in Settings, a tablet and a laptop too. */
+console.log("0. both numbers in the strip, whole, at every width and text size");
+await Promise.all(["en", "hinglish", "hi"].map(async (lang) => {
+  const { ctx, p } = await open({ lang });
+  for (const scale of [1, 1.15, 1.35]) {
+    const bad = [];
+    let words = 0;
+    await p.evaluate((n) => document.documentElement.style.setProperty("--scale", String(n)), scale);
+    for (const w of [320, 344, 360, 375, 384, 390, 393, 402, 412, 430, 768, 1280]) {
+      await p.setViewportSize({ width: w, height: 700 });
+      const r = await p.evaluate(async () => {
+        /* Chromium works out vw one frame after the width changes. */
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const s = document.querySelector(".crisis-strip"), box = s.getBoundingClientRect(), fit = s.querySelector(".crisis-fit").getBoundingClientRect();
+        const a = [...s.querySelectorAll("a")].map((x) => x.getBoundingClientRect()), lead = s.querySelector(".crisis-lead").getBoundingClientRect();
+        const whole = (b) => b.top >= fit.top - 1 && b.bottom <= fit.bottom + 1 && b.left >= box.left - 1 && b.right <= box.right + 1;
+        return { n: a.length, numbers: a.every(whole), low: Math.min(...a.map((x) => x.height)), right: Math.max(...a.map((x) => x.right)), lead: whole(lead) ? "whole" : lead.top >= fit.bottom - 1 || lead.bottom <= fit.top + 1 ? "away" : "cut", covers: lead.top < fit.bottom - 1 && lead.bottom > fit.top + 1 && lead.right > a[0].left + 1 };
+      });
+      if (r.lead === "whole") words++;
+      if (r.n !== 2 || !r.numbers || r.low < 39.5 || r.right > w - 9 || r.lead === "cut" || r.covers) bad.push(`${w}: ${JSON.stringify(r)}`);
+    }
+    ok(!bad.length && words >= 2, `${lang}, text size ${scale}: both numbers whole and 40px tall, the words before them whole at ${words} of 12 widths and gone at the rest ${bad.slice(0, 3).join("; ")}`);
+  }
+  await ctx.close();
+}));
+
 console.log("1. the first question and all five answers, before any scrolling");
 await Promise.all([...SIZES.map((s) => [...s, "en"]), [320, 568, "the smallest", "en"], [360, 640, "Android, Chrome", "hinglish"], [360, 640, "Android, Chrome", "hi"]].map(async ([w, h, what, lang]) => {
   const { ctx, p } = await open({ w, h, lang });

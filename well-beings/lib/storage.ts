@@ -1,5 +1,5 @@
 import { JournalEntry } from "./journal";
-import { LISTENER_KEY } from "./listener";
+import { LISTENER_KEY } from "./listenerChoice";
 import { INSTALL_KEY } from "./install";
 import { SOUND_KEY } from "./ambient";
 import { OOH_KEY } from "./oohStore";
@@ -50,7 +50,8 @@ export interface PersistedState {
   profile: Profile | null;
   checkins: Record<string, CheckinEntry>;
   habitsDone: Record<string, string[]>;
-  weeklyDone: Record<string, boolean>;
+  /** The week each one was last ticked in, by its Monday (weekKey). */
+  weeklyDone: Record<string, string>;
   journal: JournalEntry[];
   crisis: boolean;
   settings: Settings;
@@ -85,7 +86,9 @@ export function loadState(): PersistedState | null {
       profile: saved.profile ?? null,
       checkins: saved.checkins ?? {},
       habitsDone: saved.habitsDone ?? {},
-      weeklyDone: saved.weeklyDone ?? {},
+      /* Saved as plain true until December 2026, with no week to it, so a
+         tick stayed for good. Those start again. */
+      weeklyDone: Object.fromEntries(Object.entries(saved.weeklyDone ?? {}).filter((e): e is [string, string] => typeof e[1] === "string")),
       journal: Array.isArray(saved.journal) ? saved.journal : [],
       crisis: !!saved.crisis,
       settings: { ...DEFAULT_SETTINGS, ...(saved.settings ?? {}) },
