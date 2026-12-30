@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { type ComponentType, type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
+import { keepOffline } from "@/lib/keepOffline";
 import { SHELL } from "@/lib/words/shell";
 import { useWords } from "./lang";
 
@@ -23,7 +24,8 @@ import { useWords } from "./lang";
  * Every split part is fetched as soon as the phone is idle after the page
  * opens (preloadParts, within a second), and a room's part is fetched the
  * moment a finger touches its tab (preloadRoom), so it is almost always
- * already here; the service worker keeps it for offline use. If a tap does
+ * already here; the service worker keeps it for offline use, told by name
+ * because on a first visit it was not running yet (lib/keepOffline.ts). If a tap does
  * beat it, a quiet placeholder holds the space. If it cannot arrive at all
  * (offline before it ever loaded), the place says so honestly and offers
  * to try again, instead of waiting for ever.
@@ -168,9 +170,11 @@ export function preloadParts() {
      first visit, which is what makes it work offline afterwards. */
   /* One at a time, each in its own idle moment: together they were a
      single task of about 100 ms on that slowed phone. */
-  const later = () => void ahead(MinuteFlow).then(() => idle(() => void ahead(ReelFlow), 2000));
-  idle(() => [ChatScreen, ResultsScreen, WatchTab, HopeTab, AppScreen, ScoopsGame, ListenerDialog].forEach((p) => void ahead(p)), 1000);
+  const later = () => void ahead(MinuteFlow).then(() => idle(() => void ahead(ReelFlow).then(keepOffline), 2000));
+  idle(() => void Promise.all([ChatScreen, ResultsScreen, WatchTab, HopeTab, AppScreen, ScoopsGame, ListenerDialog].map(ahead)).then(keepOffline), 1000);
   setTimeout(() => idle(later, 3000), 3500);
+  /* A new version of the worker starts with nothing in it. */
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange", keepOffline);
 }
 
 /** A finger on a room's tab: fetch that room now (bundle-preload, on intent). */

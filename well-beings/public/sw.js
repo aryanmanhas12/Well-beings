@@ -6,7 +6,7 @@
 
    Bump CACHE on any release that changes a precached file. A stale name
    means an installed copy serves the version it first saw, forever. */
-const CACHE = "wellbeings-v20";
+const CACHE = "wellbeings-v21";
 
 /* Resolved against the SW's own scope, so this works identically at the
    root in development and under /Well-beings/ on GitHub Pages. */
@@ -74,7 +74,21 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("message", (e) => {
   if (e.data === "skip-waiting") self.skipWaiting();
+  if (e.data && Array.isArray(e.data.keep)) e.waitUntil(keep(e.data.keep));
 });
+
+/* What a page loaded before this worker was there to see it: on a first
+   visit, and on the visit in which a new version of this file takes over,
+   that is every room behind a door (lib/keepOffline.ts). Only this app's own
+   built files and sounds, and only the ones not here yet. */
+async function keep(names) {
+  const cache = await caches.open(CACHE);
+  const ours = names
+    .filter((n) => typeof n === "string")
+    .map((n) => new URL(n, self.location.href))
+    .filter((u) => u.origin === self.location.origin && /\/(_next\/static|sounds)\//.test(u.pathname));
+  await Promise.allSettled(ours.map((u) => cache.match(u.href).then((hit) => hit || cache.add(u.href))));
+}
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;

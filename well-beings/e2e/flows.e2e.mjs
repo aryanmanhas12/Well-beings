@@ -258,19 +258,45 @@ console.log("8. handoff from Ronak and offline");
   await p.goto(BASE + "resources/").catch(() => {}); await p.waitForTimeout(1500);
   ok(await p.locator('main a[href="tel:14416"]').first().isVisible().catch(() => false), "support lines open offline, on a phone that never opened that page");
   ok((await p.getByText(/couldn.t load|stopped working/).count()) === 0, "and stay: nothing replaces them once the page's scripts run");
-  /* Watch is a part loaded when it is needed, so one visit does not
-     promise it offline (it says so and offers Try again, section 6 of the
-     skills suite). Once it has been opened online, it opens offline, and
-     a video there says honestly that it cannot play. */
-  await ctx.setOffline(false);
-  await p.goto(BASE); await p.waitForTimeout(400);
-  await tab(p, "watch"); await p.getByRole("button", { name: "Watch: I See Something" }).waitFor();
-  await ctx.setOffline(true);
-  await p.reload(); await p.waitForTimeout(600);
-  await tab(p, "watch"); await p.getByRole("button", { name: "Watch: I See Something" }).click();
-  ok(await p.getByText(/offline, so this can.t load/).isVisible(), "offline videos say so honestly");
   await ctx.close();
 }
+/* The rooms behind the doors are files of their own, fetched when the phone
+   is idle, before the worker is there to keep them. Until December 2026 one
+   visit was not enough for any of them. Now the page hands them over
+   (lib/keepOffline.ts). A visit cut short is covered in section 6 of the
+   skills suite: the place says so, and where the offline help is. */
+await Promise.all([false, true].map(async (updated) => {
+  const { ctx, p } = await fresh();
+  await p.addInitScript(() => { if (!localStorage.getItem("wellbeings-safe-v1")) localStorage.setItem("wellbeings-safe-v1", JSON.stringify({ introSeen: true, region: "in", arrivals: [{ at: new Date(Date.now() - 3600e3).toISOString(), mood: 4, hope: 4 }] })); });
+  await p.goto(BASE);
+  const held = () => p.evaluate(async () => { let n = 0; for (const k of await caches.keys()) n += (await (await caches.open(k)).keys()).length; return n; });
+  const settled = async () => { let last = -1, same = 0; for (let i = 0; i < 60 && same < 6; i++) { await p.waitForTimeout(250); const n = await held().catch(() => -1); same = n === last && n > 0 && i > 24 ? same + 1 : 0; last = n; } return last; };
+  await settled();
+  if (updated) {
+    /* What a release does: the store the parts were in goes, and a worker
+       with an empty one takes over while the page is open. */
+    await p.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); await (await navigator.serviceWorker.getRegistration()).unregister(); await navigator.serviceWorker.register(new URL("sw.js", location.href).href + "?next", { scope: "./" }); });
+    await settled();
+  }
+  await ctx.setOffline(true);
+  const lost = [];
+  const look = async (name, there) => { await there.waitFor({ timeout: 4000 }).catch(() => {}); if (!(await there.isVisible()) || (await p.locator(".part-offline").count())) lost.push(name); };
+  const home = async () => { await p.goto(BASE); await p.locator(".tension").first().waitFor(); };
+  await home(); await p.locator(".tension").first().click(); await look("One minute", p.locator(".stage .sort"));
+  await home(); await p.locator(".reel-door .btn").click(); await look("Today's five", p.locator(".stage .reel"));
+  await home(); await p.locator(".door", { hasText: "Sit with me" }).click(); await look("Sit with me", p.locator("#listener-input"));
+  await home(); await p.locator(".door", { hasText: "Play" }).click(); await p.getByRole("button", { name: /^Play/ }).last().click(); await look("the game", p.locator(".game-menu"));
+  await home(); await tab(p, "hope"); await look("Hope", p.getByRole("button", { name: "Hope box" }));
+  await tab(p, "plan"); await p.getByRole("button", { name: "Daily plan" }).click(); await look("the daily plan", p.locator('[data-screen-label="App"], main .panel').first());
+  await tab(p, "me"); await p.locator(".me .tool-row", { hasText: "A wellbeing check" }).click(); await look("the wellbeing check", p.locator("main .btn").first());
+  await home(); await tab(p, "watch"); await look("Watch", p.getByRole("button", { name: "Watch: I See Something" }));
+  ok(!lost.length, `${updated ? "and after an update arrives in the middle of a visit" : "after one visit every room and screen opens offline"}${lost.length ? " (NOT " + lost.join(", ") + ")" : ""}`);
+  if (!updated) {
+    await p.getByRole("button", { name: "Watch: I See Something" }).click();
+    ok(await p.getByText(/offline, so this can.t load/).isVisible(), "offline videos say so honestly");
+  }
+  await ctx.close();
+}));
 
 console.log("9. delete everything takes the minutes too");
 {
@@ -315,6 +341,9 @@ console.log("10. a crash keeps the crisis lines on screen");
   await ctx.close();
 }
 await browser.close();
-const uniq = [...new Set(errors)].filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e));
+/* The last is section 8's pretend update: its worker has another address, so
+   the page asks for the usual one again, offline. Whether a worker really
+   runs is checked there. */
+const uniq = [...new Set(errors)].filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource|error occurred when fetching the script/.test(e));
 console.log(`\n${pass} passed, ${fail} failed, ${uniq.length} page errors${uniq.length ? ":\n" + uniq.join("\n") : ""}`);
 if (fail || uniq.length) process.exitCode = 1;
