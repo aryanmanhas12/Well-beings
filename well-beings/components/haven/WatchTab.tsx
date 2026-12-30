@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Haven } from "@/hooks/useHaven";
+import { useBackStep } from "@/hooks/useBackStep";
 import { MAKER_VIDEOS, VIDEO_GROUPS, VIDEOS, videoHeadline, type Video } from "@/lib/havenContent";
 import type { Lang } from "@/lib/i18n";
 import { WATCH } from "@/lib/words/watch";
@@ -39,6 +40,8 @@ export function WatchTab({
   openUrgent: () => void;
 }) {
   const [playing, setPlaying] = useState(false);
+  const closeGame = () => setPlaying(false);
+  useBackStep(playing, closeGame);
   const w = useWords(WATCH);
   const why = useWords(WHY);
   /* Titles and speakers stay as YouTube has them, so they are marked as the
@@ -159,7 +162,7 @@ export function WatchTab({
         </button>
         <p className="play-note">{w.gameNote}</p>
       </section>
-      {playing && <ScoopsGame onClose={() => setPlaying(false)} openUrgent={openUrgent} />}
+      {playing && <ScoopsGame onClose={closeGame} openUrgent={openUrgent} />}
     </div>
   );
 }

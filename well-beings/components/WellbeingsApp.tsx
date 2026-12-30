@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useWellbeings } from "@/hooks/useWellbeings";
 import { useHaven } from "@/hooks/useHaven";
+import { useBackStep } from "@/hooks/useBackStep";
 import { minuteOffer } from "@/lib/care";
 import { DEFAULT_REGION, HELPLINES } from "@/lib/helplines";
+import { followBack, trail } from "@/lib/trail";
 import type { Region } from "@/lib/types";
 import { Header } from "./Header";
 import { HelpDialog, BreathDialog } from "./dialogs";
@@ -15,6 +17,7 @@ import { RonakHandoffBanner } from "./RonakHandoffBanner";
 import { HavenShell } from "./haven/HavenShell";
 import { HOME_EVENT } from "./haven/shared";
 import { CrisisStrip } from "./CrisisStrip";
+import { ROOM_EVENT } from "./Feedback";
 import { LangProvider } from "./lang";
 import { SHELL, type ShellWords } from "@/lib/words/shell";
 import { inLang } from "@/lib/words/core";
@@ -56,6 +59,11 @@ export function WellbeingsApp() {
   const onHome = wb.screen === "home" || wb.screen === "app";
   const w = inLang(SHELL, wb.settings.lang);
 
+  /* What Back does is in lib/trail.ts. A room gone back to is answered like
+     one that was tapped, with the sweep of light. */
+  useEffect(() => followBack(() => window.dispatchEvent(new Event(ROOM_EVENT))), []);
+  useBackStep(!onHome, wb.leaveCheck, true);
+
   return (
     <LangProvider value={wb.settings.lang}>
     <ListenerProvider lang={wb.settings.lang} region={region} minute={minuteOffer(haven.level) === "open"}>
@@ -80,10 +88,11 @@ export function WellbeingsApp() {
         onHelp={wb.openHelp}
         onSettings={() => setSettingsOpen(true)}
         onHome={() => {
-          /* From the wellbeing check the safe place mounts fresh on Here;
-             from inside it, the shell hears the event and goes to Here. */
-          wb.setScreen("home");
-          window.dispatchEvent(new Event(HOME_EVENT));
+          /* Inside the safe place the shell hears the event, because on Home
+             it only glides to the top. From the wellbeing check it is not
+             there to hear anything: going to Home closes the check. */
+          if (onHome) window.dispatchEvent(new Event(HOME_EVENT));
+          else trail.enter("here");
         }}
       />
 
@@ -103,6 +112,7 @@ export function WellbeingsApp() {
           region={region}
           replayIntro={replayIntro}
           onReplayIntro={() => setReplayIntro((n) => n + 1)}
+          onIntroDone={() => setReplayIntro(0)}
         />
       )}
       {wb.screen === "chat" && <ChatScreen wb={wb} />}
@@ -128,7 +138,7 @@ export function WellbeingsApp() {
           onClose={() => setSettingsOpen(false)}
           onReplayIntro={() => {
             setSettingsOpen(false);
-            wb.setScreen("home");
+            if (!onHome) wb.leaveCheck();
             setReplayIntro((n) => n + 1);
           }}
         />

@@ -70,7 +70,7 @@ console.log("1. first visit: narration in the page, then tucked");
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem("arun-ooh-v1")).seen.includes("here-new")), "remembers the tour was heard");
   await p.reload({ waitUntil: "networkidle" });
   ok(/Hello again|late/.test(await strip(p).textContent()), "next visit: one short line");
-  ok((await p.locator(".ooh-next").innerText()).startsWith("Got it"), "and only one");
+  ok((await p.locator(".ooh-next").textContent()).startsWith("Got it"), "and only one");
   await goRoom(p, "watch");
   await strip(p).waitFor({ timeout: 6000 }).catch(() => {});
   ok(/stories/.test(await strip(p).textContent()), "Watch has its own narration");

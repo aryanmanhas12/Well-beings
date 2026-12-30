@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Wellbeings } from "@/hooks/useWellbeings";
 import type { Haven } from "@/hooks/useHaven";
+import { useBackStep } from "@/hooks/useBackStep";
 import { crisisLines } from "@/lib/helplines";
 import type { HelplineRegion } from "@/lib/types";
 import { DAWN_STEPS, energyFor, hopeTrend, minuteOffer, type CareLevel } from "@/lib/care";
@@ -86,6 +87,8 @@ export function HereTab({
   openMinute,
   openReel,
   onReplayIntro,
+  skippedAt,
+  onSkip,
   ooh,
 }: {
   ooh?: ReactNode;
@@ -97,10 +100,13 @@ export function HereTab({
   openMinute: (topic: TopicId) => void;
   openReel: () => void;
   onReplayIntro: () => void;
+  /** When "Not right now" was tapped, or 0. Kept by the shell: this room is
+      new each time it is opened, and asked again on every way back to it. */
+  skippedAt: number;
+  onSkip: (at: number) => void;
 }) {
   const now = useNow();
   const [checkingAgain, setCheckingAgain] = useState(false);
-  const [skipped, setSkipped] = useState(false);
   const [step, setStep] = useState<CheckInStep>("mood");
   /* The question was asked for with a tap, so it takes the focus. */
   const [opened, setOpened] = useState(false);
@@ -120,6 +126,8 @@ export function HereTab({
   const { latest, level, returning } = haven;
   const name = wb.profile?.name?.trim();
   const recent = latest && now ? now.getTime() - Date.parse(latest.at) < RECHECK_MS : false;
+  /* "Not right now" stands as long as an answer does. */
+  const skipped = !!skippedAt && (!now || now.getTime() - skippedAt < RECHECK_MS);
   /* Asking is what the page does until it knows better: the static page is
      built asking, because most openings do, so nothing swaps in on load.
      For someone who answered in the last three hours, app/page.tsx keeps
@@ -157,6 +165,10 @@ export function HereTab({
     toTop();
   }
 
+  /* The phone's Back is the "← Back" on the card, one question at a time. */
+  useBackStep(asking && step !== "mood", () => toStep("mood"));
+  useBackStep(asking && step === "safety", () => toStep("hope"));
+
   function toTop() {
     if (window.scrollY < 1) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -176,14 +188,14 @@ export function HereTab({
   function skip() {
     toReply.current = true;
     setCheckingAgain(false);
-    setSkipped(true);
+    onSkip(Date.now());
     toTop();
   }
 
   function askAgain() {
     setStep("mood");
     setOpened(true);
-    setSkipped(false);
+    onSkip(0);
     if (recent) setCheckingAgain(true);
     toTop();
   }

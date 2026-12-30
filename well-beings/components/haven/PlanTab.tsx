@@ -6,6 +6,7 @@ import type { Haven } from "@/hooks/useHaven";
 import { crisisLines, helplineHref } from "@/lib/helplines";
 import type { HelplineRegion } from "@/lib/types";
 import { EMPTY_PLAN, planIsWritten, type PlanContact, type SafetyPlan } from "@/lib/haven";
+import { ME } from "@/lib/words/me";
 import { PLAN } from "@/lib/words/plan";
 import { lineNote } from "@/lib/words/safety";
 import { useEnglishTag, useLang, useWords } from "../lang";
@@ -45,6 +46,7 @@ export function PlanTab({
      so a new `view` always arrives as a fresh mount rather than a change. */
   const [tab, setTab] = useState<View>(initial);
   const w = useWords(PLAN);
+  const me = useWords(ME);
   const english = useEnglishTag();
 
   return (
@@ -80,15 +82,29 @@ export function PlanTab({
         ) : (
           <section className="panel" aria-labelledby="daily-none">
             <h2 id="daily-none">{w.dailyTitle}</h2>
-            <p className="panel-lede">{w.dailyBody}</p>
-            <div className="btn-row">
-              <button type="button" className="btn btn-soft" onClick={() => wb.startChat("quick")}>
-                {w.quick}
-              </button>
-              <button type="button" className="btn btn-quiet" onClick={() => wb.startChat("detailed")}>
-                {w.detailed}
-              </button>
-            </div>
+            <p className="panel-lede">{wb.resumable ? me.halfSub(wb.resumable.answered) : w.dailyBody}</p>
+            {/* Either new check would delete the answers of the one that was
+                left half way, so with one of those there it is offered first
+                and starting over says that it is starting over. */}
+            {wb.resumable ? (
+              <div className="btn-row">
+                <button type="button" className="btn btn-soft" onClick={wb.resumeChat}>
+                  {me.carryOn}
+                </button>
+                <button type="button" className="btn btn-quiet" onClick={wb.discardDraft}>
+                  {me.fresh}
+                </button>
+              </div>
+            ) : (
+              <div className="btn-row">
+                <button type="button" className="btn btn-soft" onClick={() => wb.startChat("quick")}>
+                  {w.quick}
+                </button>
+                <button type="button" className="btn btn-quiet" onClick={() => wb.startChat("detailed")}>
+                  {w.detailed}
+                </button>
+              </div>
+            )}
           </section>
         ))}
     </div>

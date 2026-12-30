@@ -33,18 +33,26 @@ export const HOME_EVENT = "arun:home";
     the topic is in `detail`, and the shell opens the stage. */
 export const MINUTE_EVENT = "arun:minute";
 
+let running = false;
+
 /**
  * The time, but only after mount.
  *
  * "Good evening" rendered on the server is rendered at build time, in UTC,
  * for everyone. Rendering a neutral greeting first and the real one after
  * hydration is the only way to say the right thing without a mismatch.
+ *
+ * Only the first time, though. A room opened later is told the time at once:
+ * without it Home does not know that it was answered an hour ago, so it drew
+ * the check-in question for an instant on every way back, and then swapped
+ * it for the reply, which is a different height.
  */
 export function useNow(): Date | null {
-  const [now, setNow] = useState<Date | null>(null);
+  const [now, setNow] = useState<Date | null>(() => (running ? new Date() : null));
   useEffect(() => {
+    running = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setNow(new Date());
+    setNow((n) => n ?? new Date());
     const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
   }, []);

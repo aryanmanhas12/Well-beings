@@ -67,7 +67,7 @@ export function ListenerDialog({
   minute: boolean;
   onClose: () => void;
 }) {
-  const ref = useDialogBehaviour(onClose);
+  const ref = useDialogBehaviour(onClose, false);
   const top = useBelowStrip();
   const w = useWords(LISTENER);
 

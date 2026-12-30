@@ -4641,12 +4641,13 @@ a.btn-quiet:hover {
   font-size: 12.5px;
   font-weight: 700;
   color: #7A2748;
-  opacity: 0;
-  transition: opacity 0.2s;
+  /* There or not there. It used to fade in, and half way it was 3.12:1. */
+  visibility: hidden;
 }
 .ooh-next[data-ready="true"] {
-  opacity: 1;
-  animation: ooh-nudge 1.6s ease-in-out infinite;
+  visibility: visible;
+  /* Once, to say it is ready. For ever was asking for attention. */
+  animation: ooh-nudge 0.8s ease-in-out 1;
 }
 @keyframes ooh-nudge {
   50% {

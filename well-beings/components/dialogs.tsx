@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useBackStep } from "@/hooks/useBackStep";
 import { HelplineRegion } from "@/lib/types";
 import { GLOBAL_LINKS } from "@/lib/helplines";
 import { Lang, t } from "@/lib/i18n";
@@ -10,9 +11,12 @@ import { coverRoom } from "./cover";
  * Escape closes, focus moves into the dialog on open and returns to whatever
  * opened it on close, and background scrolling is locked. Someone reaching the
  * crisis dialog may be doing it by keyboard, in a hurry — it has to behave.
+ * The phone's own Back closes it too, unless `back` is false because
+ * whatever opened it already sees to that.
  */
-export function useDialogBehaviour(onClose: () => void) {
+export function useDialogBehaviour(onClose: () => void, back = true) {
   const ref = useRef<HTMLDivElement | null>(null);
+  useBackStep(back, onClose);
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;

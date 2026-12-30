@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Wellbeings } from "@/hooks/useWellbeings";
 import type { Haven } from "@/hooks/useHaven";
+import { useBackStep } from "@/hooks/useBackStep";
 import type { HelplineRegion } from "@/lib/types";
 import type { Video } from "@/lib/havenContent";
 import { HereTab } from "./HereTab";
@@ -24,6 +25,7 @@ import { watchReturns } from "@/lib/intro";
 import { energyFor, minuteOffer } from "@/lib/care";
 import { minuteLang, type TopicId } from "@/lib/minute";
 import { t } from "@/lib/i18n";
+import { FIRST, trail } from "@/lib/trail";
 import { SHELL } from "@/lib/words/shell";
 import { useWords } from "../lang";
 
@@ -56,6 +58,10 @@ const BACK: Partial<Record<HavenTab, { to: HavenSection; word: "home" | "me" }>>
  * sit at the bottom where a thumb is; on a wider screen they move up
  * under the header.
  *
+ * Which room is showing is kept in lib/trail.ts and not here, because the
+ * phone's Back has a say in it too. Going to a room there closes whatever
+ * was open over the old one.
+ *
  * One minute and the reel open as a stage over whichever room is showing
  * (components/minute), owned here like the urgent screen, which "Help now"
  * on the stage opens over it.
@@ -70,20 +76,23 @@ export function HavenShell({
   region,
   replayIntro,
   onReplayIntro,
+  onIntroDone,
 }: {
   wb: Wellbeings;
   haven: Haven;
   region: HelplineRegion;
   replayIntro: number;
   onReplayIntro: () => void;
+  onIntroDone: () => void;
 }) {
-  const [tab, setTab] = useState<HavenTab>("here");
-  const [view, setView] = useState<string | undefined>(undefined);
-  const [urgent, setUrgent] = useState(false);
-  /* Bumped on every navigation and used as the key of <main>, so each goTo
+  /* Its key is new on every arrival and is the key of <main>, so each goTo
      mounts its tab fresh: asking for the same sub-view twice still lands on
      it, and nothing half-typed in one room leaks into the next. */
-  const [nav, setNav] = useState(0);
+  const place = useSyncExternalStore(trail.subscribe, trail.place, () => FIRST);
+  const tab: HavenTab = ROOMS.find((r) => r === place.room) ?? "here";
+  const { view } = place;
+  const [urgent, setUrgent] = useState(false);
+  const [skippedAt, setSkippedAt] = useState(0);
   /* One video sheet for the whole safe place, and one "yes" to loading
      videos per visit, held here so the home screen's card and the Watch
      screen share it. Never persisted: tomorrow's visit asks again. */
@@ -93,19 +102,22 @@ export function HavenShell({
      minute" at the end of the reel starts clean. */
   const [stage, setStage] = useState<{ kind: "minute"; topic: TopicId | null; n: number } | { kind: "reel"; n: number } | null>(null);
 
+  /* The sweep of light, the page-turn and the double tick (Feedback). */
   const goTo = useCallback((t: HavenTab, v?: string) => {
-    setTab(t);
-    setView(v);
-    setNav((n) => n + 1);
-    window.scrollTo({ top: 0 });
-    /* The sweep of light, the page-turn and the double tick (Feedback). */
+    trail.enter(t, v);
     window.dispatchEvent(new Event(ROOM_EVENT));
   }, []);
+
+  /* A room gone back to is where it had been read to. Put there before the
+     screen is drawn, so nothing is seen to jump. */
+  useLayoutEffect(() => {
+    const y = trail.y();
+    if (y) window.scrollTo({ top: y });
+  }, [place]);
 
   // Coming back from the wellbeing check lands on the plan it built.
   useEffect(() => {
     if (wb.screen === "app") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       goTo("plan", "daily");
       wb.setScreen("home");
     }
@@ -119,12 +131,12 @@ export function HavenShell({
     const u = new URL(window.location.href);
     const room = u.searchParams.get("room");
     if (!room || !ROOMS.includes(room as HavenTab)) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    goTo(room as HavenTab, u.searchParams.get("view") ?? undefined);
+    trail.land(room, u.searchParams.get("view") ?? undefined);
+    window.dispatchEvent(new Event(ROOM_EVENT));
     u.searchParams.delete("room");
     u.searchParams.delete("view");
     window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
-  }, [goTo]);
+  }, []);
 
   /* The "arun" wordmark in the header is the way home from any room. It
      lives outside this component, so it asks by event rather than being
@@ -187,6 +199,9 @@ export function HavenShell({
      safe (lib/care.ts). Home does not show the tiles then; this is the
      second lock, for a stage that was already open when that was said. */
   const offer = minuteOffer(haven.level);
+  /* Here and not in the stage, so that Back also closes it while its file is
+     still on the way. */
+  useBackStep(stage !== null && offer !== "held", () => setStage(null));
   const energy = energyFor(haven.level);
   const stageEnergy = energy === "bright" ? "bright" : "calm";
   const lang = minuteLang(wb.settings.lang);
@@ -206,10 +221,17 @@ export function HavenShell({
         ))}
       </nav>
 
-      <main className={`haven haven-${tab}`} key={nav} id="main" data-moved={nav > 0 ? "true" : undefined} data-energy={energy}>
+      <main className={`haven haven-${tab}`} key={place.key} id="main" data-moved={place.key > 0 ? "true" : undefined} data-energy={energy}>
         {/* A room behind a door says where it is and how to get back. */}
         {back && (
-          <button type="button" className="back-chip" onClick={() => goTo(back.to)}>
+          <button
+            type="button"
+            className="back-chip"
+            onClick={() => {
+              trail.up(back.to);
+              window.dispatchEvent(new Event(ROOM_EVENT));
+            }}
+          >
             <span aria-hidden="true">←</span> {w[back.word]}
           </button>
         )}
@@ -228,6 +250,8 @@ export function HavenShell({
             openMinute={(topic) => setStage({ kind: "minute", topic, n: Date.now() })}
             openReel={() => setStage({ kind: "reel", n: Date.now() })}
             onReplayIntro={onReplayIntro}
+            skippedAt={skippedAt}
+            onSkip={setSkippedAt}
           />
         )}
         {tab === "me" && <MeTab wb={wb} haven={haven} goTo={goTo} />}
@@ -273,10 +297,7 @@ export function HavenShell({
           region={region}
           helpers={haven.state.plan.helpers}
           onClose={() => setUrgent(false)}
-          onOpenPlan={() => {
-            setUrgent(false);
-            goTo("plan", "use");
-          }}
+          onOpenPlan={() => goTo("plan", "use")}
         />
       )}
 
@@ -291,7 +312,16 @@ export function HavenShell({
         />
       )}
 
-      <IntroDawn replayKey={replayIntro} onDone={haven.markIntroSeen} onHelp={wb.openHelp} />
+      <IntroDawn
+        replayKey={replayIntro}
+        onDone={() => {
+          haven.markIntroSeen();
+          /* Back to nought, or it would play again each time this mounts:
+             after the wellbeing check, for one. */
+          onIntroDone();
+        }}
+        onHelp={wb.openHelp}
+      />
     </>
   );
 }

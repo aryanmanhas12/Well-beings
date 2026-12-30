@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BloomSun } from "./BloomSun";
 import { Hills } from "./DawnSky";
 import { oohSvg } from "@/lib/ooh.mjs";
+import { useBackStep } from "@/hooks/useBackStep";
 import { playSunrise, setSoundWanted } from "@/lib/ambient";
 import { markIntroPlayed } from "@/lib/intro";
 import { introLineAt, introLineText, introLineUsed } from "@/lib/introLines";
@@ -96,6 +97,9 @@ export function IntroDawn({
 }) {
   const [leaving, setLeaving] = useState(false);
   const [awake, setAwake] = useState(false);
+  /* Played again, Back is "Skip". The first one adds no step of its own:
+     nothing has been tapped yet, and Back from the opening is leaving. */
+  const [again, setAgain] = useState(false);
   const goRef = useRef<HTMLButtonElement | null>(null);
   const wakeRef = useRef<HTMLButtonElement | null>(null);
   const returning = useSyncExternalStore(noop, visitedBefore, () => false);
@@ -114,6 +118,7 @@ export function IntroDawn({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLeaving(false);
     setAwake(false);
+    setAgain(replayKey > 0);
     const t = setTimeout(() => {
       if (document.documentElement.dataset.intro !== "pending") return;
       setLine(introLineAt());
@@ -146,6 +151,7 @@ export function IntroDawn({
 
   function finish() {
     setLeaving(true);
+    setAgain(false);
     markIntroPlayed();
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     setTimeout(
@@ -157,6 +163,8 @@ export function IntroDawn({
       reduce ? 0 : 480,
     );
   }
+
+  useBackStep(again, finish);
 
   /* Never forced: Escape leaves the opening, as Skip does. */
   const finishRef = useRef(finish);

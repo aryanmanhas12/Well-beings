@@ -54,7 +54,8 @@ export function readInboundHandoff(): InboundHandoff | null {
   const url = new URL(window.location.href);
   url.searchParams.delete("ref");
   url.searchParams.delete("band");
-  window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  /* The state goes back as it was: Next and lib/trail.ts keep theirs in it. */
+  window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
 
   return { band };
 }

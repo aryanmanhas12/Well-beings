@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode, createContext, useCallback, useContext, useState } from "react";
+import { useBackStep } from "@/hooks/useBackStep";
 import type { Lang } from "@/lib/i18n";
 import type { HelplineRegion } from "@/lib/types";
 import { ListenerDialog } from "./lazyParts";
@@ -38,6 +39,9 @@ export function ListenerProvider({
   const [open, setOpen] = useState(false);
   const openIt = useCallback(() => setOpen(true), []);
   const close = useCallback(() => setOpen(false), []);
+  /* Here and not in the dialog, so that Back also closes it while its file
+     is still on the way. */
+  useBackStep(open, close);
   return (
     <Ctx.Provider value={openIt}>
       {children}

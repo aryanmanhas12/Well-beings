@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Haven } from "@/hooks/useHaven";
+import { useBackStep } from "@/hooks/useBackStep";
 import { CUES, HAND, MINUTE_STRINGS, MOVES, TOPICS, TOPIC_ORDER, dealCards, movesFor, say, smallerMove, type CueId, type MinuteLang, type TensionCard, type TopicId } from "@/lib/minute";
 import { sfx } from "@/lib/sfx";
 import { tick } from "@/lib/haptics";
@@ -82,6 +83,9 @@ export function MinuteFlow({
   const wrap = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
+
+  /* "← Pick another": back to the moves, not out of the minute. */
+  useBackStep(step === "when", () => setStep("move"));
 
   const begin = (t: TopicId) => {
     setTopic(t);

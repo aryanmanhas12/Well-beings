@@ -148,6 +148,17 @@ export function useWellbeings() {
     saveState(state);
   }
 
+  /* Which check the timers belong to. Leaving one, or starting another,
+     moves this on, so that a line still being typed in the one that was left
+     does not turn up in the next. */
+  const run = useRef(0);
+  function soon(fn: () => void, ms: number) {
+    const mine = run.current;
+    setTimeout(() => {
+      if (run.current === mine) fn();
+    }, ms);
+  }
+
   function push(m: Omit<ChatMessage, "id">) {
     setMessages((prev) => [...prev, { ...m, id: nextMsgId() }]);
   }
@@ -161,7 +172,7 @@ export function useWellbeings() {
         done?.();
         return;
       }
-      setTimeout(() => {
+      soon(() => {
         push({ isBot: true, text: list[i] });
         setTyping(i + 1 < list.length);
         step(i + 1);
@@ -225,7 +236,7 @@ export function useWellbeings() {
       };
       q.after(value, ctx);
     }
-    setTimeout(next, 250);
+    soon(next, 250);
   }
 
   /** Rewind one question. Restores the queue too, so adaptive follow-ups
@@ -256,6 +267,7 @@ export function useWellbeings() {
    * stop trusting the rest of it.
    */
   function startChat(chosen: Depth = "detailed") {
+    run.current += 1;
     answersRef.current = {};
     pendingRef.current = buildFlow(chosen);
     historyRef.current = [];
@@ -299,6 +311,7 @@ export function useWellbeings() {
       return;
     }
     const { asked, pending, crisis: wasCrisis } = replayFlow(saved.depth, saved.answers);
+    run.current += 1;
 
     answersRef.current = { ...saved.answers };
     pendingRef.current = pending;
@@ -321,6 +334,26 @@ export function useWellbeings() {
     setMessages(restored);
     setScreen("chat");
     say(["Picking up where you left off. Everything you answered is still here."], next);
+  }
+
+  /**
+   * Out of the check, or its results, to the room it was opened from: the
+   * phone's Back, or the wordmark in the header.
+   *
+   * The answers were always saved, one by one, and the check says so in its
+   * second sentence. But Me only looked for them when the page loaded, so
+   * after leaving half way it still offered a new check, and tapping that
+   * deleted them (found December 2026: four answers in, home, and gone).
+   */
+  function leaveCheck() {
+    run.current += 1;
+    setTyping(false);
+    setCurrentQuestion(null);
+    setDraft("");
+    setDemoProfile(null);
+    const d = loadDraft();
+    setResumable(d ? { answered: Object.keys(d.answers).length, depth: d.depth } : null);
+    setScreen("home");
   }
 
   function startDemo() {
@@ -371,15 +404,13 @@ export function useWellbeings() {
       goal: (A.goal as string) || "",
     };
     const builtProfile = buildProfile(raw);
+    /* Kept first, shown after. Saving waited for the two lines below, and
+       anyone who left in those two seconds lost the check and its result. */
+    setProfile(builtProfile);
+    persist({ profile: builtProfile, crisis: crisisRef.current });
     clearDraft();
     setResumable(null);
-    say(["Done. Thank you for being straight with me.", "Putting your snapshot together…"], () => {
-      setTimeout(() => {
-        setProfile(builtProfile);
-        setScreen("results");
-        persist({ profile: builtProfile });
-      }, 700);
-    });
+    say(["Done. Thank you for being straight with me.", "Putting your snapshot together…"], () => soon(() => setScreen("results"), 700));
   }
 
   const isDemo = demoProfile !== null;
@@ -393,6 +424,7 @@ export function useWellbeings() {
   }
 
   function deleteData() {
+    run.current += 1;
     clearState();
     // The draft lives under its own key, so a delete that skipped it would
     // leave a half-finished check-in behind after the app promised otherwise.
@@ -579,6 +611,7 @@ export function useWellbeings() {
     openBreath: () => setBreathOpen(true),
     closeBreath: () => setBreathOpen(false),
     startChat,
+    leaveCheck,
     startDemo,
     buildSystem,
     deleteData,

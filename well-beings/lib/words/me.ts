@@ -35,6 +35,8 @@ export interface MeWords {
   dailySub: string;
   half: string;
   halfSub: (n: number) => string;
+  /** The same, as a button in the plan room. */
+  carryOn: string;
   check: string;
   checkSub: string;
   detailed: string;
@@ -79,7 +81,8 @@ export const ME: Words<MeWords> = {
     daily: "My daily plan",
     dailySub: "Sleep, movement and the habits you chose.",
     half: "My wellbeing check",
-    halfSub: (n) => `Half done. ${n} answers are saved on this phone.`,
+    halfSub: (n) => `Half done. ${n === 1 ? "1 answer is" : `${n} answers are`} saved on this phone.`,
+    carryOn: "Carry on with my check",
     check: "A wellbeing check",
     checkSub: "About 3 minutes on sleep, food, movement and stress. It doesn't diagnose anything.",
     detailed: "Or the detailed check, about 5 min",
@@ -134,7 +137,8 @@ export const ME: Words<MeWords> = {
     daily: "Mera daily plan",
     dailySub: "Neend, movement aur aapki chuni hui aadatein. English mein.",
     half: "Mera wellbeing check",
-    halfSub: (n) => `Aadha hua hai. ${n} jawab isi phone par save hain.`,
+    halfSub: (n) => `Aadha hua hai. ${n} jawab isi phone par save ${n === 1 ? "hai" : "hain"}.`,
+    carryOn: "Check aage badhao",
     check: "Ek wellbeing check",
     checkSub: "Neend, khaane, movement aur stress par kareeb 3 minute, English mein. Yeh koi diagnosis nahi karta.",
     detailed: "Ya detailed check, kareeb 5 min",
@@ -189,7 +193,8 @@ export const ME: Words<MeWords> = {
     daily: "मेरा रोज़ का प्लान",
     dailySub: "नींद, चलना-फिरना और आपकी चुनी हुई आदतें। अंग्रेज़ी में।",
     half: "मेरी जाँच",
-    halfSub: (n) => `आधी हुई है। ${n} जवाब इसी फ़ोन पर सहेजे हैं।`,
+    halfSub: (n) => `आधी हुई है। ${n} जवाब इसी फ़ोन पर ${n === 1 ? "सहेजा है" : "सहेजे हैं"}।`,
+    carryOn: "जाँच जारी रखें",
     check: "एक छोटी जाँच",
     checkSub: "नींद, खाने, चलने-फिरने और तनाव पर क़रीब 3 मिनट, अंग्रेज़ी में। यह कोई निदान नहीं करती।",
     detailed: "या पूरी जाँच, क़रीब 5 मिनट",

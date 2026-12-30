@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useBackStep } from "@/hooks/useBackStep";
 import { coverRoom } from "../cover";
 import {
   ARMY_NAMES,
@@ -205,6 +206,9 @@ export function ScoopsGame({ onClose, openUrgent }: { onClose: () => void; openU
   } | null>(null);
   /* The round is over (someone is splatted out): the controls go away. */
   const [over, setOver] = useState(false);
+  /* Back in the middle of a round pauses it, and Back again leaves: a thumb
+     steering from the left edge is one slip away from the phone's Back. */
+  useBackStep(screen === "play" && !paused && !over, () => setPaused(true));
   /* Only ever rendered after a tap on Play, so the window is there. */
   const [touch] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches);
   const top = useBelowStrip();

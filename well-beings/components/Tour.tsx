@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Tab } from "@/hooks/useWellbeings";
 import { TourStep, TOUR_DWELL_MS } from "@/lib/tour";
+import { useBackStep } from "@/hooks/useBackStep";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { boxOf, pageZoom } from "@/lib/zoom";
 import { useEnglishTag } from "./lang";
@@ -57,6 +58,7 @@ export function Tour({
   const autoAdvanceRef = useRef<NodeJS.Timeout | null>(null);
   const step = steps[index];
   const isLast = index === steps.length - 1;
+  useBackStep(true, onFinish);
 
   useEffect(() => {
     if (step.tab && setTab && step.tab !== currentTab) setTab(step.tab);

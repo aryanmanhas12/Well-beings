@@ -353,16 +353,12 @@ export function ResultsScreen({
           <div style={{ fontSize: 13, color: "var(--color-neutral-300)", textWrap: "pretty" }}>
             Some scores are in a range where talking to a professional genuinely helps. Screeners at this level
             are exactly what clinicians use to start that conversation. Your plan below still applies; it works
-            alongside support, not instead of it.{" "}
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                onOpenHelp();
-              }}
-            >
-              See support options →
-            </a>
+            alongside support, not instead of it.
+            <div style={{ marginTop: 4 }}>
+              <button type="button" className="text-btn underlined" onClick={onOpenHelp} style={{ color: "var(--color-accent-300)" }}>
+                See support options →
+              </button>
+            </div>
           </div>
         </div>
       )}
